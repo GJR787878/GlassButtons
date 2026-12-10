@@ -59,4 +59,5 @@ dependencies {
     implementation compose.foundation
     implementation compose.ui
     implementation compose.material
+    implementation 'androidx.compose.material:material-icons-core:1.7.8'
 }
