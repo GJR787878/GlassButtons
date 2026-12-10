@@ -632,9 +632,22 @@ private fun PageThree(onShowSnackbar: (String) -> Unit = {}) {
 
     // —— 状态演示：普通 / 禁用 / 加载中 + 错误 / 空状态 + 底部提示条 ——
     Caption(Str.t(context, "states"))
+    // 加载态是「点一下 → 1.5 秒 → 回到普通并弹提示」，不是常驻转圈：
+    // 常驻 Loading 只是把静态样式摆出来，容易让人以为请求卡死了。
+    var loading by remember { mutableStateOf(false) }
+    LaunchedEffect(loading) {
+        if (loading) {
+            kotlinx.coroutines.delay(1500)
+            loading = false
+            onShowSnackbar(Str.t(context, "snackbar_text"))
+        }
+    }
     LiquidGlassButton(text = Str.t(context, "state_normal")) { onShowSnackbar(Str.t(context, "snackbar_text")) }
     LiquidGlassButton(text = Str.t(context, "state_disabled"), state = LiquidButtonState.Disabled) {}
-    LiquidGlassButton(text = Str.t(context, "state_loading"), state = LiquidButtonState.Loading) {}
+    LiquidGlassButton(
+        text = Str.t(context, "state_loading"),
+        state = if (loading) LiquidButtonState.Loading else LiquidButtonState.Normal,
+    ) { loading = true }
     LiquidGlassButton(text = Str.t(context, "show_snackbar")) { onShowSnackbar(Str.t(context, "snackbar_text")) }
     LiquidInlineMessage(text = Str.t(context, "error_example"), tone = LiquidMessageTone.Error)
     LiquidInlineMessage(text = Str.t(context, "empty_state"), tone = LiquidMessageTone.Empty)
