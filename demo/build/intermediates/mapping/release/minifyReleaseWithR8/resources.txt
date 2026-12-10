@@ -1,0 +1,611 @@
+Marking id:view_tree_lifecycle_owner:2131034229 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:view_tree_saved_state_registry_owner:2131034232 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:androidx_compose_ui_view_compose_view_context:2131034154 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking string:indeterminate:2131296272 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking string:state_off:2131296281 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking string:state_on:2131296282 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking string:selected:2131296278 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking string:not_selected:2131296275 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking string:template_percent:2131296286 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking string:in_progress:2131296271 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking string:state_empty:2131296280 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking style:DialogWindowTheme:2131361792 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking style:FloatingDialogWindowTheme:2131361793 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:compose_view_saveable_id_tag:2131034163 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:view_tree_view_model_store_owner:2131034233 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:view_tree_on_back_pressed_dispatcher_owner:2131034231 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:androidx_compose_ui_view_composition_context:2131034155 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:tag_accessibility_actions:2131034200 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_action_clickable_span:2131034112 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:tag_accessibility_clickable_spans:2131034201 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:wrapped_composition_tag:2131034234 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:inspection_slot_table_set:2131034178 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:consume_window_insets_tag:2131034164 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking attr:alpha:2130771970 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking attr:lStar:2130771998 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking string:tab:2131296285 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking string:switch_role:2131296284 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:is_pooling_container_tag:2131034179 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking string:androidx_startup:2131296258 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:auto_clear_focus_behavior_tag:2131034158 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:view_tree_disjoint_parent:2131034228 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:pooling_container_listener_holder_tag:2131034192 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_0:2131034113 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_1:2131034114 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_2:2131034125 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_3:2131034136 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_4:2131034139 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_5:2131034140 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_6:2131034141 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_7:2131034142 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_8:2131034143 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_9:2131034144 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_10:2131034115 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_11:2131034116 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_12:2131034117 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_13:2131034118 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_14:2131034119 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_15:2131034120 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_16:2131034121 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_17:2131034122 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_18:2131034123 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_19:2131034124 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_20:2131034126 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_21:2131034127 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_22:2131034128 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_23:2131034129 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_24:2131034130 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_25:2131034131 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_26:2131034132 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_27:2131034133 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_28:2131034134 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_29:2131034135 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_30:2131034137 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:accessibility_custom_action_31:2131034138 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:tag_compat_insets_dispatch:2131034204 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:tag_window_insets_animation_callback:2131034214 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking string:default_popup_window_title:2131296269 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:hide_in_inspector_tag:2131034174 reachable: referenced from in_memory_r8_base_classes0.dex
+Marking id:report_drawn:2131034193 reachable: referenced from in_memory_r8_base_classes0.dex
+@com.gjr.glassbutton.demo:attr/activityAction : reachable=false
+@com.gjr.glassbutton.demo:attr/activityName : reachable=false
+@com.gjr.glassbutton.demo:attr/alpha : reachable=true
+@com.gjr.glassbutton.demo:attr/alwaysExpand : reachable=false
+@com.gjr.glassbutton.demo:attr/animationBackgroundColor : reachable=false
+@com.gjr.glassbutton.demo:attr/clearTop : reachable=false
+@com.gjr.glassbutton.demo:attr/dragRangeMaxRatio : reachable=false
+@com.gjr.glassbutton.demo:attr/dragRangeMinRatio : reachable=false
+@com.gjr.glassbutton.demo:attr/embeddingDividerColor : reachable=false
+@com.gjr.glassbutton.demo:attr/embeddingDividerType : reachable=false
+@com.gjr.glassbutton.demo:attr/embeddingDividerWidthDp : reachable=false
+@com.gjr.glassbutton.demo:attr/finishPrimaryWithPlaceholder : reachable=false
+@com.gjr.glassbutton.demo:attr/finishPrimaryWithSecondary : reachable=false
+@com.gjr.glassbutton.demo:attr/finishSecondaryWithPrimary : reachable=false
+@com.gjr.glassbutton.demo:attr/font : reachable=false
+@com.gjr.glassbutton.demo:attr/fontProviderAuthority : reachable=false
+@com.gjr.glassbutton.demo:attr/fontProviderCerts : reachable=false
+@com.gjr.glassbutton.demo:attr/fontProviderFallbackQuery : reachable=false
+@com.gjr.glassbutton.demo:attr/fontProviderFetchStrategy : reachable=false
+@com.gjr.glassbutton.demo:attr/fontProviderFetchTimeout : reachable=false
+@com.gjr.glassbutton.demo:attr/fontProviderPackage : reachable=false
+@com.gjr.glassbutton.demo:attr/fontProviderQuery : reachable=false
+@com.gjr.glassbutton.demo:attr/fontProviderSystemFontFamily : reachable=false
+@com.gjr.glassbutton.demo:attr/fontStyle : reachable=false
+@com.gjr.glassbutton.demo:attr/fontVariationSettings : reachable=false
+@com.gjr.glassbutton.demo:attr/fontWeight : reachable=false
+@com.gjr.glassbutton.demo:attr/glassCornerRadius : reachable=false
+@com.gjr.glassbutton.demo:attr/glassHeight : reachable=false
+@com.gjr.glassbutton.demo:attr/glassSelected : reachable=false
+@com.gjr.glassbutton.demo:attr/isDraggingToFullscreenAllowed : reachable=false
+@com.gjr.glassbutton.demo:attr/lStar : reachable=true
+@com.gjr.glassbutton.demo:attr/nestedScrollViewStyle : reachable=false
+@com.gjr.glassbutton.demo:attr/placeholderActivityName : reachable=false
+@com.gjr.glassbutton.demo:attr/primaryActivityName : reachable=false
+@com.gjr.glassbutton.demo:attr/queryPatterns : reachable=false
+@com.gjr.glassbutton.demo:attr/secondaryActivityAction : reachable=false
+@com.gjr.glassbutton.demo:attr/secondaryActivityName : reachable=false
+@com.gjr.glassbutton.demo:attr/shortcutMatchRequired : reachable=false
+@com.gjr.glassbutton.demo:attr/splitChangeAnimation : reachable=false
+@com.gjr.glassbutton.demo:attr/splitCloseAnimation : reachable=false
+@com.gjr.glassbutton.demo:attr/splitLayoutDirection : reachable=false
+@com.gjr.glassbutton.demo:attr/splitMaxAspectRatioInLandscape : reachable=false
+@com.gjr.glassbutton.demo:attr/splitMaxAspectRatioInPortrait : reachable=false
+@com.gjr.glassbutton.demo:attr/splitMinHeightDp : reachable=false
+@com.gjr.glassbutton.demo:attr/splitMinSmallestWidthDp : reachable=false
+@com.gjr.glassbutton.demo:attr/splitMinWidthDp : reachable=false
+@com.gjr.glassbutton.demo:attr/splitOpenAnimation : reachable=false
+@com.gjr.glassbutton.demo:attr/splitRatio : reachable=false
+@com.gjr.glassbutton.demo:attr/stickyPlaceholder : reachable=false
+@com.gjr.glassbutton.demo:attr/tag : reachable=false
+@com.gjr.glassbutton.demo:attr/ttcIndex : reachable=false
+@com.gjr.glassbutton.demo:color/androidx_core_ripple_material_light : reachable=false
+@com.gjr.glassbutton.demo:color/androidx_core_secondary_text_default_material_light : reachable=false
+@com.gjr.glassbutton.demo:color/call_notification_answer_color : reachable=false
+@com.gjr.glassbutton.demo:color/call_notification_decline_color : reachable=false
+@com.gjr.glassbutton.demo:color/notification_action_color_filter : reachable=false
+    @com.gjr.glassbutton.demo:color/androidx_core_secondary_text_default_material_light
+@com.gjr.glassbutton.demo:color/notification_icon_bg_color : reachable=false
+@com.gjr.glassbutton.demo:color/vector_tint_color : reachable=false
+@com.gjr.glassbutton.demo:color/vector_tint_theme_color : reachable=false
+@com.gjr.glassbutton.demo:dimen/compat_button_inset_horizontal_material : reachable=false
+@com.gjr.glassbutton.demo:dimen/compat_button_inset_vertical_material : reachable=false
+@com.gjr.glassbutton.demo:dimen/compat_button_padding_horizontal_material : reachable=false
+@com.gjr.glassbutton.demo:dimen/compat_button_padding_vertical_material : reachable=false
+@com.gjr.glassbutton.demo:dimen/compat_control_corner_material : reachable=false
+@com.gjr.glassbutton.demo:dimen/compat_notification_large_icon_max_height : reachable=false
+@com.gjr.glassbutton.demo:dimen/compat_notification_large_icon_max_width : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_action_icon_size : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_action_text_size : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_big_circle_margin : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_content_margin_start : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_large_icon_height : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_large_icon_width : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_main_column_padding_top : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_media_narrow_margin : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_right_icon_size : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_right_side_padding_top : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_small_icon_background_padding : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_small_icon_size_as_large : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_subtext_size : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_top_pad : reachable=false
+@com.gjr.glassbutton.demo:dimen/notification_top_pad_large_text : reachable=false
+@com.gjr.glassbutton.demo:drawable/ic_call_answer : reachable=false
+@com.gjr.glassbutton.demo:drawable/ic_call_answer_low : reachable=false
+@com.gjr.glassbutton.demo:drawable/ic_call_answer_video : reachable=false
+@com.gjr.glassbutton.demo:drawable/ic_call_answer_video_low : reachable=false
+@com.gjr.glassbutton.demo:drawable/ic_call_decline : reachable=false
+@com.gjr.glassbutton.demo:drawable/ic_call_decline_low : reachable=false
+@com.gjr.glassbutton.demo:drawable/notification_action_background : reachable=false
+    @com.gjr.glassbutton.demo:color/androidx_core_ripple_material_light
+    @com.gjr.glassbutton.demo:dimen/compat_button_inset_horizontal_material
+    @com.gjr.glassbutton.demo:dimen/compat_button_inset_vertical_material
+    @com.gjr.glassbutton.demo:dimen/compat_control_corner_material
+    @com.gjr.glassbutton.demo:dimen/compat_button_padding_vertical_material
+    @com.gjr.glassbutton.demo:dimen/compat_button_padding_horizontal_material
+@com.gjr.glassbutton.demo:drawable/notification_bg : reachable=false
+    @com.gjr.glassbutton.demo:drawable/notification_bg_normal_pressed
+    @com.gjr.glassbutton.demo:drawable/notification_bg_normal
+@com.gjr.glassbutton.demo:drawable/notification_bg_low : reachable=false
+    @com.gjr.glassbutton.demo:drawable/notification_bg_low_pressed
+    @com.gjr.glassbutton.demo:drawable/notification_bg_low_normal
+@com.gjr.glassbutton.demo:drawable/notification_bg_low_normal : reachable=false
+@com.gjr.glassbutton.demo:drawable/notification_bg_low_pressed : reachable=false
+@com.gjr.glassbutton.demo:drawable/notification_bg_normal : reachable=false
+@com.gjr.glassbutton.demo:drawable/notification_bg_normal_pressed : reachable=false
+@com.gjr.glassbutton.demo:drawable/notification_icon_background : reachable=false
+    @com.gjr.glassbutton.demo:color/notification_icon_bg_color
+@com.gjr.glassbutton.demo:drawable/notification_oversize_large_icon_bg : reachable=false
+@com.gjr.glassbutton.demo:drawable/notification_template_icon_bg : reachable=false
+@com.gjr.glassbutton.demo:drawable/notification_template_icon_low_bg : reachable=false
+@com.gjr.glassbutton.demo:drawable/notification_tile_bg : reachable=false
+    @com.gjr.glassbutton.demo:drawable/notify_panel_notification_icon_bg
+@com.gjr.glassbutton.demo:drawable/notify_panel_notification_icon_bg : reachable=false
+@com.gjr.glassbutton.demo:id/accessibility_action_clickable_span : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_0 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_1 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_10 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_11 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_12 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_13 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_14 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_15 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_16 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_17 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_18 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_19 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_2 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_20 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_21 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_22 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_23 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_24 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_25 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_26 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_27 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_28 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_29 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_3 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_30 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_31 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_4 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_5 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_6 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_7 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_8 : reachable=true
+@com.gjr.glassbutton.demo:id/accessibility_custom_action_9 : reachable=true
+@com.gjr.glassbutton.demo:id/action_container : reachable=false
+@com.gjr.glassbutton.demo:id/action_divider : reachable=false
+@com.gjr.glassbutton.demo:id/action_image : reachable=false
+@com.gjr.glassbutton.demo:id/action_text : reachable=false
+@com.gjr.glassbutton.demo:id/actions : reachable=false
+@com.gjr.glassbutton.demo:id/adjacent : reachable=false
+@com.gjr.glassbutton.demo:id/always : reachable=false
+@com.gjr.glassbutton.demo:id/alwaysAllow : reachable=false
+@com.gjr.glassbutton.demo:id/alwaysDisallow : reachable=false
+@com.gjr.glassbutton.demo:id/androidx_compose_ui_view_compose_view_context : reachable=true
+@com.gjr.glassbutton.demo:id/androidx_compose_ui_view_composition_context : reachable=true
+@com.gjr.glassbutton.demo:id/androidx_window_activity_scope : reachable=false
+@com.gjr.glassbutton.demo:id/async : reachable=false
+@com.gjr.glassbutton.demo:id/auto_clear_focus_behavior_tag : reachable=true
+@com.gjr.glassbutton.demo:id/blocking : reachable=false
+@com.gjr.glassbutton.demo:id/bottomToTop : reachable=false
+@com.gjr.glassbutton.demo:id/chronometer : reachable=false
+@com.gjr.glassbutton.demo:id/compose_prefetch_scheduler : reachable=false
+@com.gjr.glassbutton.demo:id/compose_view_saveable_id_tag : reachable=true
+@com.gjr.glassbutton.demo:id/consume_window_insets_tag : reachable=true
+@com.gjr.glassbutton.demo:id/dialog_button : reachable=false
+@com.gjr.glassbutton.demo:id/draggable : reachable=false
+@com.gjr.glassbutton.demo:id/edit_text_id : reachable=false
+@com.gjr.glassbutton.demo:id/fixed : reachable=false
+@com.gjr.glassbutton.demo:id/forever : reachable=false
+@com.gjr.glassbutton.demo:id/ghost_view : reachable=false
+@com.gjr.glassbutton.demo:id/ghost_view_holder : reachable=false
+@com.gjr.glassbutton.demo:id/hide_graphics_layer_in_inspector_tag : reachable=false
+@com.gjr.glassbutton.demo:id/hide_ime_id : reachable=false
+@com.gjr.glassbutton.demo:id/hide_in_inspector_tag : reachable=true
+@com.gjr.glassbutton.demo:id/icon : reachable=false
+@com.gjr.glassbutton.demo:id/icon_group : reachable=false
+@com.gjr.glassbutton.demo:id/info : reachable=false
+@com.gjr.glassbutton.demo:id/inspection_slot_table_set : reachable=true
+@com.gjr.glassbutton.demo:id/is_pooling_container_tag : reachable=true
+@com.gjr.glassbutton.demo:id/italic : reachable=false
+@com.gjr.glassbutton.demo:id/jumpCut : reachable=false
+@com.gjr.glassbutton.demo:id/line1 : reachable=false
+@com.gjr.glassbutton.demo:id/line3 : reachable=false
+@com.gjr.glassbutton.demo:id/locale : reachable=false
+@com.gjr.glassbutton.demo:id/ltr : reachable=false
+@com.gjr.glassbutton.demo:id/never : reachable=false
+@com.gjr.glassbutton.demo:id/normal : reachable=false
+@com.gjr.glassbutton.demo:id/notification_background : reachable=false
+@com.gjr.glassbutton.demo:id/notification_main_column : reachable=false
+@com.gjr.glassbutton.demo:id/notification_main_column_container : reachable=false
+@com.gjr.glassbutton.demo:id/parent_matrix : reachable=false
+@com.gjr.glassbutton.demo:id/pooling_container_listener_holder_tag : reachable=true
+@com.gjr.glassbutton.demo:id/report_drawn : reachable=true
+@com.gjr.glassbutton.demo:id/right_icon : reachable=false
+@com.gjr.glassbutton.demo:id/right_side : reachable=false
+@com.gjr.glassbutton.demo:id/rtl : reachable=false
+@com.gjr.glassbutton.demo:id/save_non_transition_alpha : reachable=false
+@com.gjr.glassbutton.demo:id/save_overlay_view : reachable=false
+@com.gjr.glassbutton.demo:id/systemDefault : reachable=false
+@com.gjr.glassbutton.demo:id/tag_accessibility_actions : reachable=true
+@com.gjr.glassbutton.demo:id/tag_accessibility_clickable_spans : reachable=true
+@com.gjr.glassbutton.demo:id/tag_accessibility_heading : reachable=false
+@com.gjr.glassbutton.demo:id/tag_accessibility_pane_title : reachable=false
+@com.gjr.glassbutton.demo:id/tag_compat_insets_dispatch : reachable=true
+@com.gjr.glassbutton.demo:id/tag_on_apply_window_listener : reachable=false
+@com.gjr.glassbutton.demo:id/tag_on_receive_content_listener : reachable=false
+@com.gjr.glassbutton.demo:id/tag_on_receive_content_mime_types : reachable=false
+@com.gjr.glassbutton.demo:id/tag_screen_reader_focusable : reachable=false
+@com.gjr.glassbutton.demo:id/tag_state_description : reachable=false
+@com.gjr.glassbutton.demo:id/tag_system_bar_state_monitor : reachable=false
+@com.gjr.glassbutton.demo:id/tag_transition_group : reachable=false
+@com.gjr.glassbutton.demo:id/tag_unhandled_key_event_manager : reachable=false
+@com.gjr.glassbutton.demo:id/tag_unhandled_key_listeners : reachable=false
+@com.gjr.glassbutton.demo:id/tag_window_insets_animation_callback : reachable=true
+@com.gjr.glassbutton.demo:id/text : reachable=false
+@com.gjr.glassbutton.demo:id/text2 : reachable=false
+@com.gjr.glassbutton.demo:id/time : reachable=false
+@com.gjr.glassbutton.demo:id/title : reachable=false
+@com.gjr.glassbutton.demo:id/topToBottom : reachable=false
+@com.gjr.glassbutton.demo:id/transition_clip : reachable=false
+@com.gjr.glassbutton.demo:id/transition_current_scene : reachable=false
+@com.gjr.glassbutton.demo:id/transition_image_transform : reachable=false
+@com.gjr.glassbutton.demo:id/transition_layout_save : reachable=false
+@com.gjr.glassbutton.demo:id/transition_pause_alpha : reachable=false
+@com.gjr.glassbutton.demo:id/transition_position : reachable=false
+@com.gjr.glassbutton.demo:id/transition_scene_layoutid_cache : reachable=false
+@com.gjr.glassbutton.demo:id/transition_transform : reachable=false
+@com.gjr.glassbutton.demo:id/view_tree_disjoint_parent : reachable=true
+@com.gjr.glassbutton.demo:id/view_tree_lifecycle_owner : reachable=true
+@com.gjr.glassbutton.demo:id/view_tree_navigation_event_dispatcher_owner : reachable=false
+@com.gjr.glassbutton.demo:id/view_tree_on_back_pressed_dispatcher_owner : reachable=true
+@com.gjr.glassbutton.demo:id/view_tree_saved_state_registry_owner : reachable=true
+@com.gjr.glassbutton.demo:id/view_tree_view_model_store_owner : reachable=true
+@com.gjr.glassbutton.demo:id/wrapped_composition_tag : reachable=true
+@com.gjr.glassbutton.demo:integer/status_bar_notification_info_maxnum : reachable=false
+@com.gjr.glassbutton.demo:layout/custom_dialog : reachable=false
+@com.gjr.glassbutton.demo:layout/ime_base_split_test_activity : reachable=false
+@com.gjr.glassbutton.demo:layout/ime_secondary_split_test_activity : reachable=false
+@com.gjr.glassbutton.demo:layout/notification_action : reachable=false
+    @com.gjr.glassbutton.demo:style/Widget_Compat_NotificationActionContainer
+    @com.gjr.glassbutton.demo:dimen/notification_action_icon_size
+    @com.gjr.glassbutton.demo:style/Widget_Compat_NotificationActionText
+@com.gjr.glassbutton.demo:layout/notification_action_tombstone : reachable=false
+    @com.gjr.glassbutton.demo:style/Widget_Compat_NotificationActionContainer
+    @com.gjr.glassbutton.demo:dimen/notification_action_icon_size
+    @com.gjr.glassbutton.demo:style/Widget_Compat_NotificationActionText
+@com.gjr.glassbutton.demo:layout/notification_template_custom_big : reachable=false
+    @com.gjr.glassbutton.demo:layout/notification_template_icon_group
+    @com.gjr.glassbutton.demo:dimen/notification_large_icon_width
+    @com.gjr.glassbutton.demo:dimen/notification_large_icon_height
+    @com.gjr.glassbutton.demo:dimen/notification_right_side_padding_top
+    @com.gjr.glassbutton.demo:layout/notification_template_part_time
+    @com.gjr.glassbutton.demo:layout/notification_template_part_chronometer
+    @com.gjr.glassbutton.demo:style/TextAppearance_Compat_Notification_Info
+@com.gjr.glassbutton.demo:layout/notification_template_icon_group : reachable=false
+    @com.gjr.glassbutton.demo:dimen/notification_large_icon_width
+    @com.gjr.glassbutton.demo:dimen/notification_large_icon_height
+    @com.gjr.glassbutton.demo:dimen/notification_big_circle_margin
+    @com.gjr.glassbutton.demo:dimen/notification_right_icon_size
+@com.gjr.glassbutton.demo:layout/notification_template_part_chronometer : reachable=false
+    @com.gjr.glassbutton.demo:style/TextAppearance_Compat_Notification_Time
+@com.gjr.glassbutton.demo:layout/notification_template_part_time : reachable=false
+    @com.gjr.glassbutton.demo:style/TextAppearance_Compat_Notification_Time
+@com.gjr.glassbutton.demo:raw/coui_numberpicker_click : reachable=false
+@com.gjr.glassbutton.demo:string/androidx_compose_foundation_autofill : reachable=false
+@com.gjr.glassbutton.demo:string/androidx_compose_ui_autofill : reachable=false
+@com.gjr.glassbutton.demo:string/androidx_startup : reachable=true
+@com.gjr.glassbutton.demo:string/call_notification_answer_action : reachable=false
+@com.gjr.glassbutton.demo:string/call_notification_answer_video_action : reachable=false
+@com.gjr.glassbutton.demo:string/call_notification_decline_action : reachable=false
+@com.gjr.glassbutton.demo:string/call_notification_hang_up_action : reachable=false
+@com.gjr.glassbutton.demo:string/call_notification_incoming_text : reachable=false
+@com.gjr.glassbutton.demo:string/call_notification_ongoing_text : reachable=false
+@com.gjr.glassbutton.demo:string/call_notification_screening_text : reachable=false
+@com.gjr.glassbutton.demo:string/close_drawer : reachable=false
+@com.gjr.glassbutton.demo:string/close_sheet : reachable=false
+@com.gjr.glassbutton.demo:string/default_error_message : reachable=false
+@com.gjr.glassbutton.demo:string/default_popup_window_title : reachable=true
+@com.gjr.glassbutton.demo:string/dropdown_menu : reachable=false
+@com.gjr.glassbutton.demo:string/in_progress : reachable=true
+@com.gjr.glassbutton.demo:string/indeterminate : reachable=true
+@com.gjr.glassbutton.demo:string/mc2_snackbar_pane_title : reachable=false
+@com.gjr.glassbutton.demo:string/navigation_menu : reachable=false
+@com.gjr.glassbutton.demo:string/not_selected : reachable=true
+@com.gjr.glassbutton.demo:string/range_end : reachable=false
+@com.gjr.glassbutton.demo:string/range_start : reachable=false
+@com.gjr.glassbutton.demo:string/selected : reachable=true
+@com.gjr.glassbutton.demo:string/snackbar_pane_title : reachable=false
+@com.gjr.glassbutton.demo:string/state_empty : reachable=true
+@com.gjr.glassbutton.demo:string/state_off : reachable=true
+@com.gjr.glassbutton.demo:string/state_on : reachable=true
+@com.gjr.glassbutton.demo:string/status_bar_notification_info_overflow : reachable=false
+@com.gjr.glassbutton.demo:string/switch_role : reachable=true
+@com.gjr.glassbutton.demo:string/tab : reachable=true
+@com.gjr.glassbutton.demo:string/template_percent : reachable=true
+@com.gjr.glassbutton.demo:string/tooltip_description : reachable=false
+@com.gjr.glassbutton.demo:string/tooltip_label : reachable=false
+@com.gjr.glassbutton.demo:style/DialogWindowTheme : reachable=true
+@com.gjr.glassbutton.demo:style/FloatingDialogWindowTheme : reachable=true
+@com.gjr.glassbutton.demo:style/TextAppearance_Compat_Notification : reachable=false
+@com.gjr.glassbutton.demo:style/TextAppearance_Compat_Notification_Info : reachable=false
+@com.gjr.glassbutton.demo:style/TextAppearance_Compat_Notification_Line2 : reachable=false
+    @com.gjr.glassbutton.demo:style/TextAppearance_Compat_Notification_Info
+@com.gjr.glassbutton.demo:style/TextAppearance_Compat_Notification_Time : reachable=false
+@com.gjr.glassbutton.demo:style/TextAppearance_Compat_Notification_Title : reachable=false
+@com.gjr.glassbutton.demo:style/Widget_Compat_NotificationActionContainer : reachable=false
+    @com.gjr.glassbutton.demo:drawable/notification_action_background
+@com.gjr.glassbutton.demo:style/Widget_Compat_NotificationActionText : reachable=false
+    @com.gjr.glassbutton.demo:color/androidx_core_secondary_text_default_material_light
+    @com.gjr.glassbutton.demo:dimen/notification_action_text_size
+
+The root reachable resources are:
+ attr:alpha:2130771970
+ attr:lStar:2130771998
+ id:accessibility_action_clickable_span:2131034112
+ id:accessibility_custom_action_0:2131034113
+ id:accessibility_custom_action_1:2131034114
+ id:accessibility_custom_action_10:2131034115
+ id:accessibility_custom_action_11:2131034116
+ id:accessibility_custom_action_12:2131034117
+ id:accessibility_custom_action_13:2131034118
+ id:accessibility_custom_action_14:2131034119
+ id:accessibility_custom_action_15:2131034120
+ id:accessibility_custom_action_16:2131034121
+ id:accessibility_custom_action_17:2131034122
+ id:accessibility_custom_action_18:2131034123
+ id:accessibility_custom_action_19:2131034124
+ id:accessibility_custom_action_2:2131034125
+ id:accessibility_custom_action_20:2131034126
+ id:accessibility_custom_action_21:2131034127
+ id:accessibility_custom_action_22:2131034128
+ id:accessibility_custom_action_23:2131034129
+ id:accessibility_custom_action_24:2131034130
+ id:accessibility_custom_action_25:2131034131
+ id:accessibility_custom_action_26:2131034132
+ id:accessibility_custom_action_27:2131034133
+ id:accessibility_custom_action_28:2131034134
+ id:accessibility_custom_action_29:2131034135
+ id:accessibility_custom_action_3:2131034136
+ id:accessibility_custom_action_30:2131034137
+ id:accessibility_custom_action_31:2131034138
+ id:accessibility_custom_action_4:2131034139
+ id:accessibility_custom_action_5:2131034140
+ id:accessibility_custom_action_6:2131034141
+ id:accessibility_custom_action_7:2131034142
+ id:accessibility_custom_action_8:2131034143
+ id:accessibility_custom_action_9:2131034144
+ id:androidx_compose_ui_view_compose_view_context:2131034154
+ id:androidx_compose_ui_view_composition_context:2131034155
+ id:auto_clear_focus_behavior_tag:2131034158
+ id:compose_view_saveable_id_tag:2131034163
+ id:consume_window_insets_tag:2131034164
+ id:hide_in_inspector_tag:2131034174
+ id:inspection_slot_table_set:2131034178
+ id:is_pooling_container_tag:2131034179
+ id:pooling_container_listener_holder_tag:2131034192
+ id:report_drawn:2131034193
+ id:tag_accessibility_actions:2131034200
+ id:tag_accessibility_clickable_spans:2131034201
+ id:tag_compat_insets_dispatch:2131034204
+ id:tag_window_insets_animation_callback:2131034214
+ id:view_tree_disjoint_parent:2131034228
+ id:view_tree_lifecycle_owner:2131034229
+ id:view_tree_on_back_pressed_dispatcher_owner:2131034231
+ id:view_tree_saved_state_registry_owner:2131034232
+ id:view_tree_view_model_store_owner:2131034233
+ id:wrapped_composition_tag:2131034234
+ string:androidx_startup:2131296258
+ string:default_popup_window_title:2131296269
+ string:in_progress:2131296271
+ string:indeterminate:2131296272
+ string:not_selected:2131296275
+ string:selected:2131296278
+ string:state_empty:2131296280
+ string:state_off:2131296281
+ string:state_on:2131296282
+ string:switch_role:2131296284
+ string:tab:2131296285
+ string:template_percent:2131296286
+ style:DialogWindowTheme:2131361792
+ style:FloatingDialogWindowTheme:2131361793
+Unused resources are: 
+ color:androidx_core_ripple_material_light:2130837504
+ color:androidx_core_secondary_text_default_material_light:2130837505
+ color:call_notification_answer_color:2130837506
+ color:call_notification_decline_color:2130837507
+ color:notification_action_color_filter:2130837508
+ color:notification_icon_bg_color:2130837509
+ color:vector_tint_color:2130837510
+ color:vector_tint_theme_color:2130837511
+ dimen:compat_button_inset_horizontal_material:2130903040
+ dimen:compat_button_inset_vertical_material:2130903041
+ dimen:compat_button_padding_horizontal_material:2130903042
+ dimen:compat_button_padding_vertical_material:2130903043
+ dimen:compat_control_corner_material:2130903044
+ dimen:compat_notification_large_icon_max_height:2130903045
+ dimen:compat_notification_large_icon_max_width:2130903046
+ dimen:notification_action_icon_size:2130903047
+ dimen:notification_action_text_size:2130903048
+ dimen:notification_big_circle_margin:2130903049
+ dimen:notification_content_margin_start:2130903050
+ dimen:notification_large_icon_height:2130903051
+ dimen:notification_large_icon_width:2130903052
+ dimen:notification_main_column_padding_top:2130903053
+ dimen:notification_media_narrow_margin:2130903054
+ dimen:notification_right_icon_size:2130903055
+ dimen:notification_right_side_padding_top:2130903056
+ dimen:notification_small_icon_background_padding:2130903057
+ dimen:notification_small_icon_size_as_large:2130903058
+ dimen:notification_subtext_size:2130903059
+ dimen:notification_top_pad:2130903060
+ dimen:notification_top_pad_large_text:2130903061
+ drawable:ic_call_answer:2130968576
+ drawable:ic_call_answer_low:2130968577
+ drawable:ic_call_answer_video:2130968578
+ drawable:ic_call_answer_video_low:2130968579
+ drawable:ic_call_decline:2130968580
+ drawable:ic_call_decline_low:2130968581
+ drawable:notification_action_background:2130968582
+ drawable:notification_bg:2130968583
+ drawable:notification_bg_low:2130968584
+ drawable:notification_bg_low_normal:2130968585
+ drawable:notification_bg_low_pressed:2130968586
+ drawable:notification_bg_normal:2130968587
+ drawable:notification_bg_normal_pressed:2130968588
+ drawable:notification_icon_background:2130968589
+ drawable:notification_oversize_large_icon_bg:2130968590
+ drawable:notification_template_icon_bg:2130968591
+ drawable:notification_template_icon_low_bg:2130968592
+ drawable:notification_tile_bg:2130968593
+ drawable:notify_panel_notification_icon_bg:2130968594
+ id:action_container:2131034145
+ id:action_divider:2131034146
+ id:action_image:2131034147
+ id:action_text:2131034148
+ id:actions:2131034149
+ id:adjacent:2131034150
+ id:always:2131034151
+ id:alwaysAllow:2131034152
+ id:alwaysDisallow:2131034153
+ id:androidx_window_activity_scope:2131034156
+ id:async:2131034157
+ id:blocking:2131034159
+ id:bottomToTop:2131034160
+ id:chronometer:2131034161
+ id:compose_prefetch_scheduler:2131034162
+ id:dialog_button:2131034165
+ id:draggable:2131034166
+ id:edit_text_id:2131034167
+ id:fixed:2131034168
+ id:forever:2131034169
+ id:ghost_view:2131034170
+ id:ghost_view_holder:2131034171
+ id:hide_graphics_layer_in_inspector_tag:2131034172
+ id:hide_ime_id:2131034173
+ id:icon:2131034175
+ id:icon_group:2131034176
+ id:info:2131034177
+ id:italic:2131034180
+ id:jumpCut:2131034181
+ id:line1:2131034182
+ id:line3:2131034183
+ id:locale:2131034184
+ id:ltr:2131034185
+ id:never:2131034186
+ id:normal:2131034187
+ id:notification_background:2131034188
+ id:notification_main_column:2131034189
+ id:notification_main_column_container:2131034190
+ id:parent_matrix:2131034191
+ id:right_icon:2131034194
+ id:right_side:2131034195
+ id:rtl:2131034196
+ id:save_non_transition_alpha:2131034197
+ id:save_overlay_view:2131034198
+ id:systemDefault:2131034199
+ id:tag_accessibility_heading:2131034202
+ id:tag_accessibility_pane_title:2131034203
+ id:tag_on_apply_window_listener:2131034205
+ id:tag_on_receive_content_listener:2131034206
+ id:tag_on_receive_content_mime_types:2131034207
+ id:tag_screen_reader_focusable:2131034208
+ id:tag_state_description:2131034209
+ id:tag_system_bar_state_monitor:2131034210
+ id:tag_transition_group:2131034211
+ id:tag_unhandled_key_event_manager:2131034212
+ id:tag_unhandled_key_listeners:2131034213
+ id:text:2131034215
+ id:text2:2131034216
+ id:time:2131034217
+ id:title:2131034218
+ id:topToBottom:2131034219
+ id:transition_clip:2131034220
+ id:transition_current_scene:2131034221
+ id:transition_image_transform:2131034222
+ id:transition_layout_save:2131034223
+ id:transition_pause_alpha:2131034224
+ id:transition_position:2131034225
+ id:transition_scene_layoutid_cache:2131034226
+ id:transition_transform:2131034227
+ id:view_tree_navigation_event_dispatcher_owner:2131034230
+ integer:status_bar_notification_info_maxnum:2131099648
+ layout:custom_dialog:2131165184
+ layout:ime_base_split_test_activity:2131165185
+ layout:ime_secondary_split_test_activity:2131165186
+ layout:notification_action:2131165187
+ layout:notification_action_tombstone:2131165188
+ layout:notification_template_custom_big:2131165189
+ layout:notification_template_icon_group:2131165190
+ layout:notification_template_part_chronometer:2131165191
+ layout:notification_template_part_time:2131165192
+ raw:coui_numberpicker_click:2131230720
+ string:androidx_compose_foundation_autofill:2131296256
+ string:androidx_compose_ui_autofill:2131296257
+ string:call_notification_answer_action:2131296259
+ string:call_notification_answer_video_action:2131296260
+ string:call_notification_decline_action:2131296261
+ string:call_notification_hang_up_action:2131296262
+ string:call_notification_incoming_text:2131296263
+ string:call_notification_ongoing_text:2131296264
+ string:call_notification_screening_text:2131296265
+ string:close_drawer:2131296266
+ string:close_sheet:2131296267
+ string:default_error_message:2131296268
+ string:dropdown_menu:2131296270
+ string:mc2_snackbar_pane_title:2131296273
+ string:navigation_menu:2131296274
+ string:range_end:2131296276
+ string:range_start:2131296277
+ string:snackbar_pane_title:2131296279
+ string:status_bar_notification_info_overflow:2131296283
+ string:tooltip_description:2131296287
+ string:tooltip_label:2131296288
+ style:TextAppearance_Compat_Notification:2131361794
+ style:TextAppearance_Compat_Notification_Info:2131361795
+ style:TextAppearance_Compat_Notification_Line2:2131361796
+ style:TextAppearance_Compat_Notification_Time:2131361797
+ style:TextAppearance_Compat_Notification_Title:2131361798
+ style:Widget_Compat_NotificationActionContainer:2131361799
+ style:Widget_Compat_NotificationActionText:2131361800

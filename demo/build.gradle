@@ -65,6 +65,8 @@ dependencies {
     implementation project(':glassbutton')
     // AppMarket 液态玻璃底栏（Compose 原样移植）
     implementation project(':liquid-compose')
+    // 折叠屏形态检测（FoldingFeature）
+    implementation 'androidx.window:window:1.5.0'
     implementation compose.runtime
     implementation compose.foundation
     implementation compose.ui
