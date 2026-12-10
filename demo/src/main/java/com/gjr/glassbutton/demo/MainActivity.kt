@@ -30,6 +30,8 @@ import androidx.compose.material.SliderDefaults
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
@@ -88,6 +90,8 @@ private val demoTabs = listOf(
     DemoTab("nav1", Icons.Filled.Home),
     DemoTab("nav2", Icons.Filled.Star),
     DemoTab("nav3", Icons.Filled.Settings),
+    DemoTab("nav4", Icons.Filled.Search),
+    DemoTab("nav5", Icons.Filled.Person),
 )
 
 @Composable
@@ -95,10 +99,13 @@ private fun DemoApp() {
     val context = LocalContext.current
     val scheme = COUITheme.colorScheme
     var selected by remember { mutableIntStateOf(0) }
+    // 底栏 tab 数量：3 / 4 / 5 即时切换，用来观察均分与指示器
+    var tabCount by remember { mutableIntStateOf(3) }
+    val tabs = demoTabs.take(tabCount)
 
     // 底板宽 = 各项宽度之和：按屏宽均分，保证 3/4/5 个 tab 都铺满同一宽度
     val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-    val itemMinWidth = (((screenWidth - 20.dp - 8.dp) / demoTabs.size)).coerceAtLeast(48.dp)
+    val itemMinWidth = (((screenWidth - 20.dp - 8.dp) / tabs.size)).coerceAtLeast(48.dp)
 
     val backdrop = rememberLayerBackdrop {
         drawRect(scheme.background)
@@ -115,7 +122,13 @@ private fun DemoApp() {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             when (selected) {
-                0 -> TabOne()
+                0 -> TabOne(
+                    tabCount = tabCount,
+                    onTabCountChange = {
+                        tabCount = it
+                        selected = selected.coerceAtMost(it - 1)
+                    },
+                )
                 1 -> TabTwo()
                 else -> TabThree()
             }
@@ -129,10 +142,10 @@ private fun DemoApp() {
             selectedIndex = selected,
             onSelected = { selected = it },
             backdrop = backdrop,
-            tabsCount = demoTabs.size,
+            tabsCount = tabs.size,
             isBlurEnabled = true,
         ) {
-            demoTabs.forEachIndexed { index, tab ->
+            tabs.forEachIndexed { index, tab ->
                 FloatingBottomBarItem(
                     modifier = Modifier.defaultMinSize(minWidth = itemMinWidth),
                     selected = selected == index,
@@ -164,9 +177,22 @@ private fun DemoApp() {
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun TabOne() {
+private fun TabOne(tabCount: Int, onTabCountChange: (Int) -> Unit) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+
+    // 底栏导航数量：3 / 4 / 5，点了立即重建底栏
+    Label(L.t(context, "nav_count"))
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        for (n in 3..5) {
+            Box(modifier = Modifier.weight(1f)) {
+                Capsule(text = n.toString(), selected = tabCount == n) { onTabCountChange(n) }
+            }
+        }
+    }
 
     // 1~3：带文案开关
     for (i in 1..3) {

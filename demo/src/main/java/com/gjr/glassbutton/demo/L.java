@@ -39,6 +39,9 @@ public final class L {
         p("nav1", "导航一", "Tab 1", "導航一");
         p("nav2", "导航二", "Tab 2", "導航二");
         p("nav3", "导航三", "Tab 3", "導航三");
+        p("nav4", "导航四", "Tab 4", "導航四");
+        p("nav5", "导航五", "Tab 5", "導航五");
+        p("nav_count", "底栏导航数量（即时生效）", "Bottom tabs (live)", "底欄導航數量（即時生效）");
 
         // 导航一各 label
         p("l1", "选项一：开关", "Option 1: Switch", "選項一：開關");
