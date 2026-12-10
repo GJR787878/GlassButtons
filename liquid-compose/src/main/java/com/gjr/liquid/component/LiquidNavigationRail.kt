@@ -324,21 +324,24 @@ private fun RailItemContent(
 /** 侧栏顶部的「面板」图标：圆角方框 + 一条竖线，与参考设计一致，不额外依赖图标包。 */
 @Composable
 private fun PanelToggleGlyph(modifier: Modifier = Modifier, color: Color) {
-    androidx.compose.foundation.Canvas(modifier = modifier) {
-        val stroke = Stroke(width = size.minDimension * 0.09f, cap = StrokeCap.Round)
-        val inset = size.minDimension * 0.16f
+    androidx.compose.foundation.Canvas(
+        modifier.semantics { role = Role.Button },
+    ) {
+        // 外框对齐 Material 24dp 图标的实际绘制范围（原先内缩 16% 只剩 16dp 视觉，比导航图标小一圈）
+        val inset = size.minDimension * 0.06f
+        val strokeWidth = size.minDimension * 0.105f
         drawRoundRect(
             color = color,
             topLeft = Offset(inset, inset),
             size = Size(size.width - inset * 2, size.height - inset * 2),
-            cornerRadius = CornerRadius(size.minDimension * 0.18f),
-            style = stroke,
+            cornerRadius = CornerRadius(size.minDimension * 0.2f),
+            style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
         )
         drawLine(
             color = color,
-            start = Offset(size.width * 0.42f, inset),
-            end = Offset(size.width * 0.42f, size.height - inset),
-            strokeWidth = size.minDimension * 0.09f,
+            start = Offset(size.width * 0.42f, inset + strokeWidth * 0.5f),
+            end = Offset(size.width * 0.42f, size.height - inset - strokeWidth * 0.5f),
+            strokeWidth = strokeWidth,
             cap = StrokeCap.Round,
         )
     }
