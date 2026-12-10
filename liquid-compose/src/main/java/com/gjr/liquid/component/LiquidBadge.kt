@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,6 +26,7 @@ val LiquidBadgeColor: Color = Color(0xFFFF3B30)
  * - [Count]：数字角标，超过 99 自动显示 `99+`
  * - [Text]：短文本角标，例如 `New`
  */
+@Immutable
 sealed interface LiquidBadge {
     /** 纯红点。 */
     data object Dot : LiquidBadge

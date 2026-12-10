@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -348,6 +349,7 @@ private fun PanelToggleGlyph(modifier: Modifier = Modifier, color: Color) {
 }
 
 /** 侧栏的一个导航项。 */
+@Immutable
 data class LiquidNavItem(
     val icon: ImageVector,
     /** 选中时换用的 filled 版图标；不传就一直用 [icon]。 */

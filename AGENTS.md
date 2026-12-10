@@ -13,7 +13,7 @@
 - [`docs/components.md`](docs/components.md) —— 按 UI 类型索引（导航 / 角标 / 溢出 / 按钮状态 / 提示 / token / inset），含最小调用
 - [`docs/api.md`](docs/api.md) —— 符号级签名、语义与反例
 - `sample/.../ApiSmokeTest.kt` —— 编译期接口自检，每个公开组件都用最少参数调一遍
-- `python3 tools/api_surface.py` —— 打印当前公开 API 面（45 个顶层符号）
+- `python3 tools/api_surface.py` —— 打印当前公开 API 面（46 个顶层符号，含 `suspend` 扩展函数）
 
 ## 2. 构建
 
@@ -53,7 +53,8 @@ export JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk
 8. **底部留白走 `rememberBottomBarContentPadding()`**：库内底栏自己 `windowInsetsPadding`，页面再写死 padding 会双重留白或被手势条压住。
 9. **尺寸 / 动效 / 透明度只从 `LocalGlassTokens` 取**：组件里不要再写死 64dp / 280ms / 0.4f，否则换主题就漏改。
 10. **宽屏判定带二次条件**（`LiquidWideScreenMinHeight` / `LiquidWideScreenMaxAspectRatio`）：只按宽度会把横屏手机判成平板。
-11. **禁止调用 `ScrollState.animateScrollTo` / `animateScrollBy`**：这类 suspend 函数声明返回 `Unit`，函数体末尾却是返回动画结果的 `animate(...)`，release + R8 内联后 `Unit` 转换丢失，恢复协程时抛 `ClassCastException: Float cannot be cast to kotlin.Unit`（已实测，重按已选 tab 回顶 100% 复现）。库内统一用 `ScrollState.smoothScrollTo(target, durationMillis)`；新增的 `suspend` 函数若让 lambda 收尾，也要显式 `Unit`。
+11. **公开参数里的数据类必须标 `@Immutable`**（`LiquidNavItem` / `LiquidNavSlot` / `LiquidNavLayout` / `GlassTokens` / `LiquidWindowPosture` / `LiquidBadge`）：漏标会让 `Compose` 把这些参数判成不稳定，接入方每次重组都重算 `liquidNavLayout` 和整条导航项列表。
+12. **禁止调用 `ScrollState.animateScrollTo` / `animateScrollBy`**：这类 suspend 函数声明返回 `Unit`，函数体末尾却是返回动画结果的 `animate(...)`，release + R8 内联后 `Unit` 转换丢失，恢复协程时抛 `ClassCastException: Float cannot be cast to kotlin.Unit`（已实测，重按已选 tab 回顶 100% 复现）。库内统一用 `ScrollState.smoothScrollTo(target, durationMillis)`；新增的 `suspend` 函数若让 lambda 收尾，也要显式 `Unit`。
 
 ## 5. 常见改动的正确姿势
 

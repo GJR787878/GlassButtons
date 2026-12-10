@@ -7,7 +7,7 @@
 
 扫描规则（刻意保持简单、可预期）:
 - 只看 liquid-compose/.../component 下的 .kt（内部实现包 liquid/ animation/ 不算接入面）
-- 收集顶层 public 声明: fun / data class / class / sealed / enum / val / const val
+- 收集顶层 public 声明: fun / suspend 扩展 fun / data class / class / sealed / enum / val / const val
 - 跳过 private / internal / 缩进在文件内部的成员（这里只关心顶层与类级公开成员）
 """
 import pathlib
@@ -19,7 +19,8 @@ SRC = ROOT / "liquid-compose/src/main/java/com/gjr/liquid/component"
 
 PATTERNS = [
     re.compile(r"^(?:@\w+\s*)?(?:data |sealed |enum |abstract )?(?:class|interface|object)\s+(\w+)"),
-    re.compile(r"^(?:@\w+\s*)?fun\s+(?:[\w.]+\.)?(\w+)\s*\("),
+    # suspend 扩展函数（如 ScrollState.smoothScrollTo）也是接入面，别漏
+    re.compile(r"^(?:@\w+\s*)?(?:suspend\s+)?fun\s+(?:[\w.<>]+\.)?(\w+)\s*\("),
     re.compile(r"^(?:const\s+)?val\s+(\w+)"),
 ]
 

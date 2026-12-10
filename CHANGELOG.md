@@ -2,6 +2,10 @@
 
 ## 未发布
 
+### 稳定性与工具
+- `LiquidNavItem`、`LiquidBadge` 补 `@Immutable`：此前 `List<LiquidNavItem>` 与徽标被 Compose 判为不稳定，接入方每次重组都会重算 `liquidNavLayout`
+- `tools/api_surface.py` 补扫 `suspend` 扩展函数，之前漏掉 `smoothScrollTo`（45 → 46 个符号）
+
 ### 崩溃修复
 - 新增 `ScrollState.smoothScrollTo(target, durationMillis)`：逐帧写 `value` 的平滑滚动，替代 `animateScrollTo`。后者是返回 `Unit` 的 suspend 函数、函数体末尾是返回动画结果的 `animate(...)`，release 下 R8 内联后 `Unit` 转换丢失，恢复协程时抛 `Float cannot be cast to kotlin.Unit`（重按已选 tab 回顶 100% 复现）；侧栏自动滚入视野同步替换
 - 所有以 `animateTo` / `snapTo` 结尾的 suspend lambda 显式收尾 `Unit`（同类隐患，防 R8 优化后类型丢失）
