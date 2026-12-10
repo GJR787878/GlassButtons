@@ -47,7 +47,8 @@ export JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk
 6. **`tabsCount` 必须等于 content 内 item 数**；库按 `tabsCount` 重建手势层。
 7. **触觉由组件内部触发**（`hapticFeedbackEnabled`），调用方不要重复震。
 8. **底部留白走 `rememberBottomBarContentPadding()`**：库内底栏自己 `windowInsetsPadding`，页面再写死 padding 会双重留白或被手势条压住。
-9. **宽屏判定带二次条件**（`LiquidWideScreenMinHeight` / `LiquidWideScreenMaxAspectRatio`）：只按宽度会把横屏手机判成平板。
+9. **尺寸 / 动效 / 透明度只从 `LocalGlassTokens` 取**：组件里不要再写死 64dp / 280ms / 0.4f，否则换主题就漏改。
+10. **宽屏判定带二次条件**（`LiquidWideScreenMinHeight` / `LiquidWideScreenMaxAspectRatio`）：只按宽度会把横屏手机判成平板。
 
 ## 5. 常见改动的正确姿势
 

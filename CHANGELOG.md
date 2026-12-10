@@ -16,6 +16,13 @@
 - `rememberIsWideScreenLayout()` 加入高度与宽高比二次判定（`LiquidWideScreenMinHeight` / `LiquidWideScreenMaxAspectRatio`），横屏手机不再误判成侧栏
 - `:sample` 页面顶部接入状态栏 inset；`Glass UI Demo` 首次启动按系统语言自动选择文案（`zh/ru/fr/de/es/pt/hi`，其余英语兜底），悬浮测试面板与数字输入弹窗全部八语化
 
+### 设计 token 与状态组件
+- 新增 `GlassTokens`（尺寸 / 动效 / 透明度 / 描边）、`GlassTheme(tokens)`、`LocalGlassTokens`，组件内部不再写死 dp
+- 深色 / 浅色两套默认 token（`GlassTokensDark` / `GlassTokensLight`），浅色改用深色描边
+- `rememberGlassBlurSupported()`：设备不支持 AGSL 时底栏自动退化为实底 + 描边
+- 新增 `LiquidFeedback.kt`：`LiquidGlassButton`（Normal / Disabled / Loading）、`LiquidInlineMessage`（Error / Info / Empty）、`LiquidSnackbar`
+- demo：面板新增浅色开关；导航三页加入三态按钮、行内错误 / 空状态、底部提示条（用 `rememberBottomBarContentPadding` 定位）、数字输入框空值 / 越界校验
+
 ### 文档
 - 新增 `docs/api.md`（公共 API、接入端口、反例）与 `AGENTS.md`（仓库约定、构建、不变量、验证清单）
 - README 拆分为 8 种语言：English（默认）/ 简体中文 / Русский / Français / Deutsch / Español / Português / हिन्दी，顶部语言栏直达

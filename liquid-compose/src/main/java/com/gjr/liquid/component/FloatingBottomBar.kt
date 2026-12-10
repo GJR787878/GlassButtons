@@ -246,11 +246,15 @@ private fun FloatingBottomBarImpl(
     content: @Composable RowScope.() -> Unit,
 ) {
     val isDark = COUITheme.colorScheme.isDark
+    val tokens = LocalGlassTokens.current
+    // 设备不支持 AGSL 模糊时自动退化：实底 + 描边，避免“透明到看不清”
+    val blurSupported = rememberGlassBlurSupported()
+    val useBlur = isBlurEnabled && blurSupported
     val pillShape = remember { CircleShape }
     val accentColor = COUITheme.colorScheme.primary
     val tabContentColor = COUITheme.colorScheme.labelPrimary
     val surfaceContainer = COUITheme.colorScheme.cardBackground
-    val containerColor = if (isBlurEnabled) surfaceContainer.copy(alpha = 0.4f) else surfaceContainer
+    val containerColor = if (useBlur) surfaceContainer.copy(alpha = tokens.containerAlpha) else surfaceContainer
     val tabsBackdrop = rememberLayerBackdrop()
     val density = LocalDensity.current
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
@@ -362,19 +366,20 @@ private fun FloatingBottomBarImpl(
                 .selectableGroup()
                 .onSizeChanged { size ->
                     totalWidthPx = size.width.toFloat()
-                    tabWidthPx = ((totalWidthPx - with(density) { 8.dp.toPx() }) / tabsCount).coerceAtLeast(0f)
+                    tabWidthPx = ((totalWidthPx - with(density) { tokens.barInnerPadding.toPx() }) / tabsCount)
+                        .coerceAtLeast(0f)
                 }
                 .graphicsLayer { translationX = panelOffset }
                 .dropShadow(
                     shape = pillShape,
                     shadow = Shadow(
-                        radius = 10.dp,
+                        radius = tokens.indicatorShadowRadius,
                         color = Color.Black,
                         alpha = if (isDark) 0.2f else 0.1f,
                     ),
                 )
                 .then(
-                    if (isBlurEnabled) {
+                    if (useBlur) {
                         Modifier.drawBackdrop(
                             backdrop = backdrop,
                             shape = { pillShape },
@@ -397,22 +402,23 @@ private fun FloatingBottomBarImpl(
                         Modifier.background(containerColor, pillShape)
                     },
                 )
+                // 无模糊时不挂高光手势层，但轻点仍由 dampedDragAnimation 统一处理
                 .then(
-                    if (isBlurEnabled) {
+                    if (useBlur) {
                         interactiveHighlight.modifier.then(interactiveHighlight.gestureModifier)
                     } else {
                         Modifier
                     },
                 )
                 .then(dampedDragAnimation.modifier)
-                .height(64.dp)
-                .padding(4.dp),
+                .height(tokens.itemHeight)
+                .padding(tokens.barItemSpacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(LocalContentColor provides tabContentColor) { content() }
         }
 
-        if (isBlurEnabled) {
+        if (useBlur) {
             CompositionLocalProvider(
                 LocalFloatingBottomBarTabScale provides { lerp(1f, 1.2f, dampedDragAnimation.pressProgress) },
                 LocalContentColor provides accentColor,
@@ -435,7 +441,7 @@ private fun FloatingBottomBarImpl(
                         )
                         .then(interactiveHighlight.modifier)
                         .height(56.dp)
-                        .padding(horizontal = 4.dp),
+                        .padding(horizontal = tokens.barItemSpacing),
                     verticalAlignment = Alignment.CenterVertically,
                     content = content,
                 )
@@ -444,10 +450,10 @@ private fun FloatingBottomBarImpl(
 
         if (tabWidthPx > 0f) {
             val tabWidth = with(density) { tabWidthPx.toDp() }
-            if (isBlurEnabled) {
+            if (useBlur) {
                 Box(
                     modifier = Modifier
-                        .padding(horizontal = 4.dp)
+                        .padding(horizontal = tokens.barItemSpacing)
                         .graphicsLayer {
                             val progressOffset = dampedDragAnimation.value * tabWidthPx
                             translationX = if (isLtr) progressOffset + panelOffset else -progressOffset + panelOffset
@@ -494,7 +500,7 @@ private fun FloatingBottomBarImpl(
             } else {
                 Box(
                     modifier = Modifier
-                        .padding(horizontal = 4.dp)
+                        .padding(horizontal = tokens.barItemSpacing)
                         .graphicsLayer {
                             val progressOffset = dampedDragAnimation.value * tabWidthPx
                             translationX = if (isLtr) progressOffset + panelOffset else -progressOffset + panelOffset
@@ -510,7 +516,7 @@ private fun FloatingBottomBarImpl(
                             modifier = Modifier
                                 .clearAndSetSemantics {}
                                 .wrapContentWidth(align = Alignment.Start, unbounded = true)
-                                .requiredWidth(with(density) { (totalWidthPx - 8.dp.toPx()).toDp() })
+                                .requiredWidth(with(density) { (totalWidthPx - tokens.barInnerPadding.toPx()).toDp() })
                                 .height(56.dp)
                                 .graphicsLayer {
                                     val progressOffset = dampedDragAnimation.value * tabWidthPx

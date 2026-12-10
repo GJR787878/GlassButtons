@@ -130,6 +130,18 @@ object Str {
         p("badge_count", "Count", "数字", "Число", "Nombre", "Zahl", "Número", "Número", "संख्या")
         p("badge_text", "Text", "文本", "Текст", "Texte", "Text", "Texto", "Texto", "पाठ")
         p("input_title", "Badge count", "输入角标数字", "Число на значке", "Nombre du badge", "Badge-Zahl", "Número de la insignia", "Número do selo", "बैज संख्या")
+        p("light", "Light", "浅色", "Светлая", "Clair", "Hell", "Claro", "Claro", "हल्का")
+        p("states", "States", "状态", "Состояния", "États", "Zustände", "Estados", "Estados", "अवस्थाएँ")
+        p("state_normal", "Normal", "普通", "Обычная", "Normal", "Normal", "Normal", "Normal", "सामान्य")
+        p("state_disabled", "Disabled", "禁用", "Отключена", "Désactivée", "Deaktiviert", "Desactivada", "Desativada", "अक्षम")
+        p("state_loading", "Loading", "加载中", "Загрузка", "Chargement", "Lädt", "Cargando", "Carregando", "लोड हो रहा है")
+        p("show_snackbar", "Show snackbar", "显示提示条", "Показать подсказку", "Afficher un message", "Hinweis anzeigen", "Mostrar aviso", "Mostrar aviso", "सूचना दिखाएँ")
+        p("snackbar_text", "Saved · hides in 2s", "已保存 · 2 秒后自动消失", "Сохранено · скроется через 2 с", "Enregistré · disparaît en 2 s", "Gespeichert · verschwindet in 2 s", "Guardado · se oculta en 2 s", "Salvo · oculta em 2 s", "सहेजा गया · 2 सेकंड में हटेगा")
+        p("empty_state", "No data yet", "暂无数据", "Пока нет данных", "Aucune donnée", "Noch keine Daten", "Sin datos", "Sem dados", "अभी कोई डेटा नहीं")
+        p("error_example", "Something went wrong, try again", "出错了，请重试", "Что-то пошло не так, повторите", "Une erreur est survenue, réessayez", "Etwas ist schiefgelaufen, erneut versuchen", "Algo salió mal, inténtalo de nuevo", "Algo deu errado, tente novamente", "कुछ गलत हुआ, फिर कोशिश करें")
+        p("input_required", "Enter a number", "请输入数字", "Введите число", "Saisissez un nombre", "Zahl eingeben", "Introduce un número", "Digite um número", "संख्या दर्ज करें")
+        p("input_range", "Range 1–9999", "范围 1–9999", "Диапазон 1–9999", "Plage 1–9999", "Bereich 1–9999", "Rango 1–9999", "Faixa 1–9999", "सीमा 1–9999")
+
         p("input_hint", "1–9999, above 99 shows as 99+", "1–9999，超过 99 显示为 99+", "1–9999, больше 99 — как 99+", "1–9999, au-delà de 99 : 99+", "1–9999, über 99 als 99+", "1–9999, más de 99 se muestra como 99+", "1–9999, acima de 99 mostra 99+", "1–9999, 99 से अधिक पर 99+")
     }
 

@@ -87,13 +87,14 @@ fun LiquidNavigationRail(
     scrollState: ScrollState = rememberScrollState(),
     hapticFeedbackEnabled: Boolean = true,
     showLabels: Boolean = rememberLiquidNavLabelsVisible(),
-    collapsedWidth: Dp = 78.dp,
-    expandedWidth: Dp = 178.dp,
-    itemHeight: Dp = 64.dp,
-    animationDurationMillis: Int = 280,
+    collapsedWidth: Dp = LocalGlassTokens.current.railCollapsedWidth,
+    expandedWidth: Dp = LocalGlassTokens.current.railExpandedWidth,
+    itemHeight: Dp = LocalGlassTokens.current.itemHeight,
+    animationDurationMillis: Int = LocalGlassTokens.current.railAnimationMillis,
     showDivider: Boolean = true,
 ) {
     val scheme = COUITheme.colorScheme
+    val tokens = LocalGlassTokens.current
     val progress by animateFloatAsState(
         targetValue = if (expanded) 1f else 0f,
         animationSpec = tween(durationMillis = animationDurationMillis, easing = LinearEasing),
@@ -196,7 +197,7 @@ fun LiquidNavigationRail(
                 modifier = Modifier
                     .fillMaxHeight()
                     .width(1.dp)
-                    .background(Color.White.copy(alpha = 0.08f)),
+                    .background(tokens.dividerColor),
             )
         }
     }

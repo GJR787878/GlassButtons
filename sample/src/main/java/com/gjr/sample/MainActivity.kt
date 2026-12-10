@@ -52,6 +52,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -85,6 +86,7 @@ import androidx.compose.ui.platform.LocalDensity
 import com.gjr.liquid.component.FloatingBottomBar
 import com.gjr.liquid.component.FloatingBottomBarItem
 import com.gjr.liquid.component.LiquidBadge
+import com.gjr.liquid.component.LiquidBadgeColor
 import com.gjr.liquid.component.LiquidBadgeView
 import com.gjr.liquid.component.LiquidBottomBarWindowInsets
 import com.gjr.liquid.component.LiquidNavItem
@@ -100,6 +102,13 @@ import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.theme.LocalContentColor as CouiContentColor
 import io.github.suqi8.coui.kmp.theme.darkColorScheme
+import io.github.suqi8.coui.kmp.theme.lightColorScheme
+import com.gjr.liquid.component.GlassTheme
+import com.gjr.liquid.component.LiquidButtonState
+import com.gjr.liquid.component.LiquidGlassButton
+import com.gjr.liquid.component.LiquidInlineMessage
+import com.gjr.liquid.component.LiquidMessageTone
+import com.gjr.liquid.component.LiquidSnackbar
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -108,8 +117,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            COUITheme(colors = darkColorScheme()) {
-                App()
+            var light by remember { mutableStateOf(false) }
+            COUITheme(colors = if (light) lightColorScheme() else darkColorScheme()) {
+                // 玻璃 token 跟着明暗自动切换，深浅两套默认值都在库里
+                GlassTheme {
+                    App(lightTheme = light, onLightThemeChange = { light = !light })
+                }
             }
         }
     }
@@ -149,7 +162,10 @@ private fun tabLabel(context: android.content.Context, index: Int): String =
     else Str.tf(context, "navN", index + 1)
 
 @Composable
-private fun App() {
+private fun App(
+    lightTheme: Boolean = false,
+    onLightThemeChange: () -> Unit = {},
+) {
     val context = LocalContext.current
     val scheme = COUITheme.colorScheme
     val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
@@ -167,6 +183,7 @@ private fun App() {
     var badgeAll by remember { mutableStateOf(false) }
     var hapticEnabled by remember { mutableStateOf(true) }
     var showMoreSheet by remember { mutableStateOf(false) }
+    var snackbar by remember { mutableStateOf<String?>(null) }
 
     // 每个 tab 独立滚动位置；切页保留，重按已选 tab 回顶。
     val scrollStates = remember { mutableMapOf<Int, ScrollState>() }
@@ -231,6 +248,13 @@ private fun App() {
 
     val visibleSelected = barLayout.slotIndexFor(selected)
 
+    LaunchedEffect(snackbar) {
+        if (snackbar != null) {
+            kotlinx.coroutines.delay(2000)
+            snackbar = null
+        }
+    }
+
     val wide = rememberIsWideScreenLayout()
     val labelsVisible = rememberLiquidNavLabelsVisible()
     // 页面底部预留：底栏本体 + 外边距 + 系统手势条/键盘 inset，换掉原来的固定 132dp
@@ -259,6 +283,7 @@ private fun App() {
                     onTabCountChange = { setCount(it) },
                     scrollState = currentScroll,
                     bottomPadding = 32.dp,
+                    onShowSnackbar = { snackbar = it },
                 )
             }
         } else {
@@ -271,6 +296,7 @@ private fun App() {
                     onTabCountChange = { setCount(it) },
                     scrollState = currentScroll,
                     bottomPadding = contentBottomPadding,
+                    onShowSnackbar = { snackbar = it },
                 )
 
                 FloatingBottomBar(
@@ -336,6 +362,14 @@ private fun App() {
             }
         }
 
+        LiquidSnackbar(
+            message = snackbar,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = 24.dp)
+                .padding(bottom = if (wide) 32.dp else contentBottomPadding),
+        )
+
         FloatingDebugPanel(
             tabCount = tabCount,
             onTabCountChange = { setCount(it) },
@@ -349,6 +383,8 @@ private fun App() {
             onBadgeAllChange = { badgeAll = it },
             hapticEnabled = hapticEnabled,
             onHapticChange = { hapticEnabled = it },
+            lightTheme = lightTheme,
+            onLightThemeChange = onLightThemeChange,
         )
 
         if (showMoreSheet) {
@@ -374,6 +410,7 @@ private fun PageHost(
     onTabCountChange: (Int) -> Unit,
     scrollState: ScrollState,
     bottomPadding: androidx.compose.ui.unit.Dp,
+    onShowSnackbar: (String) -> Unit = {},
 ) {
     // edge-to-edge 下内容会画到状态栏底下：顶部留 16dp + 状态栏 inset，别让标题压住系统图标
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -386,7 +423,7 @@ private fun PageHost(
         when (selected) {
             0 -> PageOne(tabCount, onTabCountChange)
             1 -> PageTwo()
-            2 -> PageThree()
+            2 -> PageThree(onShowSnackbar)
             else -> ExtraPage(selected)
         }
     }
@@ -589,9 +626,18 @@ private fun PageTwo() {
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun PageThree() {
+private fun PageThree(onShowSnackbar: (String) -> Unit = {}) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+
+    // —— 状态演示：普通 / 禁用 / 加载中 + 错误 / 空状态 + 底部提示条 ——
+    Caption(Str.t(context, "states"))
+    LiquidGlassButton(text = Str.t(context, "state_normal")) { onShowSnackbar(Str.t(context, "snackbar_text")) }
+    LiquidGlassButton(text = Str.t(context, "state_disabled"), state = LiquidButtonState.Disabled) {}
+    LiquidGlassButton(text = Str.t(context, "state_loading"), state = LiquidButtonState.Loading) {}
+    LiquidGlassButton(text = Str.t(context, "show_snackbar")) { onShowSnackbar(Str.t(context, "snackbar_text")) }
+    LiquidInlineMessage(text = Str.t(context, "error_example"), tone = LiquidMessageTone.Error)
+    LiquidInlineMessage(text = Str.t(context, "empty_state"), tone = LiquidMessageTone.Empty)
 
     Caption(Str.t(context, "nav3"))
     for (i in 1..10) {
@@ -879,6 +925,8 @@ private fun FloatingDebugPanel(
     onBadgeAllChange: (Boolean) -> Unit,
     hapticEnabled: Boolean,
     onHapticChange: (Boolean) -> Unit,
+    lightTheme: Boolean,
+    onLightThemeChange: () -> Unit,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scheme = COUITheme.colorScheme
@@ -1044,6 +1092,12 @@ private fun FloatingDebugPanel(
                     value = hapticEnabled,
                     onChange = onHapticChange,
                 )
+
+                DebugToggle(
+                    label = Str.t(context, "light"),
+                    value = lightTheme,
+                    onChange = { onLightThemeChange() },
+                )
             }
         }
 
@@ -1176,6 +1230,12 @@ private fun NumberInputDialog(initial: String, onDismiss: () -> Unit, onConfirm:
     val context = androidx.compose.ui.platform.LocalContext.current
     val scheme = COUITheme.colorScheme
     var text by remember { mutableStateOf(initial) }
+    val value = text.toIntOrNull()
+    val error = when {
+        text.isBlank() -> Str.t(context, "input_required")
+        value == null || value !in 1..9999 -> Str.t(context, "input_range")
+        else -> null
+    }
 
     Dialog(onDismissRequest = onDismiss) {
         Column(
@@ -1197,7 +1257,11 @@ private fun NumberInputDialog(initial: String, onDismiss: () -> Unit, onConfirm:
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
                     .background(scheme.cardBackground)
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
+                    .border(
+                        1.dp,
+                        if (error != null) LiquidBadgeColor else Color.White.copy(alpha = 0.12f),
+                        RoundedCornerShape(14.dp),
+                    )
                     .padding(horizontal = 14.dp, vertical = 12.dp),
             ) {
                 BasicTextField(
@@ -1210,13 +1274,21 @@ private fun NumberInputDialog(initial: String, onDismiss: () -> Unit, onConfirm:
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+            if (error != null) {
+                LiquidInlineMessage(text = error, tone = LiquidMessageTone.Error)
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(modifier = Modifier.weight(1f)) {
                     Capsule(text = Str.t(context, "cancel")) { onDismiss() }
                 }
                 Box(modifier = Modifier.weight(1f)) {
-                    Capsule(text = Str.t(context, "ok"), active = true) {
-                        onConfirm(text.toIntOrNull()?.coerceIn(1, 9999) ?: 1)
+                    Capsule(
+                        text = Str.t(context, "ok"),
+                        active = error == null,
+                    ) {
+                        if (error == null) {
+                            value?.let { onConfirm(it) }
+                        }
                     }
                 }
             }

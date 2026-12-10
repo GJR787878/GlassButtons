@@ -145,7 +145,46 @@ fun LiquidNavigationRail(
 - `selectedIndex` 是**真实下标**（侧栏不做折叠）。
 - 选中项变化会自动滚进视野；`scrollState` 可外部持有，用于额外控制。
 
-## 3. 环境、inset 与无障碍
+## 3. 设计 token 与主题
+
+```kotlin
+@Immutable data class GlassTokens(
+    itemHeight: Dp = 64.dp, barInnerPadding: Dp = 8.dp, barItemSpacing: Dp = 4.dp,
+    railCollapsedWidth: Dp = 78.dp, railExpandedWidth: Dp = 178.dp,
+    railAnimationMillis: Int = 280, containerAlpha: Float = 0.4f,
+    strokeColor: Color, dividerColor: Color,
+    indicatorShadowRadius: Dp = 10.dp, indicatorShadowAlpha: Float = 0.35f,
+    cornerRadius: Dp = 28.dp,
+)
+val GlassTokensDark / GlassTokensLight : GlassTokens
+val LocalGlassTokens: ProvidableCompositionLocal<GlassTokens>
+
+@Composable fun GlassTheme(tokens: GlassTokens? = null, content: @Composable () -> Unit)
+@Composable fun rememberGlassBlurSupported(): Boolean
+```
+
+- 组件内部只从 `LocalGlassTokens` 取值，不写死 dp；换品牌/圆角/时长只需 `GlassTheme(tokens = GlassTokensDark.copy(...))`。
+- `GlassTheme()` 不传 tokens 时按 `COUITheme.colorScheme.isDark` 自动选深/浅两套默认值（浅色用深色描边、更高不透明度，白底才看得见边界）。
+- `rememberGlassBlurSupported()` 为 false 时，底栏自动退化为「实底 + 描边」，不会出现关掉模糊后一片透明看不清；`isBlurEnabled=false` 走同一分支。
+
+## 4. 状态与反馈
+
+```kotlin
+enum class LiquidButtonState { Normal, Disabled, Loading }
+enum class LiquidMessageTone { Error, Info, Empty }
+
+@Composable fun LiquidGlassButton(text: String, modifier: Modifier = Modifier,
+                                  state: LiquidButtonState = LiquidButtonState.Normal, onClick: () -> Unit)
+@Composable fun LiquidInlineMessage(text: String, modifier: Modifier = Modifier,
+                                    tone: LiquidMessageTone = LiquidMessageTone.Info)
+@Composable fun LiquidSnackbar(message: String?, modifier: Modifier = Modifier)
+```
+
+- `Disabled` 置灰且不触发点击；`Loading` 左侧转圈并吞掉点击，避免重复提交。
+- `LiquidSnackbar` 不带定位：调用方用 `Modifier.align(BottomCenter).padding(bottom = rememberBottomBarContentPadding())` 放置，就能稳落在底栏上方。
+- 输入校验建议：空值 / 越界各自给一条 `LiquidInlineMessage(Error)`，确认按钮跟 `error == null` 联动置灰。
+
+## 5. 环境、inset 与无障碍
 
 ```kotlin
 val LiquidBottomBarWindowInsets: WindowInsets      // @Composable get()，navigationBars ∪ ime
@@ -170,7 +209,7 @@ val LiquidBottomBarWindowInsets: WindowInsets      // @Composable get()，naviga
 - 字号放大到 1.3 倍以上时建议只留图标：侧栏读 `showLabels`（默认取 `rememberLiquidNavLabelsVisible()`），底栏由调用方决定是否画 label。
 - 侧栏与底栏的 item 都带 `Role.Tab` + `selected` 语义；`contentDescription` 缺省时回落到 `label`。
 
-## 4. 环境与工具
+## 6. 环境与工具
 
 ```kotlin
 @Composable fun rememberBottomBarItemWidth(tabsCount: Int, outerHorizontalPadding: Dp = 20.dp,
@@ -196,7 +235,7 @@ const val LiquidWideScreenMinWidth: Dp = 600.dp
 | 大字号只留图标 | `rememberLiquidNavLabelsVisible()` / `LiquidNavigationRail(showLabels = ...)` |
 | 横屏手机不切侧栏 | `rememberIsWideScreenLayout(minHeight = 480.dp, maxAspectRatio = 1.6f)` |
 
-## 5. 反例（踩过的坑）
+## 7. 反例（踩过的坑）
 
 1. **不要**给 `FloatingBottomBarItem` 加 `clickable`：容器的 `DampedDragAnimation` 已经接管轻点，叠加会双触发并抢走横向拖拽。
 2. **不要**用「整块内容 `TopEnd`」贴徽标：会压住文字；正确做法是徽标只贴图标框，右 8dp / 上 -8dp，最右一项镜像到左侧。
