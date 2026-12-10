@@ -119,6 +119,8 @@ import io.github.suqi8.coui.kmp.theme.darkColorScheme
 import io.github.suqi8.coui.kmp.theme.lightColorScheme
 import com.gjr.liquid.component.GlassTheme
 import com.gjr.liquid.component.LiquidButtonState
+import com.gjr.liquid.component.LocalGlassTokens
+import com.gjr.liquid.component.glassContentSecondary
 import com.gjr.liquid.component.LiquidGlassButton
 import com.gjr.liquid.component.LiquidInlineMessage
 import com.gjr.liquid.component.LiquidMessageTone
@@ -744,8 +746,8 @@ private fun PageThree(onShowSnackbar: (String) -> Unit = {}, onPush: () -> Unit 
     LiquidListItem(
         title = Str.t(context, "list_title"),
         subtitle = Str.t(context, "list_sub") + if (listClicks > 0) " · ×$listClicks" else "",
-        leading = { Icon(Icons.Filled.Star, contentDescription = null, tint = COUITheme.colorScheme.labelSecondary) },
-        trailing = { Text("›", color = COUITheme.colorScheme.labelSecondary, fontSize = 18.sp) },
+        leading = { Icon(Icons.Filled.Star, contentDescription = null, tint = glassContentSecondary()) },
+        trailing = { Text("›", color = glassContentSecondary(), fontSize = 18.sp) },
         onClick = {
             // 先改自己的状态，再弹提示：这样即使提示条被别的东西盖住，也能看见点击生效
             listClicks += 1
@@ -784,7 +786,7 @@ private fun PageThree(onShowSnackbar: (String) -> Unit = {}, onPush: () -> Unit 
         onDismiss = { sheetVisible = false },
         title = Str.t(context, "sheet_title"),
     ) {
-        Text(Str.t(context, "card_body"), color = COUITheme.colorScheme.labelSecondary, fontSize = 13.sp)
+        Text(Str.t(context, "card_body"), color = glassContentSecondary(), fontSize = 13.sp)
         LiquidGlassButton(text = Str.t(context, "ok")) { sheetVisible = false }
     }
 
@@ -793,7 +795,7 @@ private fun PageThree(onShowSnackbar: (String) -> Unit = {}, onPush: () -> Unit 
         onDismiss = { dialogVisible = false },
         title = Str.t(context, "dialog_title"),
     ) {
-        Text(Str.t(context, "card_body"), color = COUITheme.colorScheme.labelSecondary, fontSize = 13.sp)
+        Text(Str.t(context, "card_body"), color = glassContentSecondary(), fontSize = 13.sp)
         LiquidGlassButton(text = Str.t(context, "ok")) { dialogVisible = false }
     }
 
@@ -854,7 +856,7 @@ private fun choiceKey(index: Int): String = if (index < 3) "opt${index + 1}" els
 private fun Caption(text: String) {
     Text(
         text = text,
-        color = COUITheme.colorScheme.labelSecondary,
+        color = glassContentSecondary(),
         fontSize = 14.sp,
         modifier = Modifier.padding(top = 8.dp),
     )
@@ -873,8 +875,8 @@ private fun Capsule(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (active) scheme.primary.copy(alpha = 0.22f) else scheme.cardBackground)
-            .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
+            .background(if (active) scheme.primary.copy(alpha = 0.22f) else LocalGlassTokens.current.surfaceColor)
+            .border(1.dp, LocalGlassTokens.current.strokeColor, shape)
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
             .padding(horizontal = 28.dp, vertical = 18.dp),
     ) {
@@ -894,7 +896,7 @@ private fun RadioLine(text: String, selected: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(if (selected) scheme.primary.copy(alpha = 0.18f) else scheme.cardBackground)
+            .background(if (selected) scheme.primary.copy(alpha = 0.18f) else LocalGlassTokens.current.surfaceColor)
             .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 24.dp, vertical = 16.dp),
@@ -904,7 +906,7 @@ private fun RadioLine(text: String, selected: Boolean, onClick: () -> Unit) {
             modifier = Modifier
                 .size(20.dp)
                 .clip(CircleShape)
-                .border(2.dp, if (selected) scheme.primary else scheme.labelSecondary, CircleShape),
+                .border(2.dp, if (selected) scheme.primary else glassContentSecondary(), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             if (selected) {
@@ -979,12 +981,12 @@ private fun InputDialog(initial: String, onDismiss: () -> Unit, onConfirm: (Stri
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(scheme.cardBackground)
+                    .background(LocalGlassTokens.current.surfaceColor)
                     .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
                     .padding(horizontal = 16.dp, vertical = 12.dp),
             ) {
                 if (value.isEmpty()) {
-                    Text(text = Str.t(context, "input_hint"), color = scheme.labelSecondary, fontSize = 16.sp)
+                    Text(text = Str.t(context, "input_hint"), color = glassContentSecondary(), fontSize = 16.sp)
                 }
                 BasicTextField(
                     value = value,
@@ -1205,13 +1207,13 @@ private fun FloatingDebugPanel(
                         )
                         Text(
                             text = Str.t(context, "panel_hint"),
-                            color = scheme.labelSecondary,
+                            color = glassContentSecondary(),
                             fontSize = 10.sp,
                         )
                     }
                     Text(
                         text = "×",
-                        color = scheme.labelSecondary,
+                        color = glassContentSecondary(),
                         fontSize = 16.sp,
                         modifier = Modifier
                             .clickable { open = false }
@@ -1309,12 +1311,12 @@ private fun DebugAction(label: String, value: String, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(scheme.cardBackground)
+            .background(LocalGlassTokens.current.surfaceColor)
             .clickable(onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, color = scheme.labelSecondary, fontSize = 12.sp)
+        Text(label, color = glassContentSecondary(), fontSize = 12.sp)
         Spacer(modifier = Modifier.weight(1f))
         Text(value, color = scheme.primary, fontSize = 12.sp)
     }
@@ -1333,13 +1335,13 @@ private fun DebugStepper(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, color = scheme.labelSecondary, fontSize = 12.sp)
+        Text(label, color = glassContentSecondary(), fontSize = 12.sp)
         Spacer(modifier = Modifier.weight(1f))
         Box(
             modifier = Modifier
                 .size(26.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(scheme.cardBackground)
+                .background(LocalGlassTokens.current.surfaceColor)
                 .clickable(onClick = onDec),
             contentAlignment = Alignment.Center,
         ) {
@@ -1358,7 +1360,7 @@ private fun DebugStepper(
             modifier = Modifier
                 .size(26.dp)
                 .clip(RoundedCornerShape(8.dp))
-                .background(scheme.cardBackground)
+                .background(LocalGlassTokens.current.surfaceColor)
                 .clickable(onClick = onInc),
             contentAlignment = Alignment.Center,
         ) {
@@ -1374,14 +1376,14 @@ private fun DebugChip(text: String, active: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(if (active) scheme.primary.copy(alpha = 0.22f) else scheme.cardBackground)
+            .background(if (active) scheme.primary.copy(alpha = 0.22f) else LocalGlassTokens.current.surfaceColor)
             .clickable(onClick = onClick)
             .padding(vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
-            color = if (active) scheme.primary else scheme.labelSecondary,
+            color = if (active) scheme.primary else glassContentSecondary(),
             fontSize = 11.sp,
             maxLines = 1,
             softWrap = false,
@@ -1397,16 +1399,16 @@ private fun DebugToggle(label: String, value: Boolean, onChange: (Boolean) -> Un
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(scheme.cardBackground)
+            .background(LocalGlassTokens.current.surfaceColor)
             .clickable { onChange(!value) }
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, color = scheme.labelSecondary, fontSize = 12.sp)
+        Text(label, color = glassContentSecondary(), fontSize = 12.sp)
         Spacer(modifier = Modifier.weight(1f))
         Text(
             text = if (value) Str.t(context, "on") else Str.t(context, "off"),
-            color = if (value) scheme.primary else scheme.labelSecondary,
+            color = if (value) scheme.primary else glassContentSecondary(),
             fontSize = 12.sp,
         )
     }
@@ -1437,14 +1439,14 @@ private fun NumberInputDialog(initial: String, onDismiss: () -> Unit, onConfirm:
             Text(text = Str.t(context, "input_title"), color = scheme.labelPrimary, fontSize = 17.sp)
             Text(
                 text = Str.t(context, "input_hint"),
-                color = scheme.labelSecondary,
+                color = glassContentSecondary(),
                 fontSize = 12.sp,
             )
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(scheme.cardBackground)
+                    .background(LocalGlassTokens.current.surfaceColor)
                     .border(
                         1.dp,
                         if (error != null) LiquidBadgeColor else Color.White.copy(alpha = 0.12f),

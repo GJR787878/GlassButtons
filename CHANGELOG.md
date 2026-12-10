@@ -2,6 +2,13 @@
 
 ## 未发布
 
+### 浅色模式对比度
+- 新增 `GlassTokens.surfaceColor`（深色 `#14FFFFFF` 级别的淡白、浅色 `Color.Black 6%`）与 `GlassTokens.contentSecondaryAlpha`（深色 0.60 / 浅色 0.75）
+- 新增 `glassContentSecondary(alpha)`：次要文字改为「主文字色降透明度」，不再直接用 `labelSecondary`（COUI 浅色主题下只有 #737373 左右，12–14sp 压在白底上糊成一片）
+- 库内 `LiquidSwitch` / `LiquidGlassCard` / `LiquidGlassRow` / `LiquidSearchField` / `LiquidInlineMessage` / `LiquidNavigationRail` 未选中态全部改用上述语义色
+- 修复浅色主题下胶囊 / 开关轨道 / 侧栏选中底 / 底栏无模糊退化底「铺在白页面上等于没有」：`cardBackground` 是半透明白，统一换为 `surfaceColor`
+- demo 的 `Capsule` / `DebugChip` / `DebugToggle` 描边改用 `tokens.strokeColor`（浅色下是黑色 10%，此前写死白色 12%，白底不可见）
+
 ### 清理
 - 删除 `:demo` 模块（7 个文件，上游移植自带的 Compose 演示，与 `:sample` 重复）及其 CI 工作流 `build-demo.yml`
 - `Str.kt` 移除 14 个未被引用的文案 key（八语共 112 条字符串）：`sw1`~`sw3`、`opt1`~`opt3`、`opt4i`、`opt5i`、`opt9`、`langname`、`radio1`~`radio3`、`row_on`

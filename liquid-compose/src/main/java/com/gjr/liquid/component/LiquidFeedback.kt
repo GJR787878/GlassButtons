@@ -75,7 +75,7 @@ fun LiquidGlassButton(
         }
         Text(
             text = text,
-            color = if (enabled) scheme.labelPrimary else scheme.labelSecondary.copy(alpha = 0.6f),
+            color = if (enabled) scheme.labelPrimary else glassContentSecondary(0.45f),
             fontSize = 15.sp,
             modifier = if (state == LiquidButtonState.Loading) Modifier.padding(start = 10.dp) else Modifier,
         )
@@ -98,7 +98,7 @@ fun LiquidInlineMessage(
     val accent = when (tone) {
         LiquidMessageTone.Error -> LiquidBadgeColor
         LiquidMessageTone.Info -> scheme.primary
-        LiquidMessageTone.Empty -> scheme.labelSecondary.copy(alpha = 0.6f)
+        LiquidMessageTone.Empty -> glassContentSecondary(0.45f)
     }
    val shape = RoundedCornerShape(14.dp)
     Row(
@@ -123,7 +123,7 @@ fun LiquidInlineMessage(
         )
         Text(
             text = text,
-            color = if (tone == LiquidMessageTone.Empty) scheme.labelSecondary else scheme.labelPrimary,
+            color = if (tone == LiquidMessageTone.Empty) glassContentSecondary() else scheme.labelPrimary,
             fontSize = 13.sp,
             modifier = Modifier.padding(start = 10.dp),
         )

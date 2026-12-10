@@ -300,7 +300,9 @@ private fun FloatingBottomBarImpl(
     val pillShape = remember { CircleShape }
     val accentColor = COUITheme.colorScheme.primary
     val tabContentColor = COUITheme.colorScheme.labelPrimary
-    val surfaceContainer = COUITheme.colorScheme.cardBackground
+    // 浅色主题的 cardBackground 是半透明白，铺在白页面上等于没底；改用 token 里的「淡浅色实底」
+    val surfaceContainer =
+        if (isDark) COUITheme.colorScheme.cardBackground else LocalGlassTokens.current.surfaceColor
     val containerColor = if (useBlur) surfaceContainer.copy(alpha = tokens.containerAlpha) else surfaceContainer
     val tabsBackdrop = rememberLayerBackdrop()
     val density = LocalDensity.current

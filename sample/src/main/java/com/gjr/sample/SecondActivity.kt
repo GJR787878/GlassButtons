@@ -30,6 +30,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.gjr.liquid.component.LocalGlassTokens
+import com.gjr.liquid.component.glassContentSecondary
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.theme.darkColorScheme
 
@@ -67,7 +69,7 @@ private fun Page() {
         )
         Text(
             text = Str.t(context, "second_sub"),
-            color = scheme.labelSecondary,
+            color = glassContentSecondary(),
             fontSize = 14.sp,
             modifier = Modifier.padding(top = 12.dp, bottom = 20.dp),
         )
@@ -80,7 +82,7 @@ private fun Page() {
                     .fillMaxWidth()
                     .padding(bottom = 12.dp)
                     .clip(shape)
-                    .background(if (isSelected) scheme.primary.copy(alpha = 0.18f) else scheme.cardBackground)
+                    .background(if (isSelected) scheme.primary.copy(alpha = 0.18f) else LocalGlassTokens.current.surfaceColor)
                     .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
                     .clickable {
                         selected = i
@@ -93,7 +95,7 @@ private fun Page() {
                     modifier = Modifier
                         .size(20.dp)
                         .clip(CircleShape)
-                        .border(2.dp, if (isSelected) scheme.primary else scheme.labelSecondary, CircleShape),
+                        .border(2.dp, if (isSelected) scheme.primary else glassContentSecondary(), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     if (isSelected) {
@@ -116,7 +118,7 @@ private fun Page() {
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .background(scheme.cardBackground)
+                .background(LocalGlassTokens.current.surfaceColor)
                 .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
                 .clickable { (context as? android.app.Activity)?.finish() }
                 .padding(vertical = 18.dp),

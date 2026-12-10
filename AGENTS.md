@@ -13,7 +13,7 @@
 - [`docs/components.md`](docs/components.md) —— 按 UI 类型索引（导航 / 角标 / 溢出 / 按钮状态 / 提示 / token / inset），含最小调用
 - [`docs/api.md`](docs/api.md) —— 符号级签名、语义与反例
 - `sample/.../ApiSmokeTest.kt` —— 编译期接口自检，每个公开组件都用最少参数调一遍
-- `python3 tools/api_surface.py` —— 打印当前公开 API 面（46 个顶层符号，含 `suspend` 扩展函数）
+- `python3 tools/api_surface.py` —— 打印当前公开 API 面（47 个顶层符号，含 `suspend` 扩展函数）
 
 ## 2. 构建
 

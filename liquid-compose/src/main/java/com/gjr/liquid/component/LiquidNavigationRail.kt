@@ -181,7 +181,7 @@ fun LiquidNavigationRail(
                             .height(itemHeight)
                             .clip(shape)
                             .background(
-                                if (isSelected) scheme.cardBackground else Color.Transparent,
+                                if (isSelected) LocalGlassTokens.current.surfaceColor else Color.Transparent,
                                 shape,
                             )
                             .semantics(mergeDescendants = true) {
@@ -199,7 +199,7 @@ fun LiquidNavigationRail(
                             progress = progress,
                             iconStartPx = iconStartPx,
                             labelStartPx = labelStartPx,
-                            tint = if (isSelected) scheme.labelPrimary else scheme.labelSecondary,
+                            tint = if (isSelected) scheme.labelPrimary else glassContentSecondary(),
                             badge = item.badge,
                             contentDescription = item.contentDescription,
                             showLabel = showLabels,

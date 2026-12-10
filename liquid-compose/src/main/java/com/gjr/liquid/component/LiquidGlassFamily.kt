@@ -143,7 +143,7 @@ fun LiquidListItem(
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, color = scheme.labelPrimary, fontSize = 15.sp)
             if (subtitle != null) {
-                Text(text = subtitle, color = scheme.labelSecondary, fontSize = 12.sp)
+                Text(text = subtitle, color = glassContentSecondary(), fontSize = 12.sp)
             }
         }
         if (trailing != null) {
@@ -189,7 +189,7 @@ fun LiquidSwitch(
     ) {
         Text(
             text = label,
-            color = if (enabled) scheme.labelPrimary else scheme.labelSecondary,
+            color = if (enabled) scheme.labelPrimary else glassContentSecondary(0.45f),
             fontSize = 15.sp,
             modifier = Modifier.weight(1f),
         )
@@ -198,7 +198,7 @@ fun LiquidSwitch(
                 .width(46.dp)
                 .heightIn(min = 26.dp)
                 .clip(CircleShape)
-                .background(if (checked) scheme.primary else scheme.cardBackground),
+                .background(if (checked) scheme.primary else tokens.surfaceColor),
         ) {
             Box(
                 modifier = Modifier
@@ -254,7 +254,7 @@ fun LiquidSegmented(
             ) {
                 Text(
                     text = option,
-                    color = if (active) scheme.primary else scheme.labelSecondary,
+                    color = if (active) scheme.primary else glassContentSecondary(),
                     fontSize = 13.sp,
                 )
             }
@@ -291,7 +291,7 @@ fun LiquidSearchField(
         }
         Box(modifier = Modifier.weight(1f)) {
             if (query.isEmpty()) {
-                Text(text = placeholder, color = scheme.labelSecondary, fontSize = 14.sp)
+                Text(text = placeholder, color = glassContentSecondary(), fontSize = 14.sp)
             }
             BasicTextField(
                 value = query,
@@ -325,7 +325,7 @@ fun LiquidTopBar(
         Column(modifier = Modifier.weight(1f)) {
             Text(text = title, color = scheme.labelPrimary, fontSize = 22.sp)
             if (subtitle != null) {
-                Text(text = subtitle, color = scheme.labelSecondary, fontSize = 12.sp)
+                Text(text = subtitle, color = glassContentSecondary(), fontSize = 12.sp)
             }
         }
         if (actions != null) actions()

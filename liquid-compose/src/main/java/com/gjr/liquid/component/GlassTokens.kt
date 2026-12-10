@@ -8,6 +8,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.github.suqi8.coui.kmp.theme.COUITheme
 
 /**
  * 玻璃组件的设计 token。
@@ -33,6 +34,13 @@ data class GlassTokens(
     val railAnimationMillis: Int = 280,
     /** 玻璃容器填充透明度（仅在有模糊时生效；无模糊走实底）。 */
     val containerAlpha: Float = 0.4f,
+    /**
+     * 卡片 / 胶囊 / 开关轨道的实底颜色。
+     *
+     * 不要用 `COUITheme.colorScheme.cardBackground`：它是「半透明白」，浅色主题下铺在白页面上等于没有，
+     * 胶囊和未选中的开关轨道会整块消失。
+     */
+    val surfaceColor: Color = Color.White.copy(alpha = 0.08f),
     /** 高光描边颜色与透明度。 */
     val strokeColor: Color = Color.White.copy(alpha = 0.18f),
     /** 分隔线颜色（侧栏右侧 1dp）。 */
@@ -45,6 +53,14 @@ data class GlassTokens(
     val cornerRadius: Dp = 28.dp,
     /** 玻璃高光（镜面反射那道白边）的整体透明度；浅色背景要调低，否则一片糊白。 */
     val specularAlpha: Float = 0.75f,
+    /**
+     * 次要文字（说明、副标题、未选中项）的透明度。
+     *
+     * 用主文字色降透明度而不是直接用 `labelSecondary`：COUI 浅色主题里 `labelSecondary`
+     * 只有 #737373 左右，12–14sp 的小字压在白底上几乎看不清；按透明度从 `labelPrimary`
+     * 推出来，深浅两个模式的对比度都是可控的。
+     */
+    val contentSecondaryAlpha: Float = 0.60f,
     /** 侧栏展开 / 收起动画的弹性阻尼，越大越“硬”。 */
     val motionDampingRatio: Float = 0.9f,
     /** 侧栏展开 / 收起动画的刚度，越大越快。 */
@@ -61,10 +77,22 @@ val GlassTokensLight = GlassTokens(
     dividerColor = Color.Black.copy(alpha = 0.08f),
     indicatorShadowAlpha = 0.22f,
     specularAlpha = 0.35f,
+    contentSecondaryAlpha = 0.75f,
+    surfaceColor = Color.Black.copy(alpha = 0.06f),
 )
 
 /** 当前生效的 token，组件内部统一从这里取，不要在组件里写死 dp。 */
 val LocalGlassTokens = staticCompositionLocalOf { GlassTokensDark }
+
+/**
+ * 次要文字颜色：从主题的主文字色降透明度推出来。
+ *
+ * 不要直接用 `COUITheme.colorScheme.labelSecondary`，浅色主题下它在白底上只有 4.8:1 左右，
+ * 12–14sp 的说明文字会“糊”掉。
+ */
+@Composable
+fun glassContentSecondary(alpha: Float = LocalGlassTokens.current.contentSecondaryAlpha): Color =
+    COUITheme.colorScheme.labelPrimary.copy(alpha = alpha)
 
 /**
  * 提供一套 token 给子树。默认按 [io.github.suqi8.coui.kmp.theme.COUITheme] 的明暗自动选深浅两套。
