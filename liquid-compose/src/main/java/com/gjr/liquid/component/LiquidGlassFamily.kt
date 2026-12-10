@@ -1,6 +1,7 @@
 package com.gjr.liquid.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,13 +58,20 @@ fun LiquidCard(
     val scheme = COUITheme.colorScheme
     val tokens = LocalGlassTokens.current
     val shape = RoundedCornerShape(tokens.cornerRadius)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .background(scheme.backgroundElevated)
+            .background(if (pressed) scheme.labelPrimary.copy(alpha = 0.07f) else Color.Transparent)
             .border(1.dp, tokens.strokeColor, shape)
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(interactionSource = interaction, indication = null) { onClick() }
+                } else Modifier
+            )
             .padding(contentPadding),
         verticalArrangement = Arrangement.spacedBy(6.dp),
         content = content,
@@ -85,13 +93,20 @@ fun LiquidListItem(
     val scheme = COUITheme.colorScheme
     val tokens = LocalGlassTokens.current
     val shape = RoundedCornerShape(16.dp)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .background(scheme.backgroundElevated)
+            .background(if (pressed) scheme.labelPrimary.copy(alpha = 0.08f) else Color.Transparent)
             .border(1.dp, tokens.strokeColor, shape)
-            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(interactionSource = interaction, indication = null) { onClick() }
+                } else Modifier
+            )
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

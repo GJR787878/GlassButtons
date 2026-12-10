@@ -79,6 +79,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.layout.onSizeChanged
@@ -416,7 +417,8 @@ private fun App(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(horizontal = 24.dp)
-                .padding(bottom = if (wide) 32.dp else contentBottomPadding),
+                .padding(bottom = if (wide) 32.dp else contentBottomPadding)
+                .padding(bottom = 12.dp),
         )
 
         FloatingDebugPanel(
@@ -723,12 +725,17 @@ private fun PageThree(onShowSnackbar: (String) -> Unit = {}, onPush: () -> Unit 
         Text(Str.t(context, "card_body"), color = COUITheme.colorScheme.labelPrimary, fontSize = 14.sp)
     }
 
+    var listClicks by remember { mutableIntStateOf(0) }
     LiquidListItem(
         title = Str.t(context, "list_title"),
-        subtitle = Str.t(context, "list_sub"),
+        subtitle = Str.t(context, "list_sub") + if (listClicks > 0) " · ×$listClicks" else "",
         leading = { Icon(Icons.Filled.Star, contentDescription = null, tint = COUITheme.colorScheme.labelSecondary) },
         trailing = { Text("›", color = COUITheme.colorScheme.labelSecondary, fontSize = 18.sp) },
-        onClick = { onShowSnackbar(Str.t(context, "snackbar_text")) },
+        onClick = {
+            // 先改自己的状态，再弹提示：这样即使提示条被别的东西盖住，也能看见点击生效
+            listClicks += 1
+            onShowSnackbar(Str.t(context, "snackbar_text"))
+        },
     )
 
     var switchOn by remember { mutableStateOf(true) }
@@ -1109,9 +1116,10 @@ private fun FloatingDebugPanel(
         val x = clampX(ballX)
         val y = clampY(ballY)
 
-        // 悬浮球
+        // 悬浮球：zIndex 拉到面板之上，展开后 × 不会被面板压住
         Box(
             modifier = Modifier
+                .zIndex(2f)
                 .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
                 .size(52.dp)
                 .clip(CircleShape)
@@ -1150,6 +1158,7 @@ private fun FloatingDebugPanel(
 
             Column(
                 modifier = Modifier
+                    .zIndex(1f)
                     .offset { IntOffset(panelX.roundToInt(), panelY.roundToInt()) }
                     .width(232.dp)
                     .clip(RoundedCornerShape(18.dp))
