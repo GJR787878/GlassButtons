@@ -129,7 +129,19 @@ import kotlin.math.roundToInt
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 上次若崩过，直接把堆栈摆到屏幕上（没有 logcat 的场景也能定位）
+        val lastCrash = CrashCatcher.read(this)
         setContent {
+            if (lastCrash != null) {
+                CrashReportScreen(
+                    text = lastCrash,
+                    onClose = {
+                        CrashCatcher.clear(this)
+                        recreate()
+                    },
+                )
+                return@setContent
+            }
             var light by remember { mutableStateOf(false) }
             var rtl by remember { mutableStateOf(false) }
             COUITheme(colors = if (light) lightColorScheme() else darkColorScheme()) {
@@ -282,12 +294,11 @@ private fun App(
     androidx.activity.compose.BackHandler(enabled = depth > 0) {
         tabDepth[selected] = (depth - 1).coerceAtLeast(0)
     }
-    if (depth > 0) {
-        androidx.activity.compose.PredictiveBackHandler { progress ->
-            // 收完整个手势流再退栈；中途取消则什么都不做
-            progress.collect { }
-            tabDepth[selected] = (depth - 1).coerceAtLeast(0)
-        }
+    // 无条件注册（用 enabled 控制是否接管），避免条件调用导致回调反复增删
+    androidx.activity.compose.PredictiveBackHandler(enabled = depth > 0) { progress ->
+        val tab = selected
+        progress.collect { }
+        tabDepth[tab] = ((tabDepth[tab] ?: 0) - 1).coerceAtLeast(0)
     }
 
     LaunchedEffect(snackbar) {
@@ -1469,5 +1480,33 @@ private fun NumberInputDialog(initial: String, onDismiss: () -> Unit, onConfirm:
                 }
             }
         }
+    }
+}
+
+/** 上次崩溃的堆栈展示：可滚动、可关闭。 */
+@androidx.compose.runtime.Composable
+private fun CrashReportScreen(text: String, onClose: () -> Unit) {
+    androidx.compose.foundation.layout.Column(
+        modifier = androidx.compose.ui.Modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .padding(20.dp),
+    ) {
+        Text(
+            text = "上次运行崩溃了（点关闭清除记录）",
+            color = Color(0xFFFF6B6B),
+            fontSize = 16.sp,
+        )
+        Spacer(modifier = androidx.compose.ui.Modifier.height(12.dp))
+        androidx.compose.foundation.layout.Box(
+            modifier = androidx.compose.ui.Modifier
+                .weight(1f)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Text(text = text, color = Color.White, fontSize = 11.sp)
+        }
+        Spacer(modifier = androidx.compose.ui.Modifier.height(12.dp))
+        LiquidGlassButton(text = "关闭并清除", onClick = onClose)
     }
 }
