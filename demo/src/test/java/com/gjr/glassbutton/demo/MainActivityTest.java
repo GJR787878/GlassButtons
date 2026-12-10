@@ -20,11 +20,11 @@ import org.robolectric.annotation.Config;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 36, qualifiers = "w411dp-h891dp-xxhdpi")
-public class ComposeMainActivityTest {
+public class MainActivityTest {
 
     @Test
     public void launchesAndDrawsWithoutCrash() {
-        ComposeMainActivity activity = Robolectric.buildActivity(ComposeMainActivity.class)
+        MainActivity activity = Robolectric.buildActivity(MainActivity.class)
                 .setup()
                 .get();
         ShadowLooper.idleMainLooper();

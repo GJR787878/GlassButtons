@@ -1,5 +1,15 @@
 # 更新日志
 
+## v1.7.0 — 2026-12-10
+
+### 变更（demo 全量迁到 Compose / 原版底栏）
+- `MainActivity`、`SecondScreenActivity` 由 Java 逐项改写为 Compose（同名类，文案仍走 `L.java` 三语表，选项 / 数量 / 交互与旧版一致）
+  - 导航一：l1~l3 开关、l4 五选项弹窗、l5 二级页、l6 循环切语言、l7 互斥单选、l8 透明度滑杆、l9 输入弹窗、l10 三色选择
+  - 导航二：20 个开关 + 版本行；导航三：10 组描述 + 整行开/关
+- 底栏直接用 `:liquid-compose` 的原版 `FloatingBottomBar`（AppMarket 代码，未改一行绘制逻辑），页面内容作为它的 backdrop 采样源
+- 删除上一版自造的 `ComposeMainActivity` 及其 4 tab 页面
+- 冒烟测试改名 `MainActivityTest`，继续覆盖「Compose Activity 可启动 / 可布局」
+
 ## v1.2.0 — 2026-12-10
 
 ### 变更（方向纠正：不再手搓，直接移植原版）
