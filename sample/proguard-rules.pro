@@ -1,0 +1,4 @@
+-keepattributes SourceFile,LineNumberTable
+-keep class com.gjr.sample.MainActivity { *; }
+-keep class com.gjr.sample.SecondActivity { *; }
+-dontwarn org.jetbrains.annotations.**

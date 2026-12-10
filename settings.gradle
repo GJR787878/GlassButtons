@@ -18,3 +18,4 @@ rootProject.name = "GlassButtons"
 include ':glassbutton'
 include ':demo'
 include ':liquid-compose'
+include ':sample'

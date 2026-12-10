@@ -1,36 +1,39 @@
 # GlassButtons
 
-Android / Jetpack Compose 的**液态玻璃导航栏**组件库：手机上是会折射背景的玻璃底栏，平板与折叠屏展开后自动换成可展开的侧边栏。附赠一套纯 Java 的玻璃拟态按钮组件。
+**English** · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
-底栏的绘制与动效**原样移植自 [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)**（Apache-2.0），未自行复刻着色器与手势。
+A **liquid glass navigation** library for Android / Jetpack Compose: on phones it is a bottom bar that refracts the content behind it, on tablets and unfolded foldables it turns into an expandable side rail. A set of pure-Java glassmorphism buttons ships with it.
 
-![自适应导航：手机 / 折叠屏 / 平板](docs/images/adaptive-navigation.png)
+The bar's drawing and motion are **ported as-is from [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)** (Apache-2.0). No hand-rolled shaders, no re-invented gestures.
 
-## 特性
+![Adaptive navigation: phone / foldable / tablet](docs/images/adaptive-navigation.png)
 
-- **手机底栏** `FloatingBottomBar`：玻璃底板 + 放大折射胶囊 + 拖拽回弹 + 设备倾斜高光，底层走 COUI 的 backdrop / AGSL 着色器
-- **平板 / 折叠屏侧栏** `LiquidNavigationRail`：点顶部按钮在窄栏（图标在上、文字在下）与宽栏（图标在左、文字在右）之间切换，栏宽与坐标全部线性插值
-- **自适应判定** `rememberIsWideScreenLayout()`：窗口宽 ≥ 600dp、折叠屏已展开（`FoldingFeature` FLAT / HALF_OPENED）、`smallestScreenWidthDp ≥ 600dp`，任一命中即走侧栏
-- **任意项数**：3 / 4 / 5 / N 项自动等分，只要 `tabsCount` 与实际 item 数一致；`rememberBottomBarItemWidth()` 按窗口宽算每项宽度
-- **纯 Java 组件**：`:glassbutton` 提供玻璃胶囊按钮 / 单选 / 弹窗，不依赖 androidx 与 Compose
-- **演示 App**：三页 40+ 条目，简体 / English / 繁體 三语，顶部可即时切 3 / 4 / 5 项观察均分
+## Features
 
-## 模块结构
+- **Phone bottom bar** `FloatingBottomBar`: glass plate + magnifying refractive capsule + drag with spring back + device-tilt highlight, powered by COUI's backdrop / AGSL shaders
+- **Tablet & foldable rail** `LiquidNavigationRail`: one button flips between the narrow rail (icon above label) and the wide rail (icon left, label right); width and every coordinate are linearly interpolated
+- **Adaptive check** `rememberIsWideScreenLayout()`: window width ≥ 600dp, unfolded foldable (`FoldingFeature` FLAT / HALF_OPENED) or `smallestScreenWidthDp ≥ 600dp` — any hit switches to the rail
+- **Any tab count**: 3 / 4 / 5 / N items share the width automatically, as long as `tabsCount` matches the real item count; `rememberBottomBarItemWidth()` computes each item's width from the window
+- **Pure Java components**: `:glassbutton` offers glass capsule buttons, radio buttons, dialogs and a nav bar with no androidx and no Compose
+- **Sample app** `Glass UI Demo`: three pages, 8 languages (English by default), instant 3 / 4 / 5 tab switching
 
-![模块依赖](docs/images/modules.png)
+## Modules
 
-| 模块 | 内容 | 依赖 |
+![Module dependencies](docs/images/modules.png)
+
+| Module | Contents | Depends on |
 | --- | --- | --- |
-| `:glassbutton` | 纯 Java 玻璃组件（`GlassCapsuleButton` / `GlassRadioButton` / `GlassNavBar` / `GlassDialog`） | 无 androidx |
-| `:liquid-compose` | `FloatingBottomBar`、`LiquidNavigationRail`、`rememberIsWideScreenLayout()`、`rememberBottomBarItemWidth()` | COUI 2.1.0、Compose、androidx.window |
-| `:demo` | Compose 演示 App | 上面两个模块 |
+| `:glassbutton` | Pure Java glass views (`GlassCapsuleButton` / `GlassRadioButton` / `GlassNavBar` / `GlassDialog`) | nothing, no androidx |
+| `:liquid-compose` | `FloatingBottomBar`, `LiquidNavigationRail`, `rememberIsWideScreenLayout()`, `rememberBottomBarItemWidth()` | COUI 2.1.0, Compose, androidx.window |
+| `:demo` | Compose demo that ships with the origin port | the two modules above |
+| `:sample` | **Glass UI Demo** — the reference app for this README | `:liquid-compose` |
 
-工具链：AGP 8.13.2 / Gradle 8.14.3 / compileSdk 37 / Kotlin 2.4.10 / Compose Multiplatform 1.11.1。
-`:glassbutton` minSdk 26；`:liquid-compose`、`:demo` minSdk 33（COUI 与 `RuntimeShader` 的下限）。
+Toolchain: AGP 8.13.2 / Gradle 8.14.3 / compileSdk 37 / Kotlin 2.4.10 / Compose Multiplatform 1.11.1.
+`:glassbutton` minSdk 26; `:liquid-compose`, `:demo` and `:sample` minSdk 33 (the floor of COUI and `RuntimeShader`).
 
-## 快速开始
+## Quick start
 
-组件库未发布到 Maven，直接引入模块：
+The library is not on Maven yet — include the module:
 
 ```groovy
 // settings.gradle
@@ -42,29 +45,29 @@ include ':liquid-compose'
 implementation project(':liquid-compose')
 ```
 
-### 手机：液态玻璃底栏
+### Phone: liquid glass bottom bar
 
 ```kotlin
 val scheme = COUITheme.colorScheme
 val backdrop = rememberLayerBackdrop {
-    drawRect(scheme.background)   // 底板采样到的底色
-    drawContent()                 // 页面内容一起进入 backdrop
+    drawRect(scheme.background)   // what the plate samples
+    drawContent()                 // page content joins the backdrop
 }
 
 Box(Modifier.fillMaxSize()) {
     Column(
         Modifier
             .fillMaxSize()
-            .layerBackdrop(backdrop)      // 页面内容挂上，底栏才能折射它
+            .layerBackdrop(backdrop)      // required, otherwise nothing to refract
             .verticalScroll(rememberScrollState()),
-    ) { /* 页面内容 */ }
+    ) { /* page content */ }
 
     FloatingBottomBar(
         modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 10.dp, bottom = 16.dp),
         selectedIndex = selected,
         onSelected = { selected = it },
         backdrop = backdrop,
-        tabsCount = tabs.size,            // 必须等于 item 数
+        tabsCount = tabs.size,            // must equal the item count
         isBlurEnabled = true,
     ) {
         tabs.forEachIndexed { index, tab ->
@@ -73,7 +76,7 @@ Box(Modifier.fillMaxSize()) {
                 selected = selected == index,
                 onClick = { selected = index },
             ) {
-                val color = LocalContentColor.current   // 用 COUI 的 CompositionLocal，Material 的同名变量不生效
+                val color = LocalContentColor.current   // COUI's CompositionLocal; Material's does nothing here
                 Icon(tab.icon, null, Modifier.size(22.dp), tint = color)
                 Text(tab.label, fontSize = 11.sp, maxLines = 1, softWrap = false, color = color)
             }
@@ -82,7 +85,7 @@ Box(Modifier.fillMaxSize()) {
 }
 ```
 
-### 平板 / 折叠屏：可展开侧栏
+### Tablet / foldable: expandable rail
 
 ```kotlin
 var expanded by rememberSaveable { mutableStateOf(false) }
@@ -96,89 +99,89 @@ LiquidNavigationRail(
 )
 ```
 
-### 自适应：同一份 tab 列表
+### Adaptive: one tab list for both
 
 ```kotlin
 if (rememberIsWideScreenLayout()) {
     Row(Modifier.fillMaxSize()) {
-        LiquidNavigationRail(/* 同上 */)
+        LiquidNavigationRail(/* as above */)
         Content(Modifier.weight(1f))
     }
 } else {
     Box(Modifier.fillMaxSize()) {
         Content(Modifier.layerBackdrop(backdrop))
-        FloatingBottomBar(/* 同上 */)
+        FloatingBottomBar(/* as above */)
     }
 }
 ```
 
-## 参数
+## Parameters
 
 ### `FloatingBottomBar`
 
-| 参数 | 类型 | 说明 |
+| Parameter | Type | Notes |
 | --- | --- | --- |
-| `selectedIndex` | `Int` | 当前项，越界会被夹到 `0..tabsCount-1` |
-| `onSelected` | `(Int) -> Unit` | 点击 / 拖拽结束回调 |
-| `backdrop` | `Backdrop` | `rememberLayerBackdrop { ... }`，页面内容作为采样源 |
-| `tabsCount` | `Int` | **必须等于 item 数**，决定胶囊宽度与拖动范围；变化时内部 `key(tabsCount)` 重建手势 |
-| `modifier` | `Modifier` | 位置、外边距 |
-| `isBlurEnabled` | `Boolean` | `false` 退化为实心胶囊，不采样背景 |
+| `selectedIndex` | `Int` | Current item, clamped into `0..tabsCount-1` |
+| `onSelected` | `(Int) -> Unit` | Fired on tap and after a drag |
+| `backdrop` | `Backdrop` | `rememberLayerBackdrop { ... }`; page content is the sampling source |
+| `tabsCount` | `Int` | **Must equal the item count**; drives capsule width and drag range, `key(tabsCount)` rebuilds the gesture |
+| `modifier` | `Modifier` | Position and outer padding |
+| `isBlurEnabled` | `Boolean` | `false` degrades to a solid capsule with no sampling |
 
 ### `LiquidNavigationRail`
 
-| 参数 | 默认值 | 说明 |
+| Parameter | Default | Notes |
 | --- | --- | --- |
-| `items` | — | `List<LiquidNavItem>`，数量不限 |
-| `selectedIndex` / `onSelected` | — | 选中项与点击回调 |
-| `expanded` / `onExpandedChange` | — | 展开态与顶部按钮回调 |
-| `collapsedWidth` | `78.dp` | 收起宽度 |
-| `expandedWidth` | `178.dp` | 展开宽度 |
-| `itemHeight` | `64.dp` | 单项高度 |
-| `animationDurationMillis` | `280` | 展开 / 收起时长，`LinearEasing` |
-| `showDivider` | `true` | 右侧 1dp 分隔线 |
+| `items` | — | `List<LiquidNavItem>`, any length |
+| `selectedIndex` / `onSelected` | — | Selection and tap callback |
+| `expanded` / `onExpandedChange` | — | Expanded state and the top button callback |
+| `collapsedWidth` | `78.dp` | Narrow rail width |
+| `expandedWidth` | `178.dp` | Wide rail width |
+| `itemHeight` | `64.dp` | Item height |
+| `animationDurationMillis` | `280` | Expand / collapse duration, `LinearEasing` |
+| `showDivider` | `true` | 1dp divider on the trailing edge |
 
-### 辅助方法
+### Helpers
 
-| 方法 | 说明 |
+| Helper | Notes |
 | --- | --- |
-| `rememberIsWideScreenLayout()` | 是否走宽屏导航（600dp / FoldingFeature / sw600dp） |
-| `rememberBottomBarItemWidth(tabsCount, …)` | 每项推荐宽度 = `(窗口宽 - 20dp - 8dp) / tabsCount`，不小于 48dp |
+| `rememberIsWideScreenLayout()` | Whether to use wide navigation (600dp / `FoldingFeature` / sw600dp) |
+| `rememberBottomBarItemWidth(tabsCount, …)` | Recommended item width = `(windowWidth - 20dp - 8dp) / tabsCount`, never below 48dp |
 
-## 设计细节
+## Design notes
 
-![底栏几何](docs/images/bottom-bar-metrics.png)
+![Bottom bar geometry](docs/images/bottom-bar-metrics.png)
 
-- 底板宽度 = 各项宽度之和（组件内部是 `Modifier.width(IntrinsicSize.Min)`，**不会**自动拉伸到屏宽），项宽用 `rememberBottomBarItemWidth()` 或自己的算法补齐
-- 胶囊宽 = `(底板宽 - 8dp) / tabsCount`，拖动范围 `0..tabsCount-1`，松手按 `round()` 吸附
-- 底栏高 64dp、内部 padding 4dp，底板与胶囊均为 `CircleShape`
+- The plate is exactly as wide as its items (`Modifier.width(IntrinsicSize.Min)`), it does **not** stretch to the screen; pad each item with `rememberBottomBarItemWidth()` or your own maths
+- Capsule width = `(plateWidth - 8dp) / tabsCount`; drag range `0..tabsCount-1`; on release it snaps to `round()`
+- Bar height 64dp, inner padding 4dp, both plate and capsule use `CircleShape`
 
-![侧栏展开](docs/images/rail-expand.png)
+![Rail expansion](docs/images/rail-expand.png)
 
-- 栏宽 78dp → 178dp；图标起点 16dp、文字起点 48dp，随展开进度线性插值，文字是平移而非淡入淡出
-- 收起时图标居中、文字在图标下方；展开时二者并排
-- 展开进度由 `animateFloatAsState(LinearEasing)` 驱动，只触发绘制层变化
+- Rail width 78dp → 178dp; icon starts at 16dp, label at 48dp, both linearly interpolated so the label slides instead of fading
+- Collapsed: icon centred with the label beneath it. Expanded: icon and label side by side
+- Progress is driven by `animateFloatAsState(LinearEasing)`, so only the draw layer changes
 
-## Java 玻璃组件（`:glassbutton`）
+## Java glass components (`:glassbutton`)
 
-不依赖 Compose 的一套 View 组件，视觉参数集中在 `GlassButtonDrawable.java` 顶部常量：
+A Compose-free View set; visual constants live at the top of `GlassButtonDrawable.java`:
 
-- `GlassCapsuleButton`：胶囊按钮，默认态 / 选中态 / 按压态三套玻璃分层
-- `GlassRadioButton` / `GlassNavBar` / `GlassDialog`：单选、底部导航、玻璃弹窗
+- `GlassCapsuleButton`: capsule button with default / selected / pressed glass layers
+- `GlassRadioButton` / `GlassNavBar` / `GlassDialog`: radio, bottom navigation, glass dialog
 
-## 演示 App
+## Glass UI Demo (`:sample`)
 
-`:demo` 用 Compose 重写，内容分三页（导航一 ~ 三），导航一顶部提供「底栏导航数量 3 / 4 / 5」即时切换，用于观察均分与选中胶囊；语言可在简体 / English / 繁體间循环切换。
+A separate reference app written from scratch against the public API only. Three pages (Tab 1–3): tab count 3 / 4 / 5 with instant relayout, three switches, a five-choice dialog that echoes the selection, a full-screen second page, a language button cycling **English → 简体中文 → Русский → Français → Deutsch → Español → Português → हिन्दी** (English by default), a radio group, an opacity slider with live percentage and preview, a text-input dialog and a colour picker. Page 2 holds 20 switches plus the version row; page 3 holds 10 description rows with full-width toggles. On wide windows the bar becomes the rail.
 
 ```bash
-./gradlew :demo:assembleDebug     # 调试包
-./gradlew :demo:assembleRelease   # R8 裁剪后的正式包（约 2.2MB）
+./gradlew :sample:assembleDebug     # debug
+./gradlew :sample:assembleRelease   # R8 build, ~2.1 MB
 ```
 
-JDK 17 + Android SDK 37 即可，`local.properties` 写好 `sdk.dir`。
+JDK 17 + Android SDK 37 is enough; write `sdk.dir` in `local.properties`.
 
-## 版本与许可
+## Version & license
 
-当前版本 **1.0.0**（`versionCode 1`），更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+Current version **1.0.0** (`versionCode 1`); see [CHANGELOG.md](CHANGELOG.md).
 
-底栏与液态玻璃实现来自 [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)（Apache-2.0），模糊与着色器来自 `io.github.suqi8.coui.kmp`（COUI）。本项目同样以 Apache-2.0 发布。
+The bottom bar and the liquid glass implementation come from [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket) (Apache-2.0); blur and shaders come from `io.github.suqi8.coui.kmp` (COUI). This project is released under Apache-2.0 as well.

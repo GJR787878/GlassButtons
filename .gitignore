@@ -8,3 +8,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# 新模块的构建产物不入库
+/sample/build

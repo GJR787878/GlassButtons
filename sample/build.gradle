@@ -1,0 +1,63 @@
+// 独立示例 App：只用 :liquid-compose 的公开 API 搭一套导航，验证组件通用性
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+    id 'org.jetbrains.compose'
+}
+
+android {
+    namespace 'com.gjr.sample'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId "com.gjr.sample"
+        minSdk 33
+        targetSdk 37
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    signingConfigs {
+        release {
+            if (project.hasProperty('KEYSTORE_FILE')) {
+                storeFile file(project.KEYSTORE_FILE)
+                storePassword project.KEYSTORE_PASSWORD
+                keyAlias project.KEY_ALIAS
+                keyPassword project.KEY_PASSWORD
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (project.hasProperty('KEYSTORE_FILE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    implementation project(':liquid-compose')
+    implementation compose.runtime
+    implementation compose.foundation
+    implementation compose.ui
+    implementation compose.material
+    implementation 'androidx.compose.material:material-icons-core:1.7.8'
+    implementation 'androidx.activity:activity-compose:1.10.1'
+}

@@ -1,5 +1,16 @@
 # 更新日志
 
+## 未发布
+
+### 文档
+- README 拆分为 8 种语言：English（默认）/ 简体中文 / Русский / Français / Deutsch / Español / Português / हिन्दी，顶部语言栏直达
+- 补充 GitHub topics、模块表中新增 `:sample`
+
+### `:sample`（Glass UI Demo）
+- 独立参考 App，只调用 `:liquid-compose` 公开 API，从零实现，不依赖 `:demo`
+- 8 语言文案表，默认英语，语言按钮按 English → 简体中文 → Русский → Français → Deutsch → Español → Português → हिन्दी 循环
+- 手机底栏与宽屏侧栏共用一份 tab 列表；折叠屏展开自动切侧栏
+
 ## v1.0.0 — 2026-12-10
 
 首个正式版：液态玻璃导航栏（手机底栏 + 平板/折叠屏侧栏）+ 演示 App。
