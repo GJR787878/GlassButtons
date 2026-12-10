@@ -13,6 +13,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewOutlineProvider;
+import android.view.ViewTreeObserver;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
@@ -66,7 +67,7 @@ public class GlassLiquidNavBar extends GlassNavBar {
     private static final int MOVE_DURATION_MS = 260;
     private static final int TINT_DURATION_MS = 170;
     private static final int SCALE_DURATION_MS = 200;
-    private static final float SELECTED_ICON_SCALE = 1.08f;
+    private static final float SELECTED_ICON_SCALE = 1.16f;
 
     private GlassLiquidSurfaceDrawable mPlateDrawable;
     private GlassLiquidSurfaceDrawable mIndicatorDrawable;
@@ -88,6 +89,19 @@ public class GlassLiquidNavBar extends GlassNavBar {
     private float mTranslucency = 1f;
     private float mShadowElevationDp = 10f;
     private boolean mHapticEnabled = true;
+
+    /** 需要被模糊透出的背后内容容器（可空，空则退化为渐变玻璃）。 */
+    private View mBackdropSource;
+    private float mBlurDp = 18f;
+    private float mBackdropSaturation = 1.5f;
+    private int mGlassTint = 0x40FFFFFF;
+    private final ViewTreeObserver.OnScrollChangedListener mScrollListener = new ViewTreeObserver.OnScrollChangedListener() {
+        @Override
+        public void onScrollChanged() {
+            // 内容滚动后背景变了，必须重新采样
+            invalidate();
+        }
+    };
 
     public GlassLiquidNavBar(Context context) {
         this(context, null);
@@ -226,6 +240,56 @@ public class GlassLiquidNavBar extends GlassNavBar {
 
     // ==================== 玻璃底板 ====================
 
+    /**
+     * 指定导航栏背后要「透」出来的内容容器（例如页面内容的根布局）。
+     *
+     * <p>液态玻璃之所以是这个样子，是因为它把背后内容模糊后透出来。传入源视图后，
+     * 库会在绘制时把该视图画进 RenderNode，套上「提饱和 + 高斯模糊」的 RenderEffect，
+     * 再裁切成胶囊形状——这才是原版那种随内容变色的玻璃质感。</p>
+     *
+     * <p>约束：源视图必须是导航栏的兄弟或更外层节点，<b>不能包含导航栏自身</b>，
+     * 否则会自我递归绘制；需要 API 31+，低版本自动退化为渐变玻璃。</p>
+     *
+     * @param source 背后的内容容器；传 null 关闭采样
+     */
+    public void setBackdropSource(View source) {
+        if (mBackdropSource == source) return;
+        if (mBackdropSource != null) {
+            ViewTreeObserver observer = mBackdropSource.getViewTreeObserver();
+            if (observer.isAlive()) observer.removeOnScrollChangedListener(mScrollListener);
+        }
+        mBackdropSource = source;
+        if (source != null) {
+            source.getViewTreeObserver().addOnScrollChangedListener(mScrollListener);
+        }
+        if (mPlateDrawable != null) {
+            mPlateDrawable.setBackdrop(this, source);
+        }
+        invalidate();
+    }
+
+    public View getBackdropSource() {
+        return mBackdropSource;
+    }
+
+    /** 背景模糊半径（dp），默认 18dp。 */
+    public void setBlurDp(float blurDp) {
+        mBlurDp = Math.max(0f, blurDp);
+        if (mPlateDrawable != null) mPlateDrawable.setBlurDp(mBlurDp);
+    }
+
+    /** 背景饱和度增益，默认 1.5（对应原实现的 vibrancy）。 */
+    public void setBackdropSaturation(float saturation) {
+        mBackdropSaturation = Math.max(0f, saturation);
+        if (mPlateDrawable != null) mPlateDrawable.setSaturation(mBackdropSaturation);
+    }
+
+    /** 玻璃色覆盖层（ARGB），默认 35% 白；深色页面可传白色低透明度、浅色页面传黑色低透明度。 */
+    public void setGlassTint(int color) {
+        mGlassTint = color;
+        if (mPlateDrawable != null) mPlateDrawable.setTintColor(mGlassTint);
+    }
+
     @Override
     protected void applyGlassBackground() {
         float density = getResources().getDisplayMetrics().density;
@@ -238,6 +302,10 @@ public class GlassLiquidNavBar extends GlassNavBar {
         mPlateDrawable.setGradientColors(mBgGradient[0], mBgGradient[1]);
         mPlateDrawable.setAccentColor(GlassButtonStyle.getAccentColor());
         mPlateDrawable.setTranslucency(mTranslucency);
+        mPlateDrawable.setBlurDp(mBlurDp);
+        mPlateDrawable.setSaturation(mBackdropSaturation);
+        mPlateDrawable.setTintColor(mGlassTint);
+        mPlateDrawable.setBackdrop(this, mBackdropSource);
         if (mIndicatorDrawable != null) {
             mIndicatorDrawable.setAccentColor(GlassButtonStyle.getAccentColor());
         }

@@ -46,6 +46,8 @@ public class MainActivity extends Activity {
 
     private SharedPreferences sp;
     private FrameLayout root;
+    /** 页面内容容器：导航栏的采样源（玻璃要透出它）。 */
+    private FrameLayout content;
     private ScrollView tab1, tab2, tab3;
     private GlassLiquidNavBar nav;
     private boolean tablet;
@@ -78,18 +80,24 @@ public class MainActivity extends Activity {
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF000000);
 
+        content = new FrameLayout(this);
+        content.setBackgroundColor(0xFF000000);
+
         tab1 = makeScroll(buildTab1());
         tab2 = makeScroll(buildTab2());
         tab3 = makeScroll(buildTab3());
 
-        root.addView(tab1, new FrameLayout.LayoutParams(MATCH(), MATCH()));
-        root.addView(tab2, new FrameLayout.LayoutParams(MATCH(), MATCH()));
-        root.addView(tab3, new FrameLayout.LayoutParams(MATCH(), MATCH()));
+        content.addView(tab1, new FrameLayout.LayoutParams(MATCH(), MATCH()));
+        content.addView(tab2, new FrameLayout.LayoutParams(MATCH(), MATCH()));
+        content.addView(tab3, new FrameLayout.LayoutParams(MATCH(), MATCH()));
         tab2.setVisibility(View.GONE);
         tab3.setVisibility(View.GONE);
+        root.addView(content, new FrameLayout.LayoutParams(MATCH(), MATCH()));
 
         buildNav();
         root.addView(nav, navParams());
+        // 关键：导航栏透出的是 content（页面内容），不是根布局，避免自我递归采样
+        nav.setBackdropSource(content);
 
         setContentView(root);
         loadAll();

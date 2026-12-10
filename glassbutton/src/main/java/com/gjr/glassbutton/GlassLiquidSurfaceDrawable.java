@@ -2,30 +2,37 @@ package com.gjr.glassbutton;
 
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
+import android.graphics.RenderEffect;
+import android.graphics.RenderNode;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
+import android.view.View;
 
 /**
  * 液态玻璃底板 Drawable（GlassLiquidNavBar 专用）。
  *
- * 与 {@link GlassButtonDrawable} 同源的「多层叠加」思路，但按液态玻璃的视觉特征重排：
- *   1. 双色渐变玻璃底（上实下透；竖排侧栏改为左实右透）
- *   2. 顶部高光弧（玻璃顶面受光）
- *   3. 底部内阴影（玻璃厚度）
- *   4. 渐变描边环（上亮下暗，模拟边缘折射）
- *   5. 顶部细亮线 + 两端镜面收口（胶囊边缘的透镜感）
+ * <p>真正的液态玻璃不是「画得很像的渐变」，而是<b>把背后的内容模糊后透出来</b>。
+ * 原版那种随内容变化的亮灰底、透出内容颜色的小色块、边缘一圈被挤亮的亮边，
+ * 全部来自背景采样。所以这里提供两条渲染路径：</p>
  *
- * 选中指示器复用同一个类（{@link #STYLE_INDICATOR}）：底色更亮、描边更亮、高光更强，
- * 叠在玻璃底板上形成「玻璃上再浮一层玻璃」的层次。
+ * <ul>
+ *   <li><b>采样路径</b>（API 31+，且宿主通过 {@link GlassLiquidNavBar#setBackdropSource(View)}
+ *       指定了背后的内容容器）：把内容画进 {@link RenderNode}，套上
+ *       「提饱和 + 高斯模糊」的 {@link RenderEffect}，按胶囊形状裁切绘制，
+ *       再叠玻璃色、顶部高光、底部内阴影；</li>
+ *   <li><b>兜底路径</b>（低版本 / 未指定内容容器）：分层渐变玻璃，观感接近但不会随内容变化。</li>
+ * </ul>
  *
- * 纯 Canvas 绘制，不使用 RenderEffect / setBackgroundBlurRadius / 截屏采样，
- * 因此不会出现闪退，也不需要任何第三方依赖。
+ * <p>不使用 setBackgroundBlurRadius()（会闪退），也不截屏；采样只覆盖导航栏自身大小的区域。</p>
  */
 public class GlassLiquidSurfaceDrawable extends Drawable {
 
@@ -41,6 +48,7 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
     private final Paint mRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mEdgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint mCapPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mGlowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private final Path mPath = new Path();
     private final RectF mRect = new RectF();
@@ -54,6 +62,17 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
     private int mColorInner = 0x882C2C2E;
     private int mAccent = 0xFF0A84FF;
 
+    // ---- 背景采样（API 31+） ----
+    private View mHost;
+    private View mSource;
+    private float mBlurDp = 18f;
+    private float mSaturation = 1.5f;
+    private int mTintColor = 0x59FFFFFF;
+    private RenderNode mNode;
+    private RenderEffect mEffect;
+    private float mEffectBlurPx = -1f;
+    private float mEffectSaturation = -1f;
+
     public GlassLiquidSurfaceDrawable(float radiusPx) {
         this(radiusPx, STYLE_SURFACE);
     }
@@ -63,11 +82,11 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
         mStyle = style;
         mRingPaint.setStyle(Paint.Style.STROKE);
         mEdgePaint.setStyle(Paint.Style.STROKE);
+        mGlowPaint.setStyle(Paint.Style.STROKE);
     }
 
     // ==================== 配置 ====================
 
-    /** 圆角半径（px）。 */
     public void setRadiusPx(float radiusPx) {
         if (mRadiusPx != radiusPx) {
             mRadiusPx = radiusPx;
@@ -75,11 +94,6 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
         }
     }
 
-    public float getRadiusPx() {
-        return mRadiusPx;
-    }
-
-    /** 竖排侧栏：渐变方向由「上→下」改为「左→右」。 */
     public void setVertical(boolean vertical) {
         if (mVertical != vertical) {
             mVertical = vertical;
@@ -87,7 +101,6 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
         }
     }
 
-    /** 通透度：1 = 玻璃（默认），0 = 实心；用于「液态玻璃」开关关闭时退回普通磨砂。 */
     public void setTranslucency(float translucency) {
         float t = Math.max(0f, Math.min(1f, translucency));
         if (mTranslucency != t) {
@@ -100,14 +113,12 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
         return mTranslucency;
     }
 
-    /** 底板渐变双色（靠屏幕外缘色、靠内容侧色），默认沿用 GlassNavBar 的磨砂参数。 */
     public void setGradientColors(int outer, int inner) {
         mColorOuter = outer;
         mColorInner = inner;
         invalidateSelf();
     }
 
-    /** 选中态强调色，仅指示器使用（轻微着色，保持玻璃中性的通透感）。 */
     public void setAccentColor(int accent) {
         mAccent = accent;
         invalidateSelf();
@@ -115,6 +126,33 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
 
     public void setIndicatorStyle(boolean indicator) {
         mStyle = indicator ? STYLE_INDICATOR : STYLE_SURFACE;
+        invalidateSelf();
+    }
+
+    /** 采样窗口：宿主导航栏（换算坐标用）与背后的内容容器。传 null 关闭采样。 */
+    public void setBackdrop(View host, View source) {
+        mHost = host;
+        mSource = source;
+        invalidateSelf();
+    }
+
+    /** 模糊半径（dp），默认 18dp；越大越「毛玻璃」。 */
+    public void setBlurDp(float blurDp) {
+        mBlurDp = Math.max(0f, blurDp);
+        mEffect = null;
+        invalidateSelf();
+    }
+
+    /** 饱和度增益，默认 1.5，对应原实现的 vibrancy。 */
+    public void setSaturation(float saturation) {
+        mSaturation = saturation;
+        mEffect = null;
+        invalidateSelf();
+    }
+
+    /** 玻璃色覆盖层（ARGB），默认 35% 白。 */
+    public void setTintColor(int tintColor) {
+        mTintColor = tintColor;
         invalidateSelf();
     }
 
@@ -127,67 +165,132 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
         mRect.set(bounds);
 
         mPath.reset();
-        float r = Math.min(mRadiusPx, Math.min(mRect.width(), mRect.height()) / 2f);
-        mPath.addRoundRect(mRect, r, r, Path.Direction.CW);
+        float radius = Math.min(mRadiusPx, Math.min(mRect.width(), mRect.height()) / 2f);
+        mPath.addRoundRect(mRect, radius, radius, Path.Direction.CW);
 
-        int save = canvas.save();
-        canvas.clipPath(mPath);
-        drawFill(canvas);
-        if (mStyle == STYLE_INDICATOR) {
-            drawIndicatorTint(canvas);
+        boolean sampled = mStyle == STYLE_SURFACE && drawBackdrop(canvas);
+        if (sampled) {
+            int save = canvas.save();
+            canvas.clipPath(mPath);
+            mTintPaint.setShader(null);
+            mTintPaint.setColor(applyTintAlpha(mTintColor));
+            canvas.drawRect(mRect, mTintPaint);
+            drawTopGlint(canvas);
+            drawInnerShadow(canvas);
+            canvas.restoreToCount(save);
+        } else {
+            int save = canvas.save();
+            canvas.clipPath(mPath);
+            drawGradientFill(canvas);
+            if (mStyle == STYLE_INDICATOR) {
+                drawAccentLayer(canvas);
+            }
+            drawTopGlint(canvas);
+            drawInnerShadow(canvas);
+            drawSideCaps(canvas);
+            canvas.restoreToCount(save);
         }
-        drawTopGlint(canvas);
-        drawInnerShadow(canvas);
-        drawSideCaps(canvas);
-        canvas.restoreToCount(save);
 
-        drawRing(canvas, r);
+        drawRing(canvas, radius);
     }
 
-    /** 1. 双色渐变玻璃底。 */
-    private void drawFill(Canvas canvas) {
+    /**
+     * 采样背后内容：把源视图画进 RenderNode → 提饱和 + 模糊 → 按胶囊裁切。
+     *
+     * @return true 表示已绘制，调用方不要再画渐变兜底
+     */
+    private boolean drawBackdrop(Canvas canvas) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return false;
+        if (mHost == null || mSource == null) return false;
+        if (!mHost.isShown() || !mSource.isShown()) return false;
+        int width = getBounds().width();
+        int height = getBounds().height();
+        if (width <= 0 || height <= 0) return false;
+        try {
+            if (mNode == null) {
+                mNode = new RenderNode("glass-plate");
+            }
+            mNode.setPosition(0, 0, width, height);
+
+            int[] hostLocation = new int[2];
+            int[] sourceLocation = new int[2];
+            mHost.getLocationInWindow(hostLocation);
+            mSource.getLocationInWindow(sourceLocation);
+            float dx = sourceLocation[0] - hostLocation[0] - getBounds().left;
+            float dy = sourceLocation[1] - hostLocation[1] - getBounds().top;
+
+            android.graphics.RecordingCanvas record = mNode.beginRecording(width, height);
+            record.translate(-dx, -dy);
+            mSource.draw(record);
+            mNode.endRecording();
+            mNode.setRenderEffect(buildEffect());
+
+            int save = canvas.save();
+            canvas.clipPath(mPath);
+            canvas.drawRenderNode(mNode);
+            canvas.restoreToCount(save);
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private RenderEffect buildEffect() {
+        float density = mHost.getResources().getDisplayMetrics().density;
+        float blurPx = Math.max(0.1f, mBlurDp * density);
+        if (mEffect == null || blurPx != mEffectBlurPx || mSaturation != mEffectSaturation) {
+            ColorMatrix matrix = new ColorMatrix();
+            matrix.setSaturation(mSaturation);
+            RenderEffect color = RenderEffect.createColorFilterEffect(new ColorMatrixColorFilter(matrix));
+            mEffect = RenderEffect.createBlurEffect(blurPx, blurPx, color, Shader.TileMode.CLAMP);
+            mEffectBlurPx = blurPx;
+            mEffectSaturation = mSaturation;
+        }
+        return mEffect;
+    }
+
+    /** 兜底：双色渐变玻璃底。 */
+    private void drawGradientFill(Canvas canvas) {
         boolean indicator = mStyle == STYLE_INDICATOR;
-        // 指示器要「更亮」：用白色高光薄层做底，再叠一层主题色，避免在深色底板上发灰
-        int outer = indicator ? 0x1FFFFFFF : stretchAlpha(mColorOuter, mTranslucency, 0.94f);
-        int inner = indicator ? 0x0AFFFFFF : stretchAlpha(mColorInner, mTranslucency, 0.78f);
+        int outer = indicator ? 0x2EFFFFFF : stretchAlpha(mColorOuter, mTranslucency, 0.92f);
+        int inner = indicator ? 0x12FFFFFF : stretchAlpha(mColorInner, mTranslucency, 0.72f);
         mFillPaint.setShader(gradient(outer, inner));
         canvas.drawRect(mRect, mFillPaint);
     }
 
-    /** 2. 指示器的强调色薄层：让滑动的胶囊带上一点主题色，而不是纯白玻璃。 */
-    private void drawIndicatorTint(Canvas canvas) {
+    /** 指示器的主题色薄层（采样路径下不用，保留给兜底）。 */
+    private void drawAccentLayer(Canvas canvas) {
         mTintPaint.setShader(new LinearGradient(
                 0, mRect.top, 0, mRect.bottom,
-                withAlpha(mAccent, 0.20f), withAlpha(mAccent, 0.06f),
+                withAlpha(mAccent, 0.16f), withAlpha(mAccent, 0.04f),
                 Shader.TileMode.CLAMP));
         canvas.drawRect(mRect, mTintPaint);
     }
 
-    /** 3. 顶部高光弧。 */
+    /** 顶部受光：指示器亮得多，形成「凸起透镜」的顶面反光。 */
     private void drawTopGlint(Canvas canvas) {
-        float height = mRect.height() * (mStyle == STYLE_INDICATOR ? 0.62f : 0.55f);
-        int top = mStyle == STYLE_INDICATOR ? 0x66FFFFFF : 0x59FFFFFF;
+        float height = mRect.height() * (mStyle == STYLE_INDICATOR ? 0.65f : 0.46f);
+        int top = mStyle == STYLE_INDICATOR ? 0x99FFFFFF : 0x40FFFFFF;
         mGlintPaint.setShader(new LinearGradient(
                 0, mRect.top, 0, mRect.top + height,
                 top, 0x00FFFFFF, Shader.TileMode.CLAMP));
         canvas.drawRect(mRect.left, mRect.top, mRect.right, mRect.top + height, mGlintPaint);
     }
 
-    /** 4. 底部内阴影：玻璃厚度感。 */
+    /** 底部内阴影：玻璃厚度。 */
     private void drawInnerShadow(Canvas canvas) {
-        float height = mRect.height() * 0.5f;
+        float height = mRect.height() * 0.52f;
+        int bottom = mStyle == STYLE_INDICATOR ? 0x38000000 : 0x4A000000;
         mShadowPaint.setShader(new LinearGradient(
                 0, mRect.bottom - height, 0, mRect.bottom,
-                0x00000000, mStyle == STYLE_INDICATOR ? 0x33000000 : 0x3D000000,
-                Shader.TileMode.CLAMP));
+                0x00000000, bottom, Shader.TileMode.CLAMP));
         canvas.drawRect(mRect.left, mRect.bottom - height, mRect.right, mRect.bottom, mShadowPaint);
     }
 
-    /** 5. 两端镜面收口：胶囊左右（竖排时上下）边缘的透镜暗角。 */
+    /** 两端镜面收口。 */
     private void drawSideCaps(Canvas canvas) {
-        float cap = Math.min(mRect.width(), mRect.height()) * 0.55f;
+        float cap = Math.min(mRect.width(), mRect.height()) * 0.5f;
         if (mVertical) {
-            // 竖排胶囊：收口在上下两端
             mCapPaint.setShader(new LinearGradient(
                     0, mRect.top, 0, mRect.top + cap,
                     0x1F000000, 0x00000000, Shader.TileMode.CLAMP));
@@ -208,26 +311,37 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
         canvas.drawRect(mRect.right - cap, mRect.top, mRect.right, mRect.bottom, mCapPaint);
     }
 
-    /** 渐变描边环：上亮下暗，模拟边缘折射。 */
+    /** 边缘环：斜向高光（上左亮、下右暗）。液态玻璃最显眼的一圈亮边。 */
     private void drawRing(Canvas canvas, float radius) {
-        float stroke = Math.max(1f, mRect.height() * 0.012f);
-        if (mStyle == STYLE_INDICATOR) stroke = Math.max(stroke, 1.2f);
+        boolean indicator = mStyle == STYLE_INDICATOR;
+        float stroke = Math.max(1.4f, mRect.height() * (indicator ? 0.02f : 0.013f));
+        float half = stroke / 2f;
+
+        if (indicator) {
+            // 外发光：让指示器像一块浮在玻璃上的凸透镜
+            mGlowPaint.setStrokeWidth(stroke * 3.4f);
+            mGlowPaint.setShader(new LinearGradient(
+                    mRect.left, mRect.top, mRect.right, mRect.bottom,
+                    0x59FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+            canvas.drawPath(mPath, mGlowPaint);
+        }
+
         mRingPaint.setStrokeWidth(stroke);
         mRingPaint.setShader(new LinearGradient(
-                0, mRect.top, 0, mRect.bottom,
-                mStyle == STYLE_INDICATOR ? 0x8AFFFFFF : 0x66FFFFFF,
-                mStyle == STYLE_INDICATOR ? 0x26FFFFFF : 0x1AFFFFFF,
+                mRect.left, mRect.top, mRect.right, mRect.bottom,
+                indicator ? 0xF5FFFFFF : 0xD9FFFFFF,
+                indicator ? 0x4DFFFFFF : 0x24FFFFFF,
                 Shader.TileMode.CLAMP));
         canvas.drawPath(mPath, mRingPaint);
 
-        // 顶部细亮线：只占上半圈，强化「液体边缘」的一线反光
-        mEdgePaint.setStrokeWidth(Math.max(1f, stroke * 0.8f));
+        // 上沿一线反光
+        mEdgePaint.setStrokeWidth(Math.max(1f, stroke * 0.55f));
         mEdgePaint.setShader(new LinearGradient(
                 mRect.left, 0, mRect.right, 0,
-                0x00FFFFFF, 0x99FFFFFF, Shader.TileMode.CLAMP));
+                0x00FFFFFF, 0xD9FFFFFF, Shader.TileMode.CLAMP));
         canvas.drawLine(
-                mRect.left + radius * 0.6f, mRect.top + stroke * 0.5f,
-                (mRect.left + mRect.right) / 2f, mRect.top + stroke * 0.5f,
+                mRect.left + radius * 0.7f, mRect.top + half,
+                (mRect.left + mRect.right) / 2f, mRect.top + half,
                 mEdgePaint);
     }
 
@@ -238,14 +352,18 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
         return new LinearGradient(0, mRect.top, 0, mRect.bottom, outer, inner, Shader.TileMode.CLAMP);
     }
 
-    // ==================== 颜色工具 ====================
+    private int applyTintAlpha(int color) {
+        float alpha = android.graphics.Color.alpha(color) / 255f;
+        alpha *= 0.30f + 0.70f * mTranslucency;
+        return withAlpha(color, alpha);
+    }
 
     private static int withAlpha(int color, float alpha) {
         int a = Math.round(255 * Math.max(0f, Math.min(1f, alpha)));
         return (color & 0x00FFFFFF) | (a << 24);
     }
 
-    /** 通透度插值：1 → 原色，0 → 更实（alpha 拉到 targetAlpha）。 */
+    /** 通透度插值：1 → 原色，0 → 更实。 */
     private static int stretchAlpha(int color, float translucency, float solidAlpha) {
         int a = android.graphics.Color.alpha(color);
         float t = Math.max(0f, Math.min(1f, translucency));
@@ -256,7 +374,7 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
 
     @Override
     public void setAlpha(int alpha) {
-        // 深浅由颜色自身 alpha 控制，这里保持兼容实现
+        // 深浅由颜色自身 alpha 控制
     }
 
     @Override

@@ -45,12 +45,26 @@
 | `GlassCapsuleButton` | 玻璃胶囊按钮，支持 `setGlassSelected()` 切换选中态 |
 | `GlassRadioButton` | 玻璃胶囊单选按钮，去掉原生圆圈，兼容 RadioGroup |
 | `GlassNavBar` | 玻璃导航栏（底部横排 / 左侧竖排侧栏），支持图标+文字、选中高亮、点击回调 |
-| `GlassLiquidNavBar` | 液态玻璃导航栏：选中胶囊弹性滑动 + 可拖动 + 双层玻璃，API 与 `GlassNavBar` 一致 |
+| `GlassLiquidNavBar` | 液态玻璃导航栏：选中胶囊弹性滑动 + 可拖动 + 双层玻璃 + 真实背景模糊采样，API 与 `GlassNavBar` 一致 |
 | `GlassLiquidSurfaceDrawable` | 液态玻璃分层底板 Drawable（底板 / 指示器两种形态） |
 | `GlassButtonDrawable` | 底层玻璃背景 Drawable，可直接套用到任意 View |
 | `GlassButtonStyle` | 样式常量与工具方法 |
 
 ## GlassLiquidNavBar 液态玻璃导航
+
+> **要真·液态玻璃，必须给它一个采样源。** 液态玻璃的本质是「背后内容模糊后透出」，不是画出来的渐变。
+> 把页面内容容器传进去，库会用 `RenderNode` + `RenderEffect`（提饱和 + 高斯模糊）实时采样：
+
+```java
+GlassLiquidNavBar nav = findViewById(R.id.nav);
+nav.setBackdropSource(contentContainer);  // 不能传包含 nav 自身的父容器
+nav.setBlurDp(18f);                       // 模糊半径（默认 18dp）
+nav.setBackdropSaturation(1.5f);          // 鲜艳度，对应原版 vibrancy
+nav.setGlassTint(0x40FFFFFF);             // 玻璃色覆盖层
+```
+
+> 需要 API 31+；低版本或未指定采样源时自动退回分层渐变玻璃，不会崩。
+
 
 `GlassLiquidNavBar` 是 `GlassNavBar` 的子类：公开 API 完全一致，可原地替换，多了「会滑动的液态选中胶囊」。
 
