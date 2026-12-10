@@ -2,22 +2,23 @@
 
 ## v1.0.0 — 2026-12-10
 
-首个正式版：液态玻璃组件库 + 全 Compose 演示。
+首个正式版：液态玻璃导航栏（手机底栏 + 平板/折叠屏侧栏）+ 演示 App。
 
-### 组件库 `:glassbutton`（纯 Java，无 androidx / Compose 依赖）
-- `GlassCapsuleButton`：胶囊按钮（玻璃底、描边、按压反馈）
-- `GlassRadioButton` / `GlassNavBar` / `GlassDialog`：单选、底部导航、玻璃弹窗
+### `:liquid-compose`
+- `FloatingBottomBar` / `FloatingBottomBarItem`：AppMarket（Apache-2.0）液态玻璃底栏原样移植，含 `liquid/{Lens,InnerShadow,Vibrancy,CombinedBackdrop}`、`animation/{DampedDragAnimation,InteractiveHighlight}`
+- `LiquidNavigationRail`：宽屏侧边栏，收起 78dp / 展开 178dp，图标与文字坐标按 `LinearEasing` 线性插值，点顶部按钮切换
+- `rememberIsWideScreenLayout()`：窗口宽 ≥ 600dp、折叠屏展开（`FoldingFeature` FLAT / HALF_OPENED）、`sw600dp` 任一命中走侧栏
+- `rememberBottomBarItemWidth()`：按窗口宽算底栏每项宽度，3 / 4 / 5 / N 项自动等分
+- 底层依赖 `io.github.suqi8.coui.kmp:coui-blur / coui-ui:2.1.0`（Maven Central）与 `androidx.window:window:1.5.0`
 
-### 液态玻璃底栏 `:liquid-compose`
-- AppMarket（Apache-2.0）液态玻璃底部导航栏原样移植：`FloatingBottomBar` / `FloatingBottomBarItem`
-- 绘制与动效全部沿用上游：`liquid/{Lens,InnerShadow,Vibrancy,CombinedBackdrop}`、`animation/{DampedDragAnimation,InteractiveHighlight}`
-- 底层依赖 `io.github.suqi8.coui.kmp:coui-blur:2.1.0`（Maven Central）
+### `:glassbutton`
+- 纯 Java 玻璃组件：`GlassCapsuleButton` / `GlassRadioButton` / `GlassNavBar` / `GlassDialog`，不依赖 androidx
 
-### 演示 App `:demo`
-- 全 Compose 三页演示（导航一 10 项 / 导航二 20 开关 / 导航三 10 组），二级全屏页
-- 文案走内置三语表，可点击循环切换简体 / English / 繁體
-- 底栏即原版 `FloatingBottomBar`，页面内容作为其 backdrop 采样源
+### `:demo`
+- Compose 三页演示（导航一 10 项 / 导航二 20 开关 / 导航三 10 组）+ 全屏二级页
+- 导航一顶部可即时切换底栏 3 / 4 / 5 项
+- 内置三语表，可循环切简体 / English / 繁體
+- release 开 R8 + 资源裁剪：27.6MB → 2.2MB
 
 ### 工具链
 - AGP 8.13.2 / Gradle 8.14.3 / compileSdk 37 / Kotlin 2.4.10 / Compose Multiplatform 1.11.1
-- `:glassbutton` minSdk 26；`:liquid-compose`、`:demo` minSdk 33

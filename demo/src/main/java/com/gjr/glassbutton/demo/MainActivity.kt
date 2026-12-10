@@ -7,8 +7,6 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.window.layout.FoldingFeature
-import androidx.window.layout.WindowInfoTracker
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -55,7 +53,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -64,12 +61,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.util.lerp
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -83,6 +76,10 @@ import com.gjr.liquid.component.FloatingBottomBarItem
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
 import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 import kotlin.math.roundToInt
+import com.gjr.liquid.component.LiquidNavItem
+import com.gjr.liquid.component.LiquidNavigationRail
+import com.gjr.liquid.component.rememberBottomBarItemWidth
+import com.gjr.liquid.component.rememberIsWideScreenLayout
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.theme.LocalContentColor as CouiLocalContentColor
 import io.github.suqi8.coui.kmp.theme.darkColorScheme
@@ -125,7 +122,7 @@ private fun DemoApp() {
     // 底栏 tab 数量：3 / 4 / 5 即时切换，用来观察均分与指示器
     var tabCount by remember { mutableIntStateOf(3) }
     val tabs = demoTabs.take(tabCount)
-    val isWide = rememberIsWideScreen()
+    val isWide = rememberIsWideScreenLayout()
 
     fun pick(count: Int) {
         tabCount = count
@@ -136,13 +133,12 @@ private fun DemoApp() {
         // 平板 / 折叠屏：左侧可展开导航栏（点顶部图标在线性动画里展开/收起）
         var railExpanded by rememberSaveable { mutableStateOf(false) }
         Row(modifier = Modifier.fillMaxSize().background(scheme.background)) {
-            DemoRail(
-                tabs = tabs,
-                selected = selected,
-                onSelect = { selected = it },
+            LiquidNavigationRail(
+                items = tabs.map { LiquidNavItem(it.icon, L.t(context, it.key)) },
+                selectedIndex = selected,
+                onSelected = { selected = it },
                 expanded = railExpanded,
-                onToggle = { railExpanded = !railExpanded },
-                labels = tabs.map { L.t(context, it.key) },
+                onExpandedChange = { railExpanded = it },
             )
             DemoContent(
                 modifier = Modifier.weight(1f).fillMaxHeight(),
@@ -154,8 +150,7 @@ private fun DemoApp() {
         }
     } else {
         // 手机：液态玻璃 FloatingBottomBar，底板宽 = 各项均分后的总和
-        val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-        val itemMinWidth = (((screenWidth - 20.dp - 8.dp) / tabs.size)).coerceAtLeast(48.dp)
+        val itemMinWidth = rememberBottomBarItemWidth(tabsCount = tabs.size)
 
         val backdrop = rememberLayerBackdrop {
             drawRect(scheme.background)
@@ -231,177 +226,6 @@ private fun DemoContent(
             else -> TabThree()
         }
     }
-}
-
-/**
- * 平板侧边导航栏：复刻参考项目「点顶部图标展开」的行为。
- * 收起 = 图标在上、文字在下（窄栏）；展开 = 图标在左、文字在右（宽栏）。
- * 宽度与文字/图标的坐标都用 LinearEasing 线性插值，所以文字是「平移」过去的，不是淡入淡出。
- */
-@Composable
-private fun DemoRail(
-    tabs: List<DemoTab>,
-    selected: Int,
-    onSelect: (Int) -> Unit,
-    expanded: Boolean,
-    onToggle: () -> Unit,
-    labels: List<String>,
-) {
-    val scheme = COUITheme.colorScheme
-    val t by animateFloatAsState(
-        targetValue = if (expanded) 1f else 0f,
-        animationSpec = tween(durationMillis = 280, easing = LinearEasing),
-        label = "railProgress",
-    )
-    val railWidth = (78f + (178f - 78f) * t).dp
-    val density = LocalDensity.current
-    val iconStart = with(density) { 16.dp.toPx() }
-    val labelStart = with(density) { 48.dp.toPx() }
-
-    Row {
-        Column(
-            modifier = Modifier
-                .fillMaxHeight()
-                .width(railWidth)
-                .background(scheme.background)
-                .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Vertical))
-                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Vertical))
-                .padding(vertical = 8.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .clickable(onClick = onToggle),
-                contentAlignment = Alignment.CenterStart,
-            ) {
-                Icon(
-                    modifier = Modifier.padding(start = 16.dp).size(24.dp),
-                    imageVector = Icons.Filled.Menu,
-                    contentDescription = if (expanded) "收起" else "展开",
-                    tint = scheme.labelPrimary,
-                )
-            }
-
-            for (index in tabs.indices) {
-                val isSelected = index == selected
-                val shape = RoundedCornerShape(12.dp)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 6.dp, vertical = 3.dp)
-                        .height(64.dp)
-                        .clip(shape)
-                        .background(
-                            if (isSelected) scheme.cardBackground else Color.Transparent,
-                            shape,
-                        )
-                        .clickable { onSelect(index) },
-                ) {
-                    RailItemContent(
-                        tab = tabs[index],
-                        label = labels[index],
-                        progress = t,
-                        iconStartPx = iconStart,
-                        labelStartPx = labelStart,
-                        tint = if (isSelected) scheme.labelPrimary else scheme.labelSecondary,
-                    )
-                }
-            }
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .width(1.dp)
-                .background(Color.White.copy(alpha = 0.08f)),
-        )
-    }
-}
-
-/** 一个 rail item 的内部布局：图标与文字的坐标随 progress 在「上下」和「左右」之间线性插值。 */
-@Composable
-private fun RailItemContent(
-    tab: DemoTab,
-    label: String,
-    progress: Float,
-    iconStartPx: Float,
-    labelStartPx: Float,
-    tint: Color,
-) {
-    Layout(
-        content = {
-            Icon(
-                modifier = Modifier.size(24.dp),
-                imageVector = tab.icon,
-                contentDescription = null,
-                tint = tint,
-            )
-            Text(
-                text = label,
-                color = tint,
-                fontSize = 12.sp,
-                lineHeight = 14.sp,
-                maxLines = 1,
-                softWrap = false,
-            )
-        },
-        modifier = Modifier.fillMaxSize(),
-    ) { measurables, constraints ->
-        val iconPlaceable = measurables[0].measure(Constraints())
-        val textPlaceable = measurables[1].measure(Constraints())
-        val width = constraints.maxWidth.toFloat()
-        val height = constraints.maxHeight.toFloat()
-        val iconX = lerp((width - iconPlaceable.width) / 2f, iconStartPx, progress)
-        val iconY = lerp(
-            (height - iconPlaceable.height) / 2f - 8.dp.toPx(),
-            (height - iconPlaceable.height) / 2f,
-            progress,
-        )
-        val textX = lerp((width - textPlaceable.width) / 2f, labelStartPx, progress)
-        val textY = lerp(
-            (height - textPlaceable.height) / 2f + 12.dp.toPx(),
-            (height - textPlaceable.height) / 2f,
-            progress,
-        )
-        layout(constraints.maxWidth, constraints.maxHeight) {
-            iconPlaceable.place(iconX.roundToInt(), iconY.roundToInt())
-            textPlaceable.place(textX.roundToInt(), textY.roundToInt())
-        }
-    }
-}
-
-private val WideScreenMinWidth = 600.dp
-
-/**
- * 是否走平板布局：
- * 1) 窗口宽 ≥ 600dp（与 AppMarket 的 WideScreenMinWidth 一致）；
- * 2) 设备本身是折叠屏且已展开（WindowManager 报 FoldingFeature 且 state 为 FLAT / HALF_OPENED）；
- * 3) smallestScreenWidthDp ≥ 600dp（平板）。
- */
-@Composable
-private fun rememberIsWideScreen(): Boolean {
-    val context = LocalContext.current
-    val widthDp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
-    val smallestWidthDp = context.resources.configuration.smallestScreenWidthDp.dp
-    var foldableOpen by remember { mutableStateOf(false) }
-
-    val activity = context as? Activity
-    LaunchedEffect(activity) {
-        val host = activity ?: return@LaunchedEffect
-        runCatching {
-            WindowInfoTracker.getOrCreate(host).windowLayoutInfo(host).collect { info ->
-                foldableOpen = info.displayFeatures.any { feature ->
-                    feature is FoldingFeature &&
-                        (feature.state == FoldingFeature.State.FLAT ||
-                            feature.state == FoldingFeature.State.HALF_OPENED)
-                }
-            }
-        }
-    }
-
-    return widthDp >= WideScreenMinWidth ||
-        foldableOpen ||
-        smallestWidthDp >= WideScreenMinWidth
 }
 
 // ---------------------------------------------------------------------------

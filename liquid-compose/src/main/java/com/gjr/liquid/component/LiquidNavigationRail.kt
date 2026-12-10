@@ -1,0 +1,237 @@
+package com.gjr.liquid.component
+
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.Icon
+import androidx.compose.material.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.util.lerp
+import io.github.suqi8.coui.kmp.theme.COUITheme
+import kotlin.math.roundToInt
+
+/**
+ * 液态玻璃导航栏在宽屏（平板 / 折叠屏展开）下的侧边栏形态。
+ *
+ * 收起时是窄栏（图标在上、文字在下），点顶部按钮展开成宽栏（图标在左、文字在右）；
+ * 栏宽、图标与文字的坐标全部用 LinearEasing 线性插值，文字是平移过去的，不做淡入淡出。
+ *
+ * 用法与 [FloatingBottomBar] 对齐：给同一份 tab 列表，按窗口宽度在两者之间切换即可，
+ * 参考 `rememberIsWideScreenLayout()`。
+ *
+ * @param items 导航项（图标 + 文案），数量不限（3 / 4 / 5 / 更多都可以）
+ * @param selectedIndex 当前选中项
+ * @param onSelected 点击某一项
+ * @param expanded 是否展开
+ * @param onExpandedChange 顶部按钮点击回调
+ * @param collapsedWidth 收起时的栏宽
+ * @param expandedWidth 展开时的栏宽
+ * @param itemHeight 单项高度
+ * @param animationDurationMillis 展开 / 收起动画时长（线性）
+ * @param showDivider 右侧是否画 1dp 分隔线
+ */
+@Composable
+fun LiquidNavigationRail(
+    items: List<LiquidNavItem>,
+    selectedIndex: Int,
+    onSelected: (Int) -> Unit,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    collapsedWidth: Dp = 78.dp,
+    expandedWidth: Dp = 178.dp,
+    itemHeight: Dp = 64.dp,
+    animationDurationMillis: Int = 280,
+    showDivider: Boolean = true,
+) {
+    val scheme = COUITheme.colorScheme
+    val progress by animateFloatAsState(
+        targetValue = if (expanded) 1f else 0f,
+        animationSpec = tween(durationMillis = animationDurationMillis, easing = LinearEasing),
+        label = "liquidRailProgress",
+    )
+    val railWidth = collapsedWidth + (expandedWidth - collapsedWidth) * progress
+    val density = LocalDensity.current
+    val iconStartPx = with(density) { 16.dp.toPx() }
+    val labelStartPx = with(density) { 48.dp.toPx() }
+
+    Row(modifier = modifier) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .width(railWidth)
+                .background(scheme.background)
+                .windowInsetsPadding(WindowInsets.statusBars.only(WindowInsetsSides.Vertical))
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Vertical))
+                .padding(vertical = 8.dp),
+        ) {
+            // 顶部展开 / 收起按钮
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(itemHeight)
+                    .clickable { onExpandedChange(!expanded) },
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                PanelToggleGlyph(
+                    modifier = Modifier.padding(start = 16.dp).size(24.dp),
+                    color = scheme.labelPrimary,
+                )
+            }
+
+            for (index in items.indices) {
+                val item = items[index]
+                val isSelected = index == selectedIndex
+                val shape = RoundedCornerShape(12.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 6.dp, vertical = 3.dp)
+                        .height(itemHeight)
+                        .clip(shape)
+                        .background(
+                            if (isSelected) scheme.cardBackground else Color.Transparent,
+                            shape,
+                        )
+                        .clickable { onSelected(index) },
+                ) {
+                    RailItemContent(
+                        icon = item.icon,
+                        label = item.label,
+                        progress = progress,
+                        iconStartPx = iconStartPx,
+                        labelStartPx = labelStartPx,
+                        tint = if (isSelected) scheme.labelPrimary else scheme.labelSecondary,
+                    )
+                }
+            }
+        }
+        if (showDivider) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(1.dp)
+                    .background(Color.White.copy(alpha = 0.08f)),
+            )
+        }
+    }
+}
+
+/** 一个导航项的内部布局：图标与文字的坐标随 [progress] 在「上下」和「左右」之间线性插值。 */
+@Composable
+private fun RailItemContent(
+    icon: ImageVector,
+    label: String,
+    progress: Float,
+    iconStartPx: Float,
+    labelStartPx: Float,
+    tint: Color,
+) {
+    Layout(
+        content = {
+            Icon(
+                modifier = Modifier.size(24.dp),
+                imageVector = icon,
+                contentDescription = null,
+                tint = tint,
+            )
+            Text(
+                text = label,
+                color = tint,
+                fontSize = 12.sp,
+                lineHeight = 14.sp,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        modifier = Modifier.fillMaxSize(),
+    ) { measurables, constraints ->
+        val iconPlaceable = measurables[0].measure(Constraints())
+        val textPlaceable = measurables[1].measure(Constraints())
+        val width = constraints.maxWidth.toFloat()
+        val height = constraints.maxHeight.toFloat()
+        val iconX = lerp((width - iconPlaceable.width) / 2f, iconStartPx, progress)
+        val iconY = lerp(
+            (height - iconPlaceable.height) / 2f - 8.dp.toPx(),
+            (height - iconPlaceable.height) / 2f,
+            progress,
+        )
+        val textX = lerp((width - textPlaceable.width) / 2f, labelStartPx, progress)
+        val textY = lerp(
+            (height - textPlaceable.height) / 2f + 12.dp.toPx(),
+            (height - textPlaceable.height) / 2f,
+            progress,
+        )
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            iconPlaceable.place(iconX.roundToInt(), iconY.roundToInt())
+            textPlaceable.place(textX.roundToInt(), textY.roundToInt())
+        }
+    }
+}
+
+/** 侧栏顶部的「面板」图标：圆角方框 + 一条竖线，与参考设计一致，不额外依赖图标包。 */
+@Composable
+private fun PanelToggleGlyph(modifier: Modifier = Modifier, color: Color) {
+    androidx.compose.foundation.Canvas(modifier = modifier) {
+        val stroke = Stroke(width = size.minDimension * 0.09f, cap = StrokeCap.Round)
+        val inset = size.minDimension * 0.16f
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(inset, inset),
+            size = Size(size.width - inset * 2, size.height - inset * 2),
+            cornerRadius = CornerRadius(size.minDimension * 0.18f),
+            style = stroke,
+        )
+        drawLine(
+            color = color,
+            start = Offset(size.width * 0.42f, inset),
+            end = Offset(size.width * 0.42f, size.height - inset),
+            strokeWidth = size.minDimension * 0.09f,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+/** 侧栏的一个导航项。 */
+data class LiquidNavItem(
+    val icon: ImageVector,
+    val label: String,
+)

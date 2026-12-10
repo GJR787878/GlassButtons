@@ -42,4 +42,6 @@ dependencies {
     // 上游原依赖：模糊 / backdrop / 高光 / 设备倾斜
     api 'io.github.suqi8.coui.kmp:coui-blur:2.1.0'
     api 'io.github.suqi8.coui.kmp:coui-ui:2.1.0'
+    // 折叠屏 / 平板形态判断（rememberIsWideScreenLayout）
+    api 'androidx.window:window:1.5.0'
 }
