@@ -11,6 +11,10 @@
 - 侧栏动画 `tween` → `spring`（`motionDampingRatio` / `motionStiffness`），手势中断可自然回弹
 - `GlassTokens` 新增 `specularAlpha`（高光强度，浅色 0.35）、`motionDampingRatio`、`motionStiffness`；底栏高光改读 token
 
+### 文档
+- `docs/api.md` 补齐玻璃家族 8 个组件、`rememberWindowPosture`、`selectedIcon`、`specularAlpha` / `motionDampingRatio` / `motionStiffness`
+- `docs/components.md` 新增「玻璃家族」「折叠屏与 RTL」两节与速查表条目；`AGENTS.md` 公开符号数更新为 45
+
 ### `:liquid-compose`（导航功能补齐 + 通用化）
 - `LiquidBadge` / `LiquidBadgeView`：Dot / Count / Text 三种徽标，`LiquidBadgeMaxCount`（默认 99）以上显示 `99+`
 - `LiquidNavItem` 新增 `badge`、`contentDescription`；侧栏按展开进度在图标右上与文字末尾之间插值并夹在栏宽内

@@ -25,6 +25,17 @@ import com.gjr.liquid.component.LiquidBadge
 import com.gjr.liquid.component.LiquidBadgeView
 import com.gjr.liquid.component.LiquidButtonState
 import com.gjr.liquid.component.LiquidGlassButton
+import com.gjr.liquid.component.endOcclusion
+import com.gjr.liquid.component.bottomOcclusion
+import com.gjr.liquid.component.rememberWindowPosture
+import com.gjr.liquid.component.LiquidDialog
+import com.gjr.liquid.component.LiquidBottomSheet
+import com.gjr.liquid.component.LiquidTopBar
+import com.gjr.liquid.component.LiquidSearchField
+import com.gjr.liquid.component.LiquidSegmented
+import com.gjr.liquid.component.LiquidSwitch
+import com.gjr.liquid.component.LiquidListItem
+import com.gjr.liquid.component.LiquidCard
 import com.gjr.liquid.component.LiquidInlineMessage
 import com.gjr.liquid.component.LiquidMessageTone
 import com.gjr.liquid.component.LiquidNavItem
@@ -125,6 +136,28 @@ fun ApiSmokeTest() {
             LiquidInlineMessage(text = "暂无数据", tone = LiquidMessageTone.Empty)
 
             LiquidSnackbar(message = "已保存")
+
+            // —— 玻璃家族：每个组件都过一遍编译期签名 ——
+            LiquidCard { Text("卡片") }
+            LiquidCard(onClick = {}) { Text("可点卡片") }
+            LiquidListItem(
+                title = "列表项",
+                subtitle = "副标题",
+                leading = { Text("★") },
+                trailing = { Text("›") },
+                onClick = {},
+            )
+            LiquidSwitch(label = "触觉", checked = true, onCheckedChange = {})
+            LiquidSwitch(label = "禁用项", checked = false, onCheckedChange = {}, enabled = false)
+            LiquidSegmented(options = listOf("A", "B"), selectedIndex = 0, onSelected = {})
+            LiquidSearchField(query = "", onQueryChange = {}, placeholder = "搜索")
+            LiquidTopBar(title = "标题", subtitle = "副标题", actions = { Text("⋯") })
+            LiquidBottomSheet(visible = false, onDismiss = {}, title = "弹层") { Text("内容") }
+            LiquidDialog(visible = false, onDismiss = {}, title = "对话框") { Text("内容") }
+
+            // 折叠屏姿态：两个避让扩展属性也要能被引用
+            val posture = rememberWindowPosture()
+            Column(modifier = Modifier.padding(bottom = posture.bottomOcclusion, end = posture.endOcclusion)) {}
         }
     }
 }

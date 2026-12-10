@@ -53,6 +53,7 @@ data class LiquidNavItem(
 - `label` 是导航项文字；`contentDescription` 给读屏用，缺省回落到 `label` 是**调用方**的责任，不是库的。
 - 侧栏会自己渲染 `badge`；底栏是自定义内容，需要调用方把 `LiquidBadgeView(badge)` 叠在图标上。
 
+- `selectedIcon`：选中态换用的 filled 图标；不传则一直用 `icon`。**该参数插在 `icon` 之后、`label` 之前，位置参数会错位，请一律用具名参数。**
 ### `LiquidBadge`
 ```kotlin
 sealed interface LiquidBadge {
@@ -155,6 +156,9 @@ fun LiquidNavigationRail(
     strokeColor: Color, dividerColor: Color,
     indicatorShadowRadius: Dp = 10.dp, indicatorShadowAlpha: Float = 0.35f,
     cornerRadius: Dp = 28.dp,
+    specularAlpha: Float = 0.75f,          // 指示器高光强度，浅色主题 Default 0.35
+    motionDampingRatio: Float = 0.9f,      // 侧栏 spring 阻尼
+    motionStiffness: Float = 500f,         // 侧栏 spring 刚度
 )
 val GlassTokensDark / GlassTokensLight : GlassTokens
 val LocalGlassTokens: ProvidableCompositionLocal<GlassTokens>
@@ -183,6 +187,49 @@ enum class LiquidMessageTone { Error, Info, Empty }
 - `Disabled` 置灰且不触发点击；`Loading` 左侧转圈并吞掉点击，避免重复提交。
 - `LiquidSnackbar` 不带定位：调用方用 `Modifier.align(BottomCenter).padding(bottom = rememberBottomBarContentPadding())` 放置，就能稳落在底栏上方。
 - 输入校验建议：空值 / 越界各自给一条 `LiquidInlineMessage(Error)`，确认按钮跟 `error == null` 联动置灰。
+
+## 4A. 玻璃家族（内容容器）
+
+统一「`scheme.backgroundElevated` 不透明底 + `tokens.strokeColor` 描边 + `tokens.cornerRadius` 圆角」，
+可点组件带按下态（`interactionSource` + 8% 高亮，不依赖宿主主题是否提供 ripple）。
+
+```kotlin
+@Composable fun LiquidCard(modifier: Modifier = Modifier, contentPadding: PaddingValues = ..., onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit)
+@Composable fun LiquidListItem(title: String, modifier: Modifier = Modifier, subtitle: String? = null,
+                               leading: (@Composable () -> Unit)? = null, trailing: (@Composable () -> Unit)? = null,
+                               onClick: (() -> Unit)? = null)
+@Composable fun LiquidSwitch(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit,
+                             modifier: Modifier = Modifier, enabled: Boolean = true)
+@Composable fun LiquidSegmented(options: List<String>, selectedIndex: Int, onSelected: (Int) -> Unit, modifier: Modifier = Modifier)
+@Composable fun LiquidSearchField(query: String, onQueryChange: (String) -> Unit, modifier: Modifier = Modifier,
+                                  placeholder: String = "", leading: (@Composable () -> Unit)? = null)
+@Composable fun LiquidTopBar(title: String, modifier: Modifier = Modifier, subtitle: String? = null,
+                             actions: (@Composable RowScope.() -> Unit)? = null)
+@Composable fun LiquidBottomSheet(visible: Boolean, onDismiss: () -> Unit, title: String? = null,
+                                  modifier: Modifier = Modifier, maxWidth: Dp = 640.dp, content: @Composable ColumnScope.() -> Unit)
+@Composable fun LiquidDialog(visible: Boolean, onDismiss: () -> Unit, title: String,
+                             modifier: Modifier = Modifier, maxWidth: Dp = 420.dp, content: @Composable ColumnScope.() -> Unit)
+```
+
+- `LiquidBottomSheet` / `LiquidDialog` 自己开全屏窗口层（`usePlatformDefaultWidth = false`），
+  遮罩铺满、弹层贴底 / 居中，**塞进任何 `Column` 都不会被父布局挤到屏幕中间**；点遮罩 = `onDismiss`。
+- 弹层内容过高时自己套 `verticalScroll`（组件不内置滚动），底部弹层已自带 `navigationBarsPadding()`。
+
+## 4B. 折叠屏与姿态
+
+```kotlin
+@Immutable data class LiquidWindowPosture(isSeparatingHinge: Boolean, isVerticalHinge: Boolean,
+                                          start: Dp, thickness: Dp)
+@Composable fun rememberWindowPosture(): LiquidWindowPosture
+val LiquidWindowPosture.bottomOcclusion: Dp   // 横折（上下两屏）= thickness，否则 0
+val LiquidWindowPosture.endOcclusion: Dp      // 竖折（左右两屏）= thickness，否则 0
+
+Column(Modifier.padding(bottom = posture.bottomOcclusion)) { ... }
+Row(Modifier.padding(end = posture.endOcclusion)) { ... }
+```
+
+- 非折叠设备、或折叠屏完全展开/合上（`isSeparatingHinge = false`）都返回 `0.dp`，不需要额外判断。
+- 用 `WindowInfoTracker` 取 `FoldingFeature.bounds`，不依赖 `DisplayManager`。
 
 ## 5. 环境、inset 与无障碍
 
@@ -218,7 +265,7 @@ const val LiquidWideScreenMinWidth: Dp = 600.dp
 @Composable fun LiquidBadgeView(badge: LiquidBadge, modifier: Modifier = Modifier)
 ```
 
-## 4. 接入端口清单（扩展点一览）
+## 6A. 接入端口清单（扩展点一览）
 
 | 想做的事 | 用哪个口 |
 |---|---|
@@ -233,6 +280,10 @@ const val LiquidWideScreenMinWidth: Dp = 600.dp
 | 深色 / 品牌色 | `COUITheme.colorScheme`，组件内部统一取它 |
 | 避开手势条 / 键盘 | `FloatingBottomBar(windowInsets = LiquidBottomBarWindowInsets)` + `rememberBottomBarContentPadding()` |
 | 大字号只留图标 | `rememberLiquidNavLabelsVisible()` / `LiquidNavigationRail(showLabels = ...)` |
+| 卡片 / 列表 / 开关 / 分段 / 搜索 / 顶栏 | `LiquidCard` / `LiquidListItem` / `LiquidSwitch` / `LiquidSegmented` / `LiquidSearchField` / `LiquidTopBar` |
+| 底部弹层 / 对话框 | `LiquidBottomSheet` / `LiquidDialog`（全屏窗口层，自动贴底/居中） |
+| 折叠屏铰链避让 | `rememberWindowPosture()` + `bottomOcclusion` / `endOcclusion` |
+| 选中换图标 | `LiquidNavItem(icon = ..., selectedIcon = ...)` |
 | 横屏手机不切侧栏 | `rememberIsWideScreenLayout(minHeight = 480.dp, maxAspectRatio = 1.6f)` |
 
 ## 7. 反例（踩过的坑）
