@@ -58,7 +58,9 @@ fun LiquidGlassButton(
             .fillMaxWidth()
             .heightIn(min = tokens.itemHeight - 8.dp)
             .clip(shape)
-            .background(scheme.cardBackground.copy(alpha = if (enabled) 1f else 0.45f))
+            // cardBackground 本身是「半透明白」，直接 copy(alpha = 1f) 会变成纯白底 + 白字看不见；
+            // 这里用不透明的 backgroundElevated，禁用态再降透明度。
+            .background(if (enabled) scheme.backgroundElevated else scheme.backgroundElevated.copy(alpha = 0.45f))
             .border(1.dp, tokens.strokeColor, shape)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 14.dp),
@@ -104,7 +106,13 @@ fun LiquidInlineMessage(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(scheme.cardBackground.copy(alpha = if (tone == LiquidMessageTone.Empty) 0.35f else 0.8f))
+            .background(
+                if (tone == LiquidMessageTone.Empty) {
+                    scheme.backgroundElevated.copy(alpha = 0.45f)
+                } else {
+                    scheme.backgroundElevated
+                },
+            )
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
