@@ -14,8 +14,8 @@ android {
         applicationId "com.gjr.glassbutton.demo"
         minSdk 33
         targetSdk 37
-        versionCode 5
-        versionName "1.4"
+        versionCode 6
+        versionName "1.6"
     }
 
     compileOptions {
@@ -32,6 +32,13 @@ android {
                 keyAlias project.KEY_ALIAS
                 keyPassword project.KEY_PASSWORD
             }
+        }
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all { it.systemProperty('robolectric.graphicsMode', 'NATIVE') }
         }
     }
 
@@ -62,4 +69,9 @@ dependencies {
     implementation 'androidx.compose.material:material-icons-core:1.7.8'
     // ComposeView 需要 ViewTreeLifecycleOwner，普通 Activity 不提供 → 用 ComponentActivity
     implementation 'androidx.activity:activity:1.10.1'
+
+    // 本地（JVM）冒烟：Robolectric 真实启动 Activity 并走一遍绘制
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16'
+    testImplementation 'androidx.test:core:1.6.1'
 }

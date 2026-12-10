@@ -1,0 +1,11 @@
+int attr glassCornerRadius 0x0
+int attr glassHeight 0x0
+int attr glassSelected 0x0
+int[] styleable GlassCapsuleButton { 0x0, 0x0 }
+int styleable GlassCapsuleButton_glassCornerRadius 0
+int styleable GlassCapsuleButton_glassSelected 1
+int[] styleable GlassNavBar { 0x0, 0x0 }
+int styleable GlassNavBar_glassCornerRadius 0
+int styleable GlassNavBar_glassHeight 1
+int[] styleable GlassRadioButton { 0x0 }
+int styleable GlassRadioButton_glassCornerRadius 0

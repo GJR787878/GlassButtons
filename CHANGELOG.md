@@ -1,5 +1,21 @@
 # 更新日志
 
+## v1.2.0 — 2026-12-10
+
+### 变更（方向纠正：不再手搓，直接移植原版）
+- 新增 `:liquid-compose` 模块：AppMarket 的液态玻璃底栏 **原样移植**（7 个 Kotlin 文件，1163 行，仅改包名）
+  - `FloatingBottomBar.kt` / `animation/{DampedDragAnimation,InteractiveHighlight}.kt`
+  - `liquid/{Lens,InnerShadow,Vibrancy,CombinedBackdrop}.kt`
+  - 底层沿用上游 `io.github.suqi8.coui.kmp:coui-blur:2.1.0`（Maven Central），不自研 backdrop / 着色器
+- 仓库工具链整体升级：AGP 8.13.2 / Gradle 8.14.3 / compileSdk 37 / Kotlin 2.4.10 / Compose 1.11.1
+- demo 启动页改为 Compose（`ComposeMainActivity`）：打开即原版底栏，4 个 tab
+- Java 组件演示保留，入口移到「设置」页
+- `:glassbutton` 仍是纯 Java，无 androidx / Compose 依赖；demo 与 liquid-compose 的 minSdk 提到 33（COUI 与 RuntimeShader 的下限）
+
+### 修复
+- ComposeView 放在普通 `Activity` 里会因缺 `ViewTreeLifecycleOwner` 闪退 → 改用 `ComponentActivity`
+- 新增 Robolectric 冒烟测试（`ComposeMainActivityTest`）：JVM 上真实启动 Activity + 组合 + 布局，可复现此类启动崩溃
+
 ## v1.1.2 — 2026-12-10
 
 ### 新增（把原版的着色器直接搬过来了）

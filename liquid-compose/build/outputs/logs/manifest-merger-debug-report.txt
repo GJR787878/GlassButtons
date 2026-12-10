@@ -1,0 +1,16 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /tmp/GB/GlassButtons/liquid-compose/src/main/AndroidManifest.xml:2:1-72
+INJECTED from /tmp/GB/GlassButtons/liquid-compose/src/main/AndroidManifest.xml:2:1-72
+	package
+		INJECTED from /tmp/GB/GlassButtons/liquid-compose/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /tmp/GB/GlassButtons/liquid-compose/src/main/AndroidManifest.xml:2:11-69
+uses-sdk
+INJECTED from /tmp/GB/GlassButtons/liquid-compose/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /tmp/GB/GlassButtons/liquid-compose/src/main/AndroidManifest.xml
+INJECTED from /tmp/GB/GlassButtons/liquid-compose/src/main/AndroidManifest.xml
+	android:targetSdkVersion
+		INJECTED from /tmp/GB/GlassButtons/liquid-compose/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /tmp/GB/GlassButtons/liquid-compose/src/main/AndroidManifest.xml
