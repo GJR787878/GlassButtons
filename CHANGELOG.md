@@ -2,6 +2,13 @@
 
 ## 未发布
 
+### 文档
+- 8 个 README 全部重写为同一结构（定位 / 能力 / 环境要求 / 三种接入方式 / 模块 / 文档 / 用法 / 设计要点 / 演示 / 验证 / 边界 / 许可），并逐语种本地化
+- 删除 README 里过时的"组件库未发布到 Maven"说法、`355b98c` 版本警告与重复的参数大表（签名以 `docs/api.md` 为准）
+- 新增 `docs/overview.md`（中文）与 `docs/overview.en.md`（English）：定位、上游关系、架构取舍、验证手段、适用边界、后续计划
+- `docs/components.md` / `docs/api.md` / `docs/integration.md` 增加总览入口与语言说明
+- GitHub 仓库简介、topics、Release 说明改为覆盖整个库（此前简介还停留在"从 RamStatusBar 提取的按钮库"）
+
 ### 工程化
 - `:liquid-compose` 加 `maven-publish`（`com.github.GJR787878:liquid-compose`，含 sources jar），`:glassbutton` 补 version；此前只有纯 Java 模块能发，主体模块发不出去
 - 新增 `tools/consumer-smoke`：独立 Gradle 工程，只用 Maven 坐标依赖已发布 AAR 并编译一段真实调用，验证「别人能不能接」

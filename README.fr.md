@@ -5,39 +5,39 @@
 [![Build](https://github.com/GJR787878/GlassButtons/actions/workflows/build.yml/badge.svg)](https://github.com/GJR787878/GlassButtons/actions/workflows/build.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-> Requires commit `355b98c` or later: earlier revisions call `ScrollState.animateScrollTo`, which crashes under R8 (`Float cannot be cast to kotlin.Unit`) when the rail scrolls the selected item into view.
+Bibliothèque de **navigation en verre liquide pour Android / Jetpack Compose**. Sur téléphone, la navigation est une barre basse qui réfracte la page derrière elle ; sur tablette et sur pliable déplié, la même liste d'onglets devient un rail latéral dépliable. Un jeu de boutons en verre dépoli en Java pur accompagne le tout, pour les projets sans Compose.
 
-Une bibliothèque de **navigation en verre liquide** pour Android / Jetpack Compose : sur téléphone, une barre inférieure qui réfracte le contenu situé derrière elle ; sur tablette et sur pliable déplié, un rail latéral dépliable. Un jeu de boutons en verre dépoli en Java pur est fourni avec.
-
-Le dessin et les animations de la barre sont **portés tels quels depuis [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)** (Apache-2.0). Aucun shader réécrit, aucun geste réinventé.
+La plaque, la capsule grossissante et le geste de glissement sont **repris tels quels de [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)** (Apache-2.0) ; le flou, le backdrop et les shaders AGSL viennent de [COUI](https://github.com/suqi8/coui) (`io.github.suqi8.coui.kmp`). Aucun shader réécrit, aucun geste réinventé.
 
 ![Navigation adaptative : téléphone / pliable / tablette](docs/images/adaptive-navigation.png)
 
-## Fonctionnalités
+## Contenu
 
-- **Barre inférieure** `FloatingBottomBar` : plaque de verre + capsule réfractante grossissante + glissement avec retour élastique + reflet selon l’inclinaison, via le backdrop / les shaders AGSL de COUI
-- **Rail tablette et pliable** `LiquidNavigationRail` : un bouton bascule entre le rail étroit (icône au-dessus du libellé) et le rail large (icône à gauche, libellé à droite) ; largeur et coordonnées interpolées linéairement
-- **Détection adaptative** `rememberIsWideScreenLayout()` : largeur ≥ 600dp, pliable déplié (`FoldingFeature` FLAT / HALF_OPENED) ou `smallestScreenWidthDp ≥ 600dp` — la première condition remplie suffit
-- **Nombre d’onglets libre** : 3 / 4 / 5 / N éléments se partagent la largeur, à condition que `tabsCount` corresponde au nombre réel d’éléments ; `rememberBottomBarItemWidth()` calcule la largeur de chaque élément
-- **Composants Java purs** : `:glassbutton` fournit boutons capsule, boutons radio, dialogues et barre de navigation sans androidx ni Compose
-- **Application de démonstration** `Glass UI Demo` : trois pages, 8 langues (anglais par défaut), passage immédiat entre 3 / 4 / 5 onglets
+- **`FloatingBottomBar`** — la barre du téléphone : plaque de verre, capsule qui agrandit et réfracte le contenu situé dessous, glissement avec retour élastique, reflet qui suit l'inclinaison de l'appareil. 3 / 4 / 5 / N onglets se partagent la largeur automatiquement.
+- **`LiquidNavigationRail`** — le rail tablette et pliable : un bouton bascule entre l'état étroit (icône au-dessus du libellé) et large (icône à côté), toutes les coordonnées sont interpolées, le libellé glisse au lieu de disparaître. Miroir en RTL, ressort interruptible.
+- **`rememberIsWideScreenLayout()`** — un seul appel décide barre ou rail : fenêtre ≥ 600dp, `FoldingFeature` déplié, ou `smallestScreenWidthDp ≥ 600dp`.
+- **16 autres composants** — badge (point / nombre / texte), bouton verre à trois états (normal, désactivé, chargement), message en ligne, snackbar, carte, ligne de liste, interrupteur, contrôle segmenté, champ de recherche, barre haute, feuille basse, boîte de dialogue.
+- **`GlassTheme` + `GlassTokens`** — tailles, durées, opacités et contours réunis dans un jeu de tokens remplaçable, avec des valeurs clair et sombre distinctes. On change un endroit, tout l'arbre suit.
+- **`:glassbutton`** — le même rendu sans androidx ni Compose : des `View` Java pures, minSdk 26.
+- **Glass UI Demo** — application de référence écrite uniquement avec l'API publique, en 8 langues, et banc d'essai de toutes les captures du dépôt.
 
-## Modules
+## Prérequis
 
-![Dépendances des modules](docs/images/modules.png)
+| Élément | Valeur |
+| --- | --- |
+| minSdk | 33 (`:liquid-compose`, plancher de `RuntimeShader` AGSL) ; 26 pour `:glassbutton` |
+| compileSdk / targetSdk | 37 |
+| JDK / jvmTarget | 17 |
+| Kotlin / plugin du compilateur Compose | 2.4.10 |
+| Compose Multiplatform | 1.11.1 (résolu en androidx compose 1.11.2 sur Android) |
+| AGP / Gradle | 8.13.2 / 8.14.3 |
+| Projet hôte | `android.useAndroidX=true`, et l'arbre doit être dans `COUITheme` |
 
-| Module | Contenu | Dépend de |
-| --- | --- | --- |
-| `:glassbutton` | Vues en verre, Java pur (`GlassCapsuleButton` / `GlassRadioButton` / `GlassNavBar` / `GlassDialog`) | rien, sans androidx |
-| `:liquid-compose` | `FloatingBottomBar`, `LiquidNavigationRail`, `rememberIsWideScreenLayout()`, `rememberBottomBarItemWidth()` | COUI 2.1.0, Compose, androidx.window |
-| `:sample` | **Glass UI Demo**, l’application de référence de ce README | `:liquid-compose` |
+## Installation
 
-Chaîne d’outils : AGP 8.13.2 / Gradle 8.14.3 / compileSdk 37 / Kotlin 2.4.10 / Compose Multiplatform 1.11.1.
-`:glassbutton` minSdk 26 ; `:liquid-compose` and `:sample` minSdk 33 (plancher de COUI et de `RuntimeShader`).
+Trois voies, classées par degré de vérification actuel.
 
-## Démarrage rapide
-
-La bibliothèque n’est pas publiée sur Maven, ajoutez le module :
+**1. Sources (fonctionne tout de suite)**
 
 ```groovy
 // settings.gradle
@@ -49,143 +49,112 @@ include ':liquid-compose'
 implementation project(':liquid-compose')
 ```
 
-### Téléphone : barre inférieure en verre liquide
+**2. Maven local (vérifié à chaque exécution de la CI)**
+
+```bash
+./gradlew :liquid-compose:publishToMavenLocal
+```
 
 ```kotlin
-val scheme = COUITheme.colorScheme
-val backdrop = rememberLayerBackdrop {
-    drawRect(scheme.background)   // couleur échantillonnée par la plaque
-    drawContent()                 // le contenu de la page entre dans le backdrop
-}
+implementation("com.github.GJR787878:liquid-compose:1.0.0")
+```
 
-Box(Modifier.fillMaxSize()) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .layerBackdrop(backdrop)      // obligatoire, sinon rien à réfracter
-            .verticalScroll(rememberScrollState()),
-    ) { /* contenu de la page */ }
+**3. Coordonnées JitPack (configurées, pas encore construites là-bas)**
 
-    FloatingBottomBar(
-        modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 10.dp, bottom = 16.dp),
-        selectedIndex = selected,
-        onSelected = { selected = it },
-        backdrop = backdrop,
-        tabsCount = tabs.size,            // doit égaler le nombre d’éléments
-        isBlurEnabled = true,
-    ) {
-        tabs.forEachIndexed { index, tab ->
-            FloatingBottomBarItem(
-                modifier = Modifier.defaultMinSize(minWidth = rememberBottomBarItemWidth(tabs.size)),
-                selected = selected == index,
-                onClick = { selected = index },
-            ) {
-                val color = LocalContentColor.current   // CompositionLocal de COUI, celui de Material n’agit pas
-                Icon(tab.icon, null, Modifier.size(22.dp), tint = color)
-                Text(tab.label, fontSize = 11.sp, maxLines = 1, softWrap = false, color = color)
-            }
+La publication suit la convention JitPack (`com.github.GJR787878:liquid-compose`, sources jar incluses). `compileSdk 37` peut dépasser le SDK de l'image de build JitPack : considérez la coordonnée comme « prête à publier » et non « publiée ». Poussez-la vers JitPack ou votre dépôt, les artefacts sont déjà corrects.
+
+Les icônes ne font **pas** partie des dépendances `api` : `LiquidNavItem` attend un `ImageVector`, ajoutez `androidx.compose.material:material-icons-core` ou vos propres icônes.
+
+## Modules
+
+![Dépendances des modules](docs/images/modules.png)
+
+| Module | Contenu | Dépend de |
+| --- | --- | --- |
+| `:glassbutton` | Vues Java pures : `GlassCapsuleButton`, `GlassRadioButton`, `GlassNavBar`, `GlassDialog` | rien, sans androidx |
+| `:liquid-compose` | La bibliothèque : navigation, 16 composants, tokens, helpers de fenêtre | COUI 2.1.0, Compose 1.11.1, androidx.window |
+| `:sample` | **Glass UI Demo**, l'application de référence | `:liquid-compose` |
+
+## Documentation
+
+- **[Présentation du projet](docs/overview.en.md)** — à quoi ça sert, ce qu'il refuse de faire, comment c'est construit (anglais).
+- **[Composants par type d'UI](docs/components.md)** — partir de l'intention, avec un appel minimal (chinois).
+- **[Référence API](docs/api.md)** — chaque symbole public et la sémantique des paramètres (chinois).
+- **[Intégration](docs/integration.md)** — coordonnées, exigences côté hôte, vérification consommateur (chinois).
+- **[AGENTS.md](AGENTS.md)** — carte du dépôt et invariants pour les agents IA (anglais).
+
+Les références détaillées sont en chinois ; les README sont le point d'entrée multilingue.
+
+## Exemple
+
+```kotlin
+val tabs = listOf(
+    LiquidNavItem(Icons.Filled.Home, label = "Accueil"),
+    LiquidNavItem(Icons.Filled.Star, label = "Favoris"),
+)
+
+COUITheme(colors = if (dark) darkColorScheme() else lightColorScheme()) {
+    GlassTheme {
+        if (rememberIsWideScreenLayout()) {
+            LiquidNavigationRail(
+                items = tabs,
+                selectedIndex = selected,
+                onSelected = { selected = it },
+                expanded = expanded,
+                onExpandedChange = { expanded = it },
+            )
+        } else {
+            FloatingBottomBar(
+                selectedIndex = selected,
+                onSelected = { selected = it },
+                backdrop = backdrop,
+                tabsCount = tabs.size,          // doit égaler le nombre d'éléments
+            ) { /* un FloatingBottomBarItem par onglet */ }
         }
     }
 }
 ```
 
-### Tablette / pliable : rail dépliable
+Tout le reste — badges, boutons, dialogues, feuilles, messages — tient en un appel de composable ; voir le [catalogue](docs/components.md).
 
-```kotlin
-var expanded by rememberSaveable { mutableStateOf(false) }
-
-LiquidNavigationRail(
-    items = tabs.map { LiquidNavItem(it.icon, it.label) },
-    selectedIndex = selected,
-    onSelected = { selected = it },
-    expanded = expanded,
-    onExpandedChange = { expanded = it },
-)
-```
-
-### Adaptatif : une seule liste d’onglets
-
-```kotlin
-if (rememberIsWideScreenLayout()) {
-    Row(Modifier.fillMaxSize()) {
-        LiquidNavigationRail(/* comme ci-dessus */)
-        Content(Modifier.weight(1f))
-    }
-} else {
-    Box(Modifier.fillMaxSize()) {
-        Content(Modifier.layerBackdrop(backdrop))
-        FloatingBottomBar(/* comme ci-dessus */)
-    }
-}
-```
-
-## Paramètres
-
-### `FloatingBottomBar`
-
-| Paramètre | Type | Rôle |
-| --- | --- | --- |
-| `selectedIndex` | `Int` | Élément courant, borné à `0..tabsCount-1` |
-| `onSelected` | `(Int) -> Unit` | Appelé au clic et à la fin d’un glissement |
-| `backdrop` | `Backdrop` | `rememberLayerBackdrop { ... }`, le contenu de la page sert de source |
-| `tabsCount` | `Int` | **Doit égaler le nombre d’éléments** ; définit la largeur de la capsule et la plage de glissement, `key(tabsCount)` reconstruit le geste |
-| `modifier` | `Modifier` | Position et marges externes |
-| `isBlurEnabled` | `Boolean` | `false` : capsule opaque, sans échantillonnage |
-
-### `LiquidNavigationRail`
-
-| Paramètre | Valeur par défaut | Rôle |
-| --- | --- | --- |
-| `items` | — | `List<LiquidNavItem>`, longueur libre |
-| `selectedIndex` / `onSelected` | — | Sélection et callback de clic |
-| `expanded` / `onExpandedChange` | — | État déplié et bouton du haut |
-| `collapsedWidth` | `78.dp` | Largeur repliée |
-| `expandedWidth` | `178.dp` | Largeur dépliée |
-| `itemHeight` | `64.dp` | Hauteur d’un élément |
-| `animationDurationMillis` | `280` | Durée d’animation, `LinearEasing` |
-| `showDivider` | `true` | Séparateur 1dp à droite |
-
-### Fonctions utilitaires
-
-| Fonction | Rôle |
-| --- | --- |
-| `rememberIsWideScreenLayout()` | Faut-il la navigation large (600dp / `FoldingFeature` / sw600dp) |
-| `rememberBottomBarItemWidth(tabsCount, …)` | Largeur conseillée = `(largeur fenêtre - 20dp - 8dp) / tabsCount`, jamais sous 48dp |
-
-## Détails de conception
+## Notes de conception
 
 ![Géométrie de la barre](docs/images/bottom-bar-metrics.png)
 
-- La plaque est aussi large que la somme de ses éléments (`Modifier.width(IntrinsicSize.Min)`), elle **ne** s’étire pas sur l’écran ; complétez avec `rememberBottomBarItemWidth()` ou votre propre calcul
-- Largeur de capsule = `(largeur plaque - 8dp) / tabsCount` ; plage `0..tabsCount-1` ; aimantation par `round()` au relâchement
-- Hauteur 64dp, padding interne 4dp, plaque et capsule en `CircleShape`
+- La plaque fait exactement la largeur de ses éléments (`IntrinsicSize.Min`), elle ne s'étire pas ; donnez la largeur via `rememberBottomBarItemWidth()`.
+- Largeur de capsule `(largeur plaque - 8dp) / tabsCount`, plage de glissement `0..tabsCount-1`, relâchement sur `round()`. Hauteur 64dp, marge interne 4dp, deux `CircleShape`.
 
 ![Déploiement du rail](docs/images/rail-expand.png)
 
-- Largeur 78dp → 178dp ; icône à 16dp, libellé à 48dp, interpolation linéaire : le libellé glisse au lieu d’apparaître
-- Replié : icône centrée, libellé dessous. Déplié : côte à côte
-- La progression vient de `animateFloatAsState(LinearEasing)`, seule la couche de dessin change
+- Rail 78dp → 178dp, icône à partir de 16dp, libellé à 48dp, interpolation linéaire ; un seul `animateFloatAsState` pilote la progression, seule la couche de dessin change.
+- Clair et sombre ne sont pas un filtre. `GlassTokensLight` utilise un trait sombre très fin et un texte secondaire plus dense : le verre blanc sur page blanche, correct en sombre, disparaît en clair.
 
-## Composants Java (`:glassbutton`)
+## Démo
 
-Un ensemble de View sans Compose ; les constantes visuelles sont en tête de `GlassButtonDrawable.java` :
-
-- `GlassCapsuleButton` : bouton capsule avec trois couches de verre (normal, sélectionné, pressé)
-- `GlassRadioButton` / `GlassNavBar` / `GlassDialog` : radio, navigation inférieure, dialogue en verre
-
-## Glass UI Demo (`:sample`)
-
-Application de référence écrite de zéro, uniquement avec l’API publique. Trois pages (Onglet 1–3) : 3 / 4 / 5 onglets, trois interrupteurs, dialogue à cinq choix qui renvoie la sélection, page secondaire plein écran, bouton de langue en boucle **English → 简体中文 → Русский → Français → Deutsch → Español → Português → हिन्दी** (anglais par défaut), groupe de boutons radio, curseur d’opacité avec pourcentage et aperçu, saisie de texte, sélecteur de couleur. Page 2 : 20 interrupteurs et la ligne de version ; page 3 : 10 descriptions avec interrupteurs pleine largeur.
+`:sample` n'utilise que l'API publique et sert de recette : trois pages, 3 / 4 / 5 onglets avec recomposition immédiate, tous les composants, un bouton de langue qui cycle English → 简体中文 → Русский → … (anglais par défaut) et un panneau de debug (badges, nombre d'onglets, retour haptique, thème clair, aperçu RTL).
 
 ```bash
-./gradlew :sample:assembleDebug     # debug
-./gradlew :sample:assembleRelease   # build R8, environ 2,1 Mo
+./gradlew :sample:assembleDebug
+./gradlew :sample:assembleRelease   # build R8, ~2,2 Mo
 ```
 
-JDK 17 + Android SDK 37 suffisent, renseignez `sdk.dir` dans `local.properties`.
+JDK 17 et Android SDK 37 suffisent ; `sdk.dir` dans `local.properties`. Une build signée est attachée aux [Releases](https://github.com/GJR787878/GlassButtons/releases).
 
-## Version et licence
+## Vérification
 
-Version actuelle **1.0.0** (`versionCode 1`), historique dans [CHANGELOG.md](CHANGELOG.md).
+- **CI** (`.github/workflows/build.yml`) à chaque push : `:sample:assembleRelease` avec R8, plus une tâche « consommateur » qui publie la bibliothèque dans un Maven local puis compile un projet indépendant contre cet AAR.
+- **Vérification consommateur** (`tools/consumer-smoke`) : « ça compile chez moi » n'équivaut pas à « quelqu'un peut en dépendre ». Elle attrape les dépendances transitives manquantes, les signatures cassées et les exigences d'hôte comme `android.useAndroidX`.
+- **Surface d'API** (`tools/api_surface.py`) : 47 symboles publics, le nombre est confronté à `AGENTS.md`.
 
-La barre et le verre liquide viennent de [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket) (Apache-2.0), le flou et les shaders de `io.github.suqi8.coui.kmp` (COUI). Ce projet est également publié sous Apache-2.0.
+## Périmètre
+
+Ce que le projet ne fait volontairement pas :
+
+- Pas de publication sur Maven Central, et JitPack n'a pas encore construit le projet — voir [Installation](#installation).
+- Les références détaillées sont uniquement en chinois.
+- Pas de tests d'instrumentation ni de captures ; gestes, ordre TalkBack et police 2,0× se vérifient à la main sur appareil.
+- minSdk 33 est un plancher dur : sans AGSL, le verre se dégrade en surface translucide ; les vieux appareils obtiennent la variante plate, pas une variante fausse.
+
+## Licence
+
+Apache-2.0. La barre et le rendu du verre liquide dérivent de [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket) ; le flou, le backdrop et les shaders sont fournis par COUI. Voir [LICENSE](LICENSE).

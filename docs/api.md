@@ -2,7 +2,8 @@
 
 > 目标读者：要接入这套导航组件的 App，或要改库的 AI Agent。
 > 这里只写**公开符号、参数语义、必须遵守的约定**。实现细节看源码 KDoc。
-> 模块坐标：`:liquid-compose`（组件库）/ `:sample`（Glass UI Demo）。
+> 模块坐标：`:liquid-compose`（组件库）/ `:sample`（Glass UI Demo）。发布坐标与宿主最低要求见 [`integration.md`](integration.md)。
+> 语言说明：本文档为中文；多语言入口见仓库根目录的 8 个 README，设计取舍见 [`overview.md`](overview.md)。
 
 ## 0. 一屏速览（接入只需要这 6 步）
 

@@ -13,6 +13,8 @@
 - [`docs/components.md`](docs/components.md) —— 按 UI 类型索引（导航 / 角标 / 溢出 / 按钮状态 / 提示 / token / inset），含最小调用
 - [`docs/api.md`](docs/api.md) —— 符号级签名、语义与反例
 - [`docs/integration.md`](docs/integration.md) —— 发布坐标、宿主最低要求、消费者冒烟怎么跑
+- [`docs/overview.md`](docs/overview.md) / [`overview.en.md`](docs/overview.en.md) —— 项目介绍：定位、上游关系、架构取舍、验证手段、适用边界（中 / 英）
+- 8 个 README（`README.md` 英文默认 + zh-CN / ru / fr / de / es / pt / hi）—— 对外统一入口，改特性或模块时必须同步这 8 个文件
 - `sample/.../ApiSmokeTest.kt` —— 编译期接口自检，每个公开组件都用最少参数调一遍
 - `python3 tools/api_surface.py` —— 打印当前公开 API 面（47 个顶层符号，含 `suspend` 扩展函数）
 

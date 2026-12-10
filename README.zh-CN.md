@@ -5,45 +5,39 @@
 [![Build](https://github.com/GJR787878/GlassButtons/actions/workflows/build.yml/badge.svg)](https://github.com/GJR787878/GlassButtons/actions/workflows/build.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-> 需 `355b98c` 及之后的提交：更早的版本在侧栏把选中项滚入视野时调用 `ScrollState.animateScrollTo`，release + R8 下会抛 `Float cannot be cast to kotlin.Unit` 崩溃。
+Android / Jetpack Compose 的**液态玻璃导航组件库**。手机上是会折射页面内容的玻璃底栏；平板、展开的折叠屏上，同一份导航项自动变成可展开的侧边栏。另附一套纯 Java 的玻璃拟态按钮，给不使用 Compose 的工程。
 
-Android / Jetpack Compose 的**液态玻璃导航**组件库：手机上是会折射页面内容的玻璃底栏，平板与折叠屏展开后自动换成可展开的侧边栏。另附一套纯 Java 的玻璃拟态按钮组件。
-
-底栏的绘制与动效**原样移植自 [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)**（Apache-2.0），没有自造着色器，也没有重写手势。
+底板、放大胶囊和拖动手势**原样移植自 [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)**（Apache-2.0）；模糊、backdrop 与 AGSL 着色器来自 [COUI](https://github.com/suqi8/coui)（`io.github.suqi8.coui.kmp`）。没有自造着色器，也没有重写手势。
 
 ![自适应导航：手机 / 折叠屏 / 平板](docs/images/adaptive-navigation.png)
 
-## 特性
+## 有什么
 
-- **手机底栏** `FloatingBottomBar`：玻璃底板 + 放大折射胶囊 + 拖动回弹 + 设备倾斜高光，底层走 COUI 的 backdrop / AGSL 着色器
-- **平板 / 折叠屏侧栏** `LiquidNavigationRail`：一个按钮在窄栏（图标在上、文字在下）与宽栏（图标在左、文字在右）之间切换，栏宽与每个坐标都做线性插值
-- **自适应判定** `rememberIsWideScreenLayout()`：窗口宽 ≥ 600dp、折叠屏已展开（`FoldingFeature` FLAT / HALF_OPENED）、`smallestScreenWidthDp ≥ 600dp`，任一命中即走侧栏
-- **任意项数**：3 / 4 / 5 / N 项自动等分，只要 `tabsCount` 与实际 item 数一致；`rememberBottomBarItemWidth()` 按窗口宽算每项宽度
-- **纯 Java 组件**：`:glassbutton` 提供玻璃胶囊按钮、单选、弹窗、导航栏，不依赖 androidx 与 Compose
-- **示例 App** `Glass UI Demo`：三页内容，8 种语言（默认英语），顶部可即时切 3 / 4 / 5 项
+- **`FloatingBottomBar`**：手机底栏。玻璃底板 + 会放大折射下方内容的胶囊 + 拖动回弹 + 跟随设备倾斜的高光；3 / 4 / 5 / N 项自动等分宽度。
+- **`LiquidNavigationRail`**：平板与折叠屏侧栏。一个按钮在窄栏（图标在上、文字在下）与宽栏（图标在左、文字在右）之间切换，每个坐标都做线性插值，文字是滑出去而不是淡出；支持 RTL 镜像、弹簧可打断。
+- **`rememberIsWideScreenLayout()`**：一次调用决定用底栏还是侧栏——窗口宽 ≥ 600dp、折叠屏已展开（`FoldingFeature`）、或 `smallestScreenWidthDp ≥ 600dp`。
+- **另外 16 个组件**：角标（圆点 / 数字 / 文本）、三态玻璃按钮（普通 / 禁用 / 加载）、行内提示、Snackbar、卡片、列表项、开关、分段控件、搜索框、顶栏、底部弹层、对话框。
+- **`GlassTheme` + `GlassTokens`**：尺寸、时长、透明度、描边全部收在一套可替换的 token 里，深浅各一套默认值；改一处，整棵组件树跟着变。
+- **`:glassbutton`**：不依赖 androidx 与 Compose 的纯 Java 版本，minSdk 26。
+- **Glass UI Demo**：只使用公开 API 写的示例 App，8 种语言，同时也是本仓库所有截图的回归现场。
 
-## 模块结构
+## 环境要求
 
-![模块依赖](docs/images/modules.png)
+| 项 | 值 |
+| --- | --- |
+| minSdk | 33（`:liquid-compose`，AGSL `RuntimeShader` 的下限）；`:glassbutton` 为 26 |
+| compileSdk / targetSdk | 37 |
+| JDK / jvmTarget | 17 |
+| Kotlin / Compose 编译器插件 | 2.4.10 |
+| Compose Multiplatform | 1.11.1（Android 上解析到 androidx compose 1.11.2） |
+| AGP / Gradle | 8.13.2 / 8.14.3 |
+| 宿主工程 | `android.useAndroidX=true`，且组件树必须包在 `COUITheme` 里 |
 
-| 模块 | 内容 | 依赖 |
-| --- | --- | --- |
-| `:glassbutton` | 纯 Java 玻璃组件（`GlassCapsuleButton` / `GlassRadioButton` / `GlassNavBar` / `GlassDialog`） | 无 androidx |
-| `:liquid-compose` | `FloatingBottomBar`、`LiquidNavigationRail`、`rememberIsWideScreenLayout()`、`rememberBottomBarItemWidth()` | COUI 2.1.0、Compose、androidx.window |
-| `:sample` | **Glass UI Demo**，本文档的参考实现 | `:liquid-compose` |
+## 接入
 
-工具链：AGP 8.13.2 / Gradle 8.14.3 / compileSdk 37 / Kotlin 2.4.10 / Compose Multiplatform 1.11.1。
-`:glassbutton` minSdk 26；`:liquid-compose`、`:sample` minSdk 33（COUI 与 `RuntimeShader` 的下限）。
+三种方式，按**今天的验证程度**排序。
 
-## 组件目录
-
-- **[按 UI 类型索引的组件目录](docs/components.md)**：想做什么 → 用哪个组件，每条都给可直接复制的最小调用。
-- **[API 参考](docs/api.md)**：每个公开符号、参数语义与反例。
-- **[AGENTS.md](AGENTS.md)**：仓库地图、不变量与验证清单，给 AI Agent 看。
-
-## 快速开始
-
-组件库未发布到 Maven，直接引入模块：
+**1. 直接引源码（立即可用）**
 
 ```groovy
 // settings.gradle
@@ -55,143 +49,136 @@ include ':liquid-compose'
 implementation project(':liquid-compose')
 ```
 
-### 手机：液态玻璃底栏
+**2. 本地 Maven（每次 CI 都会验一遍）**
+
+```bash
+./gradlew :liquid-compose:publishToMavenLocal
+```
+
+```groovy
+// settings.gradle
+repositories { mavenLocal(); google(); mavenCentral() }
+```
 
 ```kotlin
-val scheme = COUITheme.colorScheme
-val backdrop = rememberLayerBackdrop {
-    drawRect(scheme.background)   // 底板采样到的底色
-    drawContent()                 // 页面内容一起进入 backdrop
-}
+implementation("com.github.GJR787878:liquid-compose:1.0.0")
+```
 
-Box(Modifier.fillMaxSize()) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .layerBackdrop(backdrop)      // 必须挂上，否则没有可折射的内容
-            .verticalScroll(rememberScrollState()),
-    ) { /* 页面内容 */ }
+**3. JitPack 坐标（配置已就绪，但还没在 JitPack 上真跑过）**
 
-    FloatingBottomBar(
-        modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 10.dp, bottom = 16.dp),
-        selectedIndex = selected,
-        onSelected = { selected = it },
-        backdrop = backdrop,
-        tabsCount = tabs.size,            // 必须等于 item 数
-        isBlurEnabled = true,
-    ) {
-        tabs.forEachIndexed { index, tab ->
-            FloatingBottomBarItem(
-                modifier = Modifier.defaultMinSize(minWidth = rememberBottomBarItemWidth(tabs.size)),
-                selected = selected == index,
-                onClick = { selected = index },
-            ) {
-                val color = LocalContentColor.current   // 用 COUI 的同名 CompositionLocal，Material 的不生效
-                Icon(tab.icon, null, Modifier.size(22.dp), tint = color)
-                Text(tab.label, fontSize = 11.sp, maxLines = 1, softWrap = false, color = color)
+发布配置按 JitPack 约定写好（`com.github.GJR787878:liquid-compose`，含 sources jar）。`compileSdk 37` 可能超出 JitPack 构建镜像自带的 SDK，所以这个坐标现在是"随时可发"而不是"已经发布"：推到 JitPack 或你自己的仓库，产物本身就是对的。
+
+图标**不在**库的 `api` 依赖里——`LiquidNavItem` 收 `ImageVector`，需要宿主自己加 `androidx.compose.material:material-icons-core` 或用自己的图标资源。
+
+## 模块
+
+![模块依赖](docs/images/modules.png)
+
+| 模块 | 内容 | 依赖 |
+| --- | --- | --- |
+| `:glassbutton` | 纯 Java 玻璃视图：`GlassCapsuleButton`、`GlassRadioButton`、`GlassNavBar`、`GlassDialog` | 无，不依赖 androidx |
+| `:liquid-compose` | 主库：导航、16 个组件、主题 token、窗口辅助 | COUI 2.1.0、Compose 1.11.1、androidx.window |
+| `:sample` | **Glass UI Demo** 示例 App | `:liquid-compose` |
+
+## 文档
+
+- **[项目介绍](docs/overview.md)**：这个库要解决什么、刻意不做什么、内部怎么组织。
+- **[按 UI 类型索引的组件目录](docs/components.md)**：从"我要做什么"出发选组件，每条给最小可复制调用。
+- **[API 参考](docs/api.md)**：每个公开符号、参数语义与反例。
+- **[接入说明](docs/integration.md)**：坐标、宿主要求、消费者冒烟怎么跑。
+- **[AGENTS.md](AGENTS.md)**：仓库地图、不变量与验证清单，给 AI Agent 看。
+
+组件目录与 API 参考目前是中文；README 这一层是八语入口。
+
+## 用法
+
+一份导航项，两种布局共用：
+
+```kotlin
+val tabs = listOf(
+    LiquidNavItem(Icons.Filled.Home, label = "首页"),
+    LiquidNavItem(Icons.Filled.Star, label = "收藏"),
+    LiquidNavItem(Icons.Filled.Settings, label = "设置"),
+)
+
+COUITheme(colors = if (dark) darkColorScheme() else lightColorScheme()) {
+    GlassTheme {
+        if (rememberIsWideScreenLayout()) {
+            Row(Modifier.fillMaxSize()) {
+                LiquidNavigationRail(
+                    items = tabs,
+                    selectedIndex = selected,
+                    onSelected = { selected = it },
+                    expanded = expanded,
+                    onExpandedChange = { expanded = it },
+                )
+                Page(Modifier.weight(1f), selected)
+            }
+        } else {
+            val backdrop = rememberLayerBackdrop { drawRect(scheme.background); drawContent() }
+            Box(Modifier.fillMaxSize()) {
+                Page(Modifier.layerBackdrop(backdrop), selected)   // 页面内容成为采样源
+                FloatingBottomBar(
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 10.dp, bottom = 16.dp),
+                    selectedIndex = selected,
+                    onSelected = { selected = it },
+                    backdrop = backdrop,
+                    tabsCount = tabs.size,                         // 必须等于实际项数
+                ) {
+                    tabs.forEachIndexed { i, tab ->
+                        FloatingBottomBarItem(
+                            modifier = Modifier.defaultMinSize(minWidth = rememberBottomBarItemWidth(tabs.size)),
+                            selected = selected == i,
+                            onClick = { selected = i },
+                        ) { Text(tab.label) }
+                    }
+                }
             }
         }
     }
 }
 ```
 
-### 平板 / 折叠屏：可展开侧栏
+其余组件——角标、按钮、对话框、弹层、提示——都是一次 composable 调用，见[组件目录](docs/components.md)。
 
-```kotlin
-var expanded by rememberSaveable { mutableStateOf(false) }
-
-LiquidNavigationRail(
-    items = tabs.map { LiquidNavItem(it.icon, it.label) },
-    selectedIndex = selected,
-    onSelected = { selected = it },
-    expanded = expanded,
-    onExpandedChange = { expanded = it },
-)
-```
-
-### 自适应：同一份 tab 列表
-
-```kotlin
-if (rememberIsWideScreenLayout()) {
-    Row(Modifier.fillMaxSize()) {
-        LiquidNavigationRail(/* 同上 */)
-        Content(Modifier.weight(1f))
-    }
-} else {
-    Box(Modifier.fillMaxSize()) {
-        Content(Modifier.layerBackdrop(backdrop))
-        FloatingBottomBar(/* 同上 */)
-    }
-}
-```
-
-## 参数
-
-### `FloatingBottomBar`
-
-| 参数 | 类型 | 说明 |
-| --- | --- | --- |
-| `selectedIndex` | `Int` | 当前项，越界会被夹到 `0..tabsCount-1` |
-| `onSelected` | `(Int) -> Unit` | 点击 / 拖拽结束回调 |
-| `backdrop` | `Backdrop` | `rememberLayerBackdrop { ... }`，页面内容作为采样源 |
-| `tabsCount` | `Int` | **必须等于 item 数**；决定胶囊宽度与拖动范围，变化时 `key(tabsCount)` 重建手势 |
-| `modifier` | `Modifier` | 位置、外边距 |
-| `isBlurEnabled` | `Boolean` | `false` 退化为实心胶囊，不采样背景 |
-
-### `LiquidNavigationRail`
-
-| 参数 | 默认值 | 说明 |
-| --- | --- | --- |
-| `items` | — | `List<LiquidNavItem>`，数量不限 |
-| `selectedIndex` / `onSelected` | — | 选中项与点击回调 |
-| `expanded` / `onExpandedChange` | — | 展开态与顶部按钮回调 |
-| `collapsedWidth` | `78.dp` | 收起宽度 |
-| `expandedWidth` | `178.dp` | 展开宽度 |
-| `itemHeight` | `64.dp` | 单项高度 |
-| `animationDurationMillis` | `280` | 展开 / 收起时长，`LinearEasing` |
-| `showDivider` | `true` | 右侧 1dp 分隔线 |
-
-### 辅助方法
-
-| 方法 | 说明 |
-| --- | --- |
-| `rememberIsWideScreenLayout()` | 是否走宽屏导航（600dp / `FoldingFeature` / sw600dp） |
-| `rememberBottomBarItemWidth(tabsCount, …)` | 每项推荐宽度 = `(窗口宽 - 20dp - 8dp) / tabsCount`，不小于 48dp |
-
-## 设计细节
+## 设计要点
 
 ![底栏几何](docs/images/bottom-bar-metrics.png)
 
-- 底板宽度 = 各项宽度之和（内部是 `Modifier.width(IntrinsicSize.Min)`，**不会**自动拉伸到屏宽），项宽用 `rememberBottomBarItemWidth()` 或自己的算法补齐
-- 胶囊宽 = `(底板宽 - 8dp) / tabsCount`，拖动范围 `0..tabsCount-1`，松手按 `round()` 吸附
-- 底栏高 64dp、内部 padding 4dp，底板与胶囊均为 `CircleShape`
+- 底板宽度等于各 item 之和（`IntrinsicSize.Min`），不会撑满屏幕；每个 item 用 `rememberBottomBarItemWidth()` 或自己的算式给宽度。
+- 胶囊宽 = `(底板宽 - 8dp) / tabsCount`，拖动范围 `0..tabsCount-1`，松手吸附到 `round()`；栏高 64dp，内边距 4dp，底板与胶囊都是 `CircleShape`。
 
 ![侧栏展开](docs/images/rail-expand.png)
 
-- 栏宽 78dp → 178dp；图标起点 16dp、文字起点 48dp，随展开进度线性插值，文字是平移而非淡入淡出
-- 收起时图标居中、文字在图标下方；展开时二者并排
-- 展开进度由 `animateFloatAsState(LinearEasing)` 驱动，只触发绘制层变化
+- 侧栏 78dp → 178dp，图标起点 16dp、文字起点 48dp，全部线性插值；进度只用一个 `animateFloatAsState` 驱动，所以只有绘制层在变。
+- 深浅色不是滤镜关系。`GlassTokensLight` 用极细的深色描边和更强的次要文字浓度——深色下好看的"白玻璃压白字"，放到白页面上会直接消失。
 
-## Java 玻璃组件（`:glassbutton`）
+## Glass UI Demo
 
-不依赖 Compose 的一套 View 组件，视觉参数集中在 `GlassButtonDrawable.java` 顶部常量：
-
-- `GlassCapsuleButton`：胶囊按钮，默认态 / 选中态 / 按压态三套玻璃分层
-- `GlassRadioButton` / `GlassNavBar` / `GlassDialog`：单选、底部导航、玻璃弹窗
-
-## Glass UI Demo（`:sample`）
-
-只调用公开 API、从零写的参考 App。三页（导航一 ~ 三）：3 / 4 / 5 项即时重排、三个开关、五选项弹窗回显、全屏二级页、语言按钮循环 **English → 简体中文 → Русский → Français → Deutsch → Español → Português → हिन्दी**（默认英语）、互斥单选、透明度滑杆带实时百分比与预览、输入文本弹窗、颜色选择器。第二页 20 个开关加版本行，第三页 10 组说明加整行开关。
+`:sample` 只依赖公开 API，同时是验收现场：三页内容、3 / 4 / 5 项即时重排、覆盖全部组件、语言按钮按 English → 简体中文 → Русский → Français → Deutsch → Español → Português → हिन्दी 循环（默认英语），以及一个应用内调试面板（角标、项数、触觉、浅色模式、RTL 预览）。
 
 ```bash
-./gradlew :sample:assembleDebug     # 调试包
-./gradlew :sample:assembleRelease   # R8 裁剪后的正式包，约 2.1MB
+./gradlew :sample:assembleDebug     # 调试
+./gradlew :sample:assembleRelease   # R8 包，约 2.2 MB
 ```
 
-JDK 17 + Android SDK 37 即可，`local.properties` 写好 `sdk.dir`。
+JDK 17 + Android SDK 37 即可，`local.properties` 写 `sdk.dir`。已签名的包挂在 [Releases](https://github.com/GJR787878/GlassButtons/releases)。
 
-## 版本与许可
+## 验证
 
-当前版本 **1.0.0**（`versionCode 1`），更新记录见 [CHANGELOG.md](CHANGELOG.md)。
+- **CI**（`.github/workflows/build.yml`）每次 push 都跑：带 R8 的 `:sample:assembleRelease`，以及一个"消费者"任务——把库发布到本地 Maven 仓库，再用一个独立工程依赖那个 AAR 编译。
+- **消费者冒烟**（`tools/consumer-smoke`）：因为"我这儿能编译"不等于"别人能依赖"。它能抓出缺失的传递依赖、坏掉的 API 签名，以及 `android.useAndroidX` 这类宿主要求。
+- **API 面**（`tools/api_surface.py`）打印 47 个公开符号，数字与 `AGENTS.md` 对齐，公开 API 不会悄悄消失。
 
-底栏与液态玻璃实现来自 [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)（Apache-2.0），模糊与着色器来自 `io.github.suqi8.coui.kmp`（COUI）。本项目同样以 Apache-2.0 发布。
+## 边界
+
+这个项目刻意不做的事：
+
+- 没有上 Maven Central，JitPack 也还没真正构建过——见[接入](#接入)。
+- 组件目录与 API 参考只有中文。
+- 没有 instrumentation / 截图测试；手势、TalkBack 顺序、2.0× 大字号靠真机人工确认。
+- minSdk 33 是硬门槛：没有 AGSL 时玻璃退化成半透明实底，老设备看到的是"扁的版本"，而不是看起来错的版本。
+
+## 许可
+
+Apache-2.0。底栏与液态玻璃绘制派生自 [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)（Apache-2.0）；模糊、backdrop、着色器由 COUI 提供。见 [LICENSE](LICENSE)。

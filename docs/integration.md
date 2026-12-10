@@ -1,5 +1,7 @@
 # 接入方式 / Integration
 
+> 本文档为中文；设计背景见 [`overview.md`](overview.md)（中文）/ [`overview.en.md`](overview.en.md)（English），八语 README 在仓库根目录。
+
 ## 依赖坐标
 
 模块 `:liquid-compose`（Compose 版玻璃导航，本仓库主体）：

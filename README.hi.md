@@ -5,39 +5,39 @@
 [![Build](https://github.com/GJR787878/GlassButtons/actions/workflows/build.yml/badge.svg)](https://github.com/GJR787878/GlassButtons/actions/workflows/build.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-> Requires commit `355b98c` or later: earlier revisions call `ScrollState.animateScrollTo`, which crashes under R8 (`Float cannot be cast to kotlin.Unit`) when the rail scrolls the selected item into view.
+Android / Jetpack Compose के लिए **लिक्विड-ग्लास नेविगेशन लाइब्रेरी**। फ़ोन पर नेविगेशन एक निचली बार है जो अपने पीछे के पेज को रिफ़्रैक्ट करती है; टैबलेट और खुले फ़ोल्डेबल पर वही आइटम सूची एक खुलने वाली साइड रेल बन जाती है। Compose न इस्तेमाल करने वाले प्रोजेक्ट्स के लिए शुद्ध Java में ग्लास बटन का सेट भी साथ आता है।
 
-Android / Jetpack Compose के लिए **लिक्विड ग्लास नेविगेशन** लाइब्रेरी: फ़ोन पर यह नीचे की बार है जो पीछे की सामग्री को रिफ़्रैक्ट करती है, टैबलेट और खुले फ़ोल्डेबल पर यह खुलने वाली साइड रेल बन जाती है। साथ में शुद्ध Java में ग्लास बटन का सेट भी है।
-
-बार की ड्रॉइंग और एनिमेशन **[HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)** (Apache-2.0) से जैसे-के-तैसे पोर्ट किए गए हैं — कोई खुद का शेडर नहीं, कोई नया जेस्चर नहीं।
+प्लेट, ज़ूम करने वाला कैप्सूल और ड्रैग जेस्चर **जैसे हैं वैसे ही [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket) से पोर्ट किए गए हैं** (Apache-2.0); ब्लर, बैकड्रॉप और AGSL शेडर [COUI](https://github.com/suqi8/coui) (`io.github.suqi8.coui.kmp`) से आते हैं। न कोई खुद का शेडर, न जेस्चर दोबारा लिखा गया।
 
 ![अनुकूली नेविगेशन: फ़ोन / फ़ोल्डेबल / टैबलेट](docs/images/adaptive-navigation.png)
 
-## विशेषताएँ
+## अंदर क्या है
 
-- **नीचे की बार** `FloatingBottomBar`: ग्लास प्लेट + बड़ा करने वाला रिफ़्रैक्टिंग कैप्सूल + स्प्रिंग के साथ ड्रैग + डिवाइस झुकाव पर हाइलाइट, COUI के backdrop / AGSL शेडर पर
-- **टैबलेट और फ़ोल्डेबल रेल** `LiquidNavigationRail`: एक बटन संकरी रेल (आइकन ऊपर, टेक्स्ट नीचे) और चौड़ी रेल (आइकन बाएँ, टेक्स्ट दाएँ) के बीच बदलता है; चौड़ाई और सभी निर्देशांक रैखिक रूप से इंटरपोलेट होते हैं
-- **अनुकूली पहचान** `rememberIsWideScreenLayout()`: विंडो चौड़ाई ≥ 600dp, खुला फ़ोल्डेबल (`FoldingFeature` FLAT / HALF_OPENED) या `smallestScreenWidthDp ≥ 600dp` — कोई एक मिलने पर रेल
-- **कितने भी टैब**: 3 / 4 / 5 / N आइटम चौड़ाई बराबर बाँटते हैं, बशर्ते `tabsCount` असली आइटम संख्या के बराबर हो; `rememberBottomBarItemWidth()` हर आइटम की चौड़ाई निकालता है
-- **शुद्ध Java कंपोनेंट**: `:glassbutton` में ग्लास कैप्सूल बटन, रेडियो, डायलॉग और नेविगेशन बार — androidx और Compose के बिना
-- **डेमो ऐप** `Glass UI Demo`: तीन पेज, 8 भाषाएँ (डिफ़ॉल्ट अंग्रेज़ी), 3 / 4 / 5 टैब का तुरंत स्विच
+- **`FloatingBottomBar`** — फ़ोन की बार: ग्लास प्लेट, नीचे के कंटेंट को बड़ा कर रिफ़्रैक्ट करने वाला कैप्सूल, स्प्रिंग-बैक के साथ ड्रैग, डिवाइस झुकाव पर चलने वाली चमक। 3 / 4 / 5 / N आइटम चौड़ाई अपने आप बाँट लेते हैं।
+- **`LiquidNavigationRail`** — टैबलेट और फ़ोल्डेबल की रेल: एक बटन संकरी (आइकन ऊपर, लेबल नीचे) और चौड़ी (आइकन बगल में) के बीच बदलता है, हर कोऑर्डिनेट इंटरपोलेट होता है इसलिए लेबल फीका नहीं होता, खिसकता है। RTL में मिरर, स्प्रिंग बीच में रोकी जा सकती है।
+- **`rememberIsWideScreenLayout()`** — एक कॉल तय करती है बार या रेल: विंडो ≥ 600dp, खुला `FoldingFeature`, या `smallestScreenWidthDp ≥ 600dp`।
+- **16 और कंपोनेंट** — बैज (डॉट / संख्या / टेक्स्ट), तीन अवस्थाओं वाला ग्लास बटन (सामान्य, बंद, लोडिंग), इनलाइन संदेश, स्नैकबार, कार्ड, सूची पंक्ति, स्विच, सेगमेंटेड कंट्रोल, सर्च फ़ील्ड, टॉप बार, बॉटम शीट, डायलॉग।
+- **`GlassTheme` + `GlassTokens`** — सारे आकार, अवधि, पारदर्शिता और बॉर्डर एक बदले जा सकने वाले टोकन सेट में, हल्के और गहरे के अलग डिफ़ॉल्ट के साथ। एक जगह बदलें, पूरा ट्री बदल जाता है।
+- **`:glassbutton`** — वही ग्लास रूप बिना androidx और Compose के: शुद्ध Java `View`, minSdk 26।
+- **Glass UI Demo** — केवल सार्वजनिक API पर लिखा संदर्भ ऐप, 8 भाषाओं में, और इस रेपो की हर स्क्रीनशॉट की जाँच का मैदान।
 
-## मॉड्यूल
+## आवश्यकताएँ
 
-![मॉड्यूल निर्भरताएँ](docs/images/modules.png)
+| मद | मान |
+| --- | --- |
+| minSdk | 33 (`:liquid-compose`, AGSL `RuntimeShader` की न्यूनतम सीमा); `:glassbutton` के लिए 26 |
+| compileSdk / targetSdk | 37 |
+| JDK / jvmTarget | 17 |
+| Kotlin / Compose कंपाइलर प्लगइन | 2.4.10 |
+| Compose Multiplatform | 1.11.1 (Android पर androidx compose 1.11.2 में हल होता है) |
+| AGP / Gradle | 8.13.2 / 8.14.3 |
+| होस्ट प्रोजेक्ट | `android.useAndroidX=true`, और ट्री `COUITheme` के अंदर होना चाहिए |
 
-| मॉड्यूल | सामग्री | निर्भर |
-| --- | --- | --- |
-| `:glassbutton` | शुद्ध Java ग्लास व्यू (`GlassCapsuleButton` / `GlassRadioButton` / `GlassNavBar` / `GlassDialog`) | कुछ नहीं, androidx रहित |
-| `:liquid-compose` | `FloatingBottomBar`, `LiquidNavigationRail`, `rememberIsWideScreenLayout()`, `rememberBottomBarItemWidth()` | COUI 2.1.0, Compose, androidx.window |
-| `:sample` | **Glass UI Demo**, इस README का संदर्भ ऐप | `:liquid-compose` |
+## इंस्टॉल
 
-टूलचेन: AGP 8.13.2 / Gradle 8.14.3 / compileSdk 37 / Kotlin 2.4.10 / Compose Multiplatform 1.11.1.
-`:glassbutton` minSdk 26; `:liquid-compose` and `:sample` minSdk 33 (COUI और `RuntimeShader` की निचली सीमा)।
+तीन तरीके, आज की जाँच के स्तर के क्रम में।
 
-## तुरंत शुरू करें
-
-लाइब्रेरी Maven पर नहीं है — मॉड्यूल शामिल करें:
+**1. सोर्स (अभी काम करता है)**
 
 ```groovy
 // settings.gradle
@@ -49,143 +49,112 @@ include ':liquid-compose'
 implementation project(':liquid-compose')
 ```
 
-### फ़ोन: लिक्विड ग्लास नीचे की बार
+**2. लोकल Maven (हर CI रन में जाँचा जाता है)**
+
+```bash
+./gradlew :liquid-compose:publishToMavenLocal
+```
 
 ```kotlin
-val scheme = COUITheme.colorScheme
-val backdrop = rememberLayerBackdrop {
-    drawRect(scheme.background)   // प्लेट जो रंग सैंपल करती है
-    drawContent()                 // पेज सामग्री backdrop में जाती है
-}
+implementation("com.github.GJR787878:liquid-compose:1.0.0")
+```
 
-Box(Modifier.fillMaxSize()) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .layerBackdrop(backdrop)      // ज़रूरी, वरना रिफ़्रैक्ट करने को कुछ नहीं
-            .verticalScroll(rememberScrollState()),
-    ) { /* पेज सामग्री */ }
+**3. JitPack कोऑर्डिनेट (कॉन्फ़िगर है, वहाँ अभी बिल्ड नहीं हुआ)**
 
-    FloatingBottomBar(
-        modifier = Modifier.align(Alignment.BottomCenter).padding(horizontal = 10.dp, bottom = 16.dp),
-        selectedIndex = selected,
-        onSelected = { selected = it },
-        backdrop = backdrop,
-        tabsCount = tabs.size,            // आइटम संख्या के बराबर होना चाहिए
-        isBlurEnabled = true,
-    ) {
-        tabs.forEachIndexed { index, tab ->
-            FloatingBottomBarItem(
-                modifier = Modifier.defaultMinSize(minWidth = rememberBottomBarItemWidth(tabs.size)),
-                selected = selected == index,
-                onClick = { selected = index },
-            ) {
-                val color = LocalContentColor.current   // COUI का CompositionLocal, Material वाला काम नहीं करता
-                Icon(tab.icon, null, Modifier.size(22.dp), tint = color)
-                Text(tab.label, fontSize = 11.sp, maxLines = 1, softWrap = false, color = color)
-            }
+पब्लिकेशन JitPack शैली में सेट है (`com.github.GJR787878:liquid-compose`, sources jar सहित)। `compileSdk 37` JitPack की बिल्ड इमेज के SDK से आगे हो सकता है, इसलिए इसे "पब्लिश के लिए तैयार" मानें, "पब्लिश्ड" नहीं: JitPack या अपने रेपो पर भेजें, आर्टिफ़ैक्ट पहले से सही हैं।
+
+आइकन लाइब्रेरी की `api` डिपेंडेंसी में **नहीं** हैं — `LiquidNavItem` `ImageVector` लेता है, इसलिए `androidx.compose.material:material-icons-core` या अपने आइकन जोड़ें।
+
+## मॉड्यूल
+
+![मॉड्यूल निर्भरता](docs/images/modules.png)
+
+| मॉड्यूल | सामग्री | निर्भर |
+| --- | --- | --- |
+| `:glassbutton` | शुद्ध Java व्यू: `GlassCapsuleButton`, `GlassRadioButton`, `GlassNavBar`, `GlassDialog` | कुछ नहीं, androidx रहित |
+| `:liquid-compose` | लाइब्रेरी: नेविगेशन, 16 कंपोनेंट, थीम टोकन, विंडो हेल्पर | COUI 2.1.0, Compose 1.11.1, androidx.window |
+| `:sample` | **Glass UI Demo**, संदर्भ ऐप | `:liquid-compose` |
+
+## दस्तावेज़
+
+- **[प्रोजेक्ट अवलोकन](docs/overview.en.md)** — किसलिए है, क्या जानबूझकर नहीं करता, कैसे बना है (अंग्रेज़ी)।
+- **[UI प्रकार के अनुसार कंपोनेंट](docs/components.md)** — जो बनाना है उससे शुरू करें, हर प्रविष्टि में न्यूनतम कॉल (चीनी)।
+- **[API संदर्भ](docs/api.md)** — हर सार्वजनिक सिंबल और पैरामीटर का अर्थ (चीनी)।
+- **[इंटीग्रेशन](docs/integration.md)** — कोऑर्डिनेट, होस्ट आवश्यकताएँ, कंज़्यूमर जाँच कैसे चलाएँ (चीनी)।
+- **[AGENTS.md](AGENTS.md)** — रेपो नक्शा और AI एजेंट के लिए इनवेरिएंट (अंग्रेज़ी)।
+
+विस्तृत संदर्भ अभी चीनी में हैं; README बहुभाषी प्रवेश द्वार हैं।
+
+## उदाहरण
+
+```kotlin
+val tabs = listOf(
+    LiquidNavItem(Icons.Filled.Home, label = "होम"),
+    LiquidNavItem(Icons.Filled.Star, label = "पसंदीदा"),
+)
+
+COUITheme(colors = if (dark) darkColorScheme() else lightColorScheme()) {
+    GlassTheme {
+        if (rememberIsWideScreenLayout()) {
+            LiquidNavigationRail(
+                items = tabs,
+                selectedIndex = selected,
+                onSelected = { selected = it },
+                expanded = expanded,
+                onExpandedChange = { expanded = it },
+            )
+        } else {
+            FloatingBottomBar(
+                selectedIndex = selected,
+                onSelected = { selected = it },
+                backdrop = backdrop,
+                tabsCount = tabs.size,          // आइटम की संख्या के बराबर होना चाहिए
+            ) { /* हर टैब के लिए एक FloatingBottomBarItem */ }
         }
     }
 }
 ```
 
-### टैबलेट / फ़ोल्डेबल: खुलने वाली रेल
+बाकी सब — बैज, बटन, डायलॉग, शीट, संदेश — एक ही composable कॉल है; देखें [कैटलॉग](docs/components.md)।
 
-```kotlin
-var expanded by rememberSaveable { mutableStateOf(false) }
-
-LiquidNavigationRail(
-    items = tabs.map { LiquidNavItem(it.icon, it.label) },
-    selectedIndex = selected,
-    onSelected = { selected = it },
-    expanded = expanded,
-    onExpandedChange = { expanded = it },
-)
-```
-
-### अनुकूली: एक ही टैब सूची
-
-```kotlin
-if (rememberIsWideScreenLayout()) {
-    Row(Modifier.fillMaxSize()) {
-        LiquidNavigationRail(/* ऊपर जैसा */)
-        Content(Modifier.weight(1f))
-    }
-} else {
-    Box(Modifier.fillMaxSize()) {
-        Content(Modifier.layerBackdrop(backdrop))
-        FloatingBottomBar(/* ऊपर जैसा */)
-    }
-}
-```
-
-## पैरामीटर
-
-### `FloatingBottomBar`
-
-| पैरामीटर | प्रकार | विवरण |
-| --- | --- | --- |
-| `selectedIndex` | `Int` | मौजूदा आइटम, `0..tabsCount-1` में सीमित |
-| `onSelected` | `(Int) -> Unit` | टैप और ड्रैग खत्म होने पर |
-| `backdrop` | `Backdrop` | `rememberLayerBackdrop { ... }`, पेज सामग्री सैंपल स्रोत |
-| `tabsCount` | `Int` | **आइटम संख्या के बराबर होना चाहिए**; कैप्सूल चौड़ाई और ड्रैग रेंज तय करता है, बदलने पर `key(tabsCount)` जेस्चर फिर बनाता है |
-| `modifier` | `Modifier` | स्थिति और बाहरी मार्जिन |
-| `isBlurEnabled` | `Boolean` | `false` पर ठोस कैप्सूल, बिना सैंपलिंग |
-
-### `LiquidNavigationRail`
-
-| पैरामीटर | डिफ़ॉल्ट | विवरण |
-| --- | --- | --- |
-| `items` | — | `List<LiquidNavItem>`, कोई भी संख्या |
-| `selectedIndex` / `onSelected` | — | चयन और क्लिक कॉलबैक |
-| `expanded` / `onExpandedChange` | — | खुली स्थिति और ऊपरी बटन |
-| `collapsedWidth` | `78.dp` | सिकुड़ी चौड़ाई |
-| `expandedWidth` | `178.dp` | खुली चौड़ाई |
-| `itemHeight` | `64.dp` | आइटम ऊँचाई |
-| `animationDurationMillis` | `280` | एनिमेशन अवधि, `LinearEasing` |
-| `showDivider` | `true` | दाएँ 1dp विभाजक |
-
-### सहायक फ़ंक्शन
-
-| फ़ंक्शन | विवरण |
-| --- | --- |
-| `rememberIsWideScreenLayout()` | चौड़ा नेविगेशन चाहिए या नहीं (600dp / `FoldingFeature` / sw600dp) |
-| `rememberBottomBarItemWidth(tabsCount, …)` | सुझाई चौड़ाई = `(विंडो चौड़ाई - 20dp - 8dp) / tabsCount`, 48dp से कम नहीं |
-
-## डिज़ाइन विवरण
+## डिज़ाइन नोट्स
 
 ![बार की ज्यामिति](docs/images/bottom-bar-metrics.png)
 
-- प्लेट की चौड़ाई आइटमों की चौड़ाई का योग है (`Modifier.width(IntrinsicSize.Min)`), यह स्क्रीन तक **नहीं** खिंचती; चौड़ाई `rememberBottomBarItemWidth()` या अपने हिसाब से पूरी करें
-- कैप्सूल चौड़ाई = `(प्लेट चौड़ाई - 8dp) / tabsCount`; रेंज `0..tabsCount-1`; छोड़ने पर `round()` से स्नैप
-- बार ऊँचाई 64dp, भीतरी पैडिंग 4dp, प्लेट और कैप्सूल दोनों `CircleShape`
+- प्लेट ठीक अपने आइटम जितनी चौड़ी होती है (`IntrinsicSize.Min`), स्क्रीन तक नहीं फैलती; चौड़ाई `rememberBottomBarItemWidth()` से दें।
+- कैप्सूल चौड़ाई `(प्लेट चौड़ाई - 8dp) / tabsCount`, ड्रैग रेंज `0..tabsCount-1`, छोड़ने पर `round()` पर स्नैप। ऊँचाई 64dp, भीतरी पैडिंग 4dp, दोनों आकृतियाँ `CircleShape`।
 
-![रेल खुलना](docs/images/rail-expand.png)
+![रेल का खुलना](docs/images/rail-expand.png)
 
-- चौड़ाई 78dp → 178dp; आइकन 16dp से, टेक्स्ट 48dp से, रैखिक इंटरपोलेशन — टेक्स्ट फ़ेड नहीं, खिसकता है
-- सिकुड़ा: आइकन बीच में, टेक्स्ट नीचे। खुला: दोनों साथ
-- प्रगति `animateFloatAsState(LinearEasing)` से चलती है, सिर्फ़ ड्रॉ परत बदलती है
+- रेल 78dp → 178dp, आइकन 16dp से, लेबल 48dp से, सब रैखिक इंटरपोलेशन; प्रगति एक `animateFloatAsState` चलाता है, सिर्फ़ ड्रॉ परत बदलती है।
+- हल्का और गहरा फ़िल्टर नहीं है। `GlassTokensLight` पतला गहरा बॉर्डर और अधिक घना सेकंडरी टेक्स्ट रखता है: गहरे में सही दिखने वाला "सफ़ेद काँच सफ़ेद पेज पर" हल्के में गायब हो जाता है।
 
-## Java ग्लास कंपोनेंट (`:glassbutton`)
+## डेमो
 
-Compose रहित व्यू सेट; दृश्य स्थिरांक `GlassButtonDrawable.java` के ऊपर हैं:
-
-- `GlassCapsuleButton`: कैप्सूल बटन, सामान्य / चयनित / दबी हुई तीन ग्लास परतें
-- `GlassRadioButton` / `GlassNavBar` / `GlassDialog`: रेडियो, नीचे की नेविगेशन, ग्लास डायलॉग
-
-## Glass UI Demo (`:sample`)
-
-सिर्फ़ सार्वजनिक API पर शून्य से लिखा संदर्भ ऐप। तीन पेज (टैब 1–3): 3 / 4 / 5 टैब, तीन स्विच, पाँच विकल्पों वाला डायलॉग जो चयन लौटाता है, पूर्ण-स्क्रीन दूसरा पेज, भाषा बटन चक्र **English → 简体中文 → Русский → Français → Deutsch → Español → Português → हिन्दी** (डिफ़ॉल्ट अंग्रेज़ी), रेडियो समूह, प्रतिशत और पूर्वावलोकन वाला अपारदर्शिता स्लाइडर, टेक्स्ट इनपुट और रंग चयनकर्ता। पेज 2: 20 स्विच और संस्करण पंक्ति; पेज 3: 10 विवरण और पूरी चौड़ाई के स्विच।
+`:sample` केवल सार्वजनिक API इस्तेमाल करता है और स्वीकृति का मैदान है: तीन पेज, 3 / 4 / 5 टैब तुरंत पुनर्लेआउट के साथ, सारे कंपोनेंट, भाषा बटन English → 简体中文 → Русский → … (डिफ़ॉल्ट अंग्रेज़ी) और एक इन-ऐप डिबग पैनल (बैज, आइटम संख्या, हैप्टिक, हल्का थीम, RTL पूर्वावलोकन)।
 
 ```bash
-./gradlew :sample:assembleDebug     # डीबग
-./gradlew :sample:assembleRelease   # R8 बिल्ड, लगभग 2.1 MB
+./gradlew :sample:assembleDebug
+./gradlew :sample:assembleRelease   # R8 बिल्ड, लगभग 2.2 MB
 ```
 
-JDK 17 + Android SDK 37 काफ़ी है, `local.properties` में `sdk.dir` लिखें।
+JDK 17 और Android SDK 37 पर्याप्त हैं; `local.properties` में `sdk.dir` लिखें। हस्ताक्षरित बिल्ड [Releases](https://github.com/GJR787878/GlassButtons/releases) में लगी है।
 
-## संस्करण और लाइसेंस
+## सत्यापन
 
-मौजूदा संस्करण **1.0.0** (`versionCode 1`), बदलाव [CHANGELOG.md](CHANGELOG.md) में।
+- **CI** (`.github/workflows/build.yml`) हर push पर: R8 के साथ `:sample:assembleRelease`, और एक "कंज़्यूमर" जॉब जो लाइब्रेरी को लोकल Maven में पब्लिश करके उस AAR के विरुद्ध अलग प्रोजेक्ट कंपाइल करता है।
+- **कंज़्यूमर जाँच** (`tools/consumer-smoke`): "मेरे यहाँ बनता है" का मतलब "कोई निर्भर कर सकेगा" नहीं होता। यह छूटी ट्रांज़िटिव डिपेंडेंसी, टूटे API सिग्नेचर और `android.useAndroidX` जैसी होस्ट शर्तें पकड़ती है।
+- **API सतह** (`tools/api_surface.py`): 47 सार्वजनिक सिंबल, संख्या `AGENTS.md` से मिलाई जाती है।
 
-बार और लिक्विड ग्लास [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket) (Apache-2.0) से हैं, ब्लर और शेडर `io.github.suqi8.coui.kmp` (COUI) से। यह प्रोजेक्ट भी Apache-2.0 के अंतर्गत है।
+## दायरा
+
+जो यह प्रोजेक्ट जानबूझकर नहीं करता:
+
+- Maven Central पर नहीं है, JitPack ने अभी बिल्ड नहीं किया — देखें [इंस्टॉल](#इंस्टॉल)।
+- विस्तृत संदर्भ केवल चीनी में।
+- instrumentation या स्क्रीनशॉट टेस्ट नहीं हैं; जेस्चर, TalkBack क्रम और 2.0× फ़ॉन्ट डिवाइस पर हाथ से जाँचे जाते हैं।
+- minSdk 33 कठोर सीमा है: AGSL के बिना काँच पारभासी सतह बन जाता है, इसलिए पुराने डिवाइस को सपाट रूप मिलता है, गलत दिखने वाला नहीं।
+
+## लाइसेंस
+
+Apache-2.0। बार और लिक्विड-ग्लास रेंडरिंग [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket) से व्युत्पन्न; ब्लर, बैकड्रॉप और शेडर COUI देता है। देखें [LICENSE](LICENSE)।
