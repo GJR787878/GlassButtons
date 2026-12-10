@@ -46,6 +46,8 @@ export JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk
 5. **折叠必须走 `liquidNavLayout`**：`slots` 渲染、`slotIndexFor` 选中、`hidden` 弹层三者同源。手写 `take(n-1)` 会造成选中态悬空。
 6. **`tabsCount` 必须等于 content 内 item 数**；库按 `tabsCount` 重建手势层。
 7. **触觉由组件内部触发**（`hapticFeedbackEnabled`），调用方不要重复震。
+8. **底部留白走 `rememberBottomBarContentPadding()`**：库内底栏自己 `windowInsetsPadding`，页面再写死 padding 会双重留白或被手势条压住。
+9. **宽屏判定带二次条件**（`LiquidWideScreenMinHeight` / `LiquidWideScreenMaxAspectRatio`）：只按宽度会把横屏手机判成平板。
 
 ## 5. 常见改动的正确姿势
 

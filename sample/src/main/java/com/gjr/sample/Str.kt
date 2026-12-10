@@ -113,11 +113,48 @@ object Str {
         p("second_title", "Full-screen Page", "全屏二级界面", "Полноэкранная страница", "Page plein écran", "Vollbildseite", "Página a pantalla completa", "Página em tela cheia", "पूर्ण-स्क्रीन पेज")
         p("second_sub", "Choose one of the three options:", "请从下面三个选项中选择一个：", "Выберите один из трёх вариантов:", "Choisissez l’une des trois options :", "Wähle eine der drei Optionen:", "Elige una de las tres opciones:", "Escolha uma das três opções:", "तीन में से एक विकल्प चुनें:")
         p("back", "Back", "返回", "Назад", "Retour", "Zurück", "Volver", "Voltar", "वापस")
+
+        // 悬浮测试面板（外挂）
+        p("panel_title", "UI test", "界面测试", "Тест UI", "Test UI", "UI-Test", "Prueba de UI", "Teste de UI", "UI परीक्षण")
+        p("panel_hint", "Drag the title or ball to move; tap the ball to collapse", "拖动标题或圆球可移动，点圆球收起", "Тяните заголовок или шарик; нажмите на шарик, чтобы свернуть", "Faites glisser le titre ou la boule ; touchez la boule pour réduire", "Titel oder Kugel ziehen; Kugel antippen zum Einklappen", "Arrastra el título o la bola; toca la bola para plegar", "Arraste o título ou a bola; toque na bola para recolher", "शीर्षक या गेंद खींचें; गेंद दबाकर समेटें")
+        p("ball", "UI", "测", "UI", "UI", "UI", "UI", "UI", "UI")
+        p("badge", "Badge", "徽标", "Значок", "Badge", "Badge", "Insignia", "Selo", "बैज")
+        p("position", "Position", "位置", "Позиция", "Position", "Position", "Posición", "Posição", "स्थान")
+        p("show_all", "Show all", "全部显示", "Показать все", "Tout afficher", "Alle anzeigen", "Mostrar todo", "Mostrar tudo", "सभी दिखाएँ")
+        p("count", "Count", "数字", "Число", "Nombre", "Zahl", "Número", "Número", "संख्या")
+        p("input", "Input", "输入", "Ввод", "Saisir", "Eingabe", "Entrada", "Entrada", "इनपुट")
+        p("tabs_short", "Tabs", "导航项", "Вкладки", "Onglets", "Tabs", "Pestañas", "Abas", "टैब")
+        p("haptic", "Haptic", "触觉", "Вибрация", "Vibration", "Haptik", "Háptico", "Tátil", "स्पर्श")
+        p("badge_none", "None", "无", "Нет", "Aucun", "Keiner", "Ninguna", "Nenhum", "कोई नहीं")
+        p("badge_dot", "Dot", "红点", "Точка", "Point", "Punkt", "Punto", "Ponto", "बिंदु")
+        p("badge_count", "Count", "数字", "Число", "Nombre", "Zahl", "Número", "Número", "संख्या")
+        p("badge_text", "Text", "文本", "Текст", "Texte", "Text", "Texto", "Texto", "पाठ")
+        p("input_title", "Badge count", "输入角标数字", "Число на значке", "Nombre du badge", "Badge-Zahl", "Número de la insignia", "Número do selo", "बैज संख्या")
+        p("input_hint", "1–9999, above 99 shows as 99+", "1–9999，超过 99 显示为 99+", "1–9999, больше 99 — как 99+", "1–9999, au-delà de 99 : 99+", "1–9999, über 99 als 99+", "1–9999, más de 99 se muestra como 99+", "1–9999, acima de 99 mostra 99+", "1–9999, 99 से अधिक पर 99+")
     }
 
-    /** 当前语言下标，0 = English。 */
-    fun index(context: Context): Int =
-        context.getSharedPreferences("sample_prefs", Context.MODE_PRIVATE).getInt("lang", 0).coerceIn(0, COUNT - 1)
+    /** 系统语言 → 文案表下标；没有对应语言时回落到 0（English）。 */
+    private val localeIndex = mapOf(
+        "zh" to 1, "ru" to 2, "fr" to 3, "de" to 4, "es" to 5, "pt" to 6, "hi" to 7,
+    )
+
+    /** 按系统语言自动检测；不认识的语种一律英语兜底。 */
+    fun detectIndex(): Int {
+        val language = java.util.Locale.getDefault().language.lowercase()
+        return localeIndex[language] ?: 0
+    }
+
+    /**
+     * 当前语言下标，0 = English。
+     *
+     * 用户手动切过语言就用存下来的值；没存过（首次启动 / 清过数据）按系统语言自动适配，
+     * 系统语言不在支持列表里则英语兜底。
+     */
+    fun index(context: Context): Int {
+        val prefs = context.getSharedPreferences("sample_prefs", Context.MODE_PRIVATE)
+        val stored = prefs.getInt("lang", -1)
+        return if (stored in 0 until COUNT) stored else detectIndex()
+    }
 
     fun setIndex(context: Context, value: Int) {
         context.getSharedPreferences("sample_prefs", Context.MODE_PRIVATE)

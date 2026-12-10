@@ -145,10 +145,34 @@ fun LiquidNavigationRail(
 - `selectedIndex` 是**真实下标**（侧栏不做折叠）。
 - 选中项变化会自动滚进视野；`scrollState` 可外部持有，用于额外控制。
 
-## 3. 环境与工具
+## 3. 环境、inset 与无障碍
 
 ```kotlin
-@Composable fun rememberIsWideScreenLayout(): Boolean      // 宽度 ≥ LiquidWideScreenMinWidth(600dp)
+val LiquidBottomBarWindowInsets: WindowInsets      // @Composable get()，navigationBars ∪ ime
+@Composable fun rememberBottomBarContentPadding(
+    barHeight: Dp = 64.dp,
+    bottomMargin: Dp = 16.dp,
+    extraGap: Dp = 8.dp,
+    windowInsets: WindowInsets = LiquidBottomBarWindowInsets,
+): Dp
+
+@Composable fun rememberIsWideScreenLayout(
+    minWidth: Dp = LiquidWideScreenMinWidth,        // 600dp
+    minHeight: Dp = LiquidWideScreenMinHeight,      // 480dp
+    maxAspectRatio: Float = LiquidWideScreenMaxAspectRatio, // 1.6
+): Boolean
+
+@Composable fun rememberLiquidNavLabelsVisible(): Boolean  // fontScale <= 1.3
+```
+
+- 底栏自己避让 `windowInsets`（默认手势条），页面底部用 `rememberBottomBarContentPadding()` 预留，**不要写死 dp**。
+- 宽屏判定是「宽度达标 **且**（高度 ≥480dp 或 宽高比 <1.6）」：横屏手机（约 800×360dp）应继续用底栏；折叠屏展开由 `FoldingFeature` 单独命中。
+- 字号放大到 1.3 倍以上时建议只留图标：侧栏读 `showLabels`（默认取 `rememberLiquidNavLabelsVisible()`），底栏由调用方决定是否画 label。
+- 侧栏与底栏的 item 都带 `Role.Tab` + `selected` 语义；`contentDescription` 缺省时回落到 `label`。
+
+## 4. 环境与工具
+
+```kotlin
 @Composable fun rememberBottomBarItemWidth(tabsCount: Int, outerHorizontalPadding: Dp = 20.dp,
                                            innerHorizontalPadding: Dp = 8.dp, minWidth: Dp = 48.dp): Dp
 const val LiquidWideScreenMinWidth: Dp = 600.dp
@@ -168,6 +192,9 @@ const val LiquidWideScreenMinWidth: Dp = 600.dp
 | 关掉触觉 | `hapticFeedbackEnabled = false` |
 | 侧栏滚动控制 / 切页入视野 | `LiquidNavigationRail(scrollState = ...)` |
 | 深色 / 品牌色 | `COUITheme.colorScheme`，组件内部统一取它 |
+| 避开手势条 / 键盘 | `FloatingBottomBar(windowInsets = LiquidBottomBarWindowInsets)` + `rememberBottomBarContentPadding()` |
+| 大字号只留图标 | `rememberLiquidNavLabelsVisible()` / `LiquidNavigationRail(showLabels = ...)` |
+| 横屏手机不切侧栏 | `rememberIsWideScreenLayout(minHeight = 480.dp, maxAspectRatio = 1.6f)` |
 
 ## 5. 反例（踩过的坑）
 
@@ -176,3 +203,5 @@ const val LiquidWideScreenMinWidth: Dp = 600.dp
 3. **不要**在 `pointerInput(Unit)` 里捕获窗口尺寸：窗口变宽后闭包里的 `maxWidth` 不会更新，拖动会被锁在旧边界；key 要带上尺寸。
 4. **不要**自己做 `take(n-1)`：折叠槽、选中映射、弹层条目必须共用同一个 `LiquidNavLayout`。
 5. **不要**期望底栏在 `tabsCount` 变化时保留手势状态：库内部按 `tabsCount` 重建，App 侧要保持 `tabsCount == content.size`。
+6. **不要**把页面底部留白写死（如 132dp）：开 edge-to-edge 后手势条会压住胶囊，用 `rememberBottomBarContentPadding()`。
+7. **不要**只按宽度切侧栏：横屏手机宽度也 ≥600dp，必须带上高度/宽高比二次判定。

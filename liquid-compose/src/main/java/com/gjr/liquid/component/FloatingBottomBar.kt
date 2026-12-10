@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -210,6 +213,7 @@ fun FloatingBottomBar(
     modifier: Modifier = Modifier,
     isBlurEnabled: Boolean = true,
     hapticFeedbackEnabled: Boolean = true,
+    windowInsets: WindowInsets = WindowInsets.navigationBars,
     content: @Composable RowScope.() -> Unit,
 ) {
     // 分頁數變動時整體重建：DampedDragAnimation.modifier 的 pointerInput(Unit) 不會隨新實例重啟，
@@ -223,6 +227,7 @@ fun FloatingBottomBar(
             modifier = modifier,
             isBlurEnabled = isBlurEnabled,
             hapticFeedbackEnabled = hapticFeedbackEnabled,
+            windowInsets = windowInsets,
             content = content,
         )
     }
@@ -237,6 +242,7 @@ private fun FloatingBottomBarImpl(
     modifier: Modifier,
     isBlurEnabled: Boolean,
     hapticFeedbackEnabled: Boolean,
+    windowInsets: WindowInsets,
     content: @Composable RowScope.() -> Unit,
 ) {
     val isDark = COUITheme.colorScheme.isDark
@@ -344,7 +350,13 @@ private fun FloatingBottomBarImpl(
     val pillHighlight = rememberGravityRotatedHighlight(indicatorSpecular, extraDegrees = 90f)
     val combinedBackdrop = rememberCombinedBackdrop(backdrop, tabsBackdrop)
 
-    Box(modifier = modifier.width(IntrinsicSize.Min), contentAlignment = Alignment.CenterStart) {
+    Box(
+        modifier = modifier
+            .width(IntrinsicSize.Min)
+            // 底栏自己避让手势条 / 键盘，调用方不用再手写 padding
+            .windowInsetsPadding(windowInsets),
+        contentAlignment = Alignment.CenterStart,
+    ) {
         Row(
             modifier = Modifier
                 .selectableGroup()

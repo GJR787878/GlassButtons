@@ -18,21 +18,42 @@ import androidx.window.layout.WindowInfoTracker
 /** 宽屏阈值：窗口宽或 smallestScreenWidth 达到它就走侧边栏形态。 */
 val LiquidWideScreenMinWidth = 600.dp
 
+/** 切侧栏还要求的最小可用高度，低于它（横屏手机约 360dp 高）不切，否则 178dp 侧栏挤成一团。 */
+val LiquidWideScreenMinHeight = 480.dp
+
+/** 宽高比超过它视为“矮胖窗口”（横屏手机），即使宽度够也不切侧栏。 */
+const val LiquidWideScreenMaxAspectRatio = 1.6f
+
+/** 字号放大超过它就把导航文字收掉、只留图标，避免 200% 字体把底栏撑爆。 */
+const val LiquidNavLabelMaxFontScale = 1.3f
+
 /**
  * 是否应该用宽屏导航（[LiquidNavigationRail]）而不是底部导航栏（[FloatingBottomBar]）。
  *
  * 命中任一条件：
- * 1. 当前窗口宽度 ≥ 600dp；
+ * 1. 窗口宽度 ≥ [minWidth]，**且**（高度 ≥ [minHeight] 或 宽高比 < [maxAspectRatio]）；
  * 2. 折叠屏已展开 / 半折叠（WindowManager 报 `FoldingFeature`，state 为 FLAT 或 HALF_OPENED）；
- * 3. `smallestScreenWidthDp` ≥ 600dp（平板）。
+ * 3. `smallestScreenWidthDp` ≥ [minWidth]（平板）。
+ *
+ * 第 1 条的高度/宽高比是二次判定：横屏手机（约 800×360dp）宽度够了但高度只有 360dp，
+ * 硬切侧栏会把 178dp 的栏挤在很矮的窗口里，所以按矮胖窗口处理，继续用底栏。
  *
  * 折叠屏那条不依赖窗口宽度：外屏合上时宽度只有 400 多 dp，展开后由 FoldingFeature 通知重组。
  */
 @Composable
-fun rememberIsWideScreenLayout(): Boolean {
+fun rememberIsWideScreenLayout(
+    minWidth: Dp = LiquidWideScreenMinWidth,
+    minHeight: Dp = LiquidWideScreenMinHeight,
+    maxAspectRatio: Float = LiquidWideScreenMaxAspectRatio,
+): Boolean {
     val context = LocalContext.current
-    val widthDp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
+    val size = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val widthDp = with(density) { size.width.toDp() }
+    val heightDp = with(density) { size.height.toDp() }
     val smallestWidthDp = context.resources.configuration.smallestScreenWidthDp.dp
+    val fitsRailHeight = heightDp >= minHeight ||
+        (heightDp.value > 0f && widthDp.value / heightDp.value < maxAspectRatio)
     var foldableOpen by remember { mutableStateOf(false) }
 
     val activity = context as? Activity
@@ -49,9 +70,19 @@ fun rememberIsWideScreenLayout(): Boolean {
         }
     }
 
-    return widthDp >= LiquidWideScreenMinWidth ||
+    return (widthDp >= minWidth && fitsRailHeight) ||
         foldableOpen ||
-        smallestWidthDp >= LiquidWideScreenMinWidth
+        smallestWidthDp >= minWidth
+}
+
+/**
+ * 当前是否该显示导航文字：字号放大到 [LiquidNavLabelMaxFontScale] 以上时建议只留图标。
+ * 底栏 / 侧栏都可以用它决定要不要画 label，保证大字号下不被撑破。
+ */
+@Composable
+fun rememberLiquidNavLabelsVisible(): Boolean {
+    val fontScale = LocalDensity.current.fontScale
+    return fontScale <= LiquidNavLabelMaxFontScale
 }
 
 /**

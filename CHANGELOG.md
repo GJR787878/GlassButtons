@@ -10,6 +10,12 @@
 - 新增 `LiquidOverflow.kt`：`liquidNavLayout` / `LiquidNavSlot` / `LiquidNavLayout`，统一“前 n-1 项 + 更多”的折叠、选中映射与隐藏项来源
 - `DampedDragAnimation` 手势改为 touch-slop 定向判定，横向越阈才抢手势，竖向滚动不再被底栏吞掉
 
+### 系统适配（insets / 无障碍 / 宽屏判定）
+- `FloatingBottomBar(windowInsets = ...)` 自己避让手势条与键盘；新增 `LiquidBottomBarWindowInsets`、`rememberBottomBarContentPadding()`，页面不再手写底部留白
+- 字号放大超过 `LiquidNavLabelMaxFontScale`(1.3) 时导航只留图标：新增 `rememberLiquidNavLabelsVisible()`，侧栏新增 `showLabels`
+- `rememberIsWideScreenLayout()` 加入高度与宽高比二次判定（`LiquidWideScreenMinHeight` / `LiquidWideScreenMaxAspectRatio`），横屏手机不再误判成侧栏
+- `:sample` 页面顶部接入状态栏 inset；`Glass UI Demo` 首次启动按系统语言自动选择文案（`zh/ru/fr/de/es/pt/hi`，其余英语兜底），悬浮测试面板与数字输入弹窗全部八语化
+
 ### 文档
 - 新增 `docs/api.md`（公共 API、接入端口、反例）与 `AGENTS.md`（仓库约定、构建、不变量、验证清单）
 - README 拆分为 8 种语言：English（默认）/ 简体中文 / Русский / Français / Deutsch / Español / Português / हिन्दी，顶部语言栏直达

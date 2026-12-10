@@ -86,6 +86,7 @@ fun LiquidNavigationRail(
     modifier: Modifier = Modifier,
     scrollState: ScrollState = rememberScrollState(),
     hapticFeedbackEnabled: Boolean = true,
+    showLabels: Boolean = rememberLiquidNavLabelsVisible(),
     collapsedWidth: Dp = 78.dp,
     expandedWidth: Dp = 178.dp,
     itemHeight: Dp = 64.dp,
@@ -184,6 +185,7 @@ fun LiquidNavigationRail(
                             tint = if (isSelected) scheme.labelPrimary else scheme.labelSecondary,
                             badge = item.badge,
                             contentDescription = item.contentDescription,
+                            showLabel = showLabels,
                         )
                     }
                 }
@@ -211,24 +213,28 @@ private fun RailItemContent(
     tint: Color,
     badge: LiquidBadge?,
     contentDescription: String?,
+    showLabel: Boolean = true,
 ) {
     Layout(
         content = {
             Icon(
                 modifier = Modifier.size(24.dp),
                 imageVector = icon,
-                contentDescription = contentDescription,
+                contentDescription = contentDescription ?: label,
                 tint = tint,
             )
-            Text(
-                text = label,
-                color = tint,
-                fontSize = 12.sp,
-                lineHeight = 14.sp,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // 大字号下不画文字，只留图标；此时图标垂直居中，徽标也不再去贴“文字末尾”
+            if (showLabel) {
+                Text(
+                    text = label,
+                    color = tint,
+                    fontSize = 12.sp,
+                    lineHeight = 14.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (badge != null) {
                 LiquidBadgeView(badge = badge)
             }
@@ -236,32 +242,45 @@ private fun RailItemContent(
         modifier = Modifier.fillMaxSize(),
     ) { measurables, constraints ->
         val iconPlaceable = measurables[0].measure(Constraints())
-        val textPlaceable = measurables[1].measure(Constraints())
-        val badgePlaceable = measurables.getOrNull(2)?.measure(Constraints())
+        var next = 1
+        val textPlaceable = if (showLabel) measurables[next++].measure(Constraints()) else null
+        val badgePlaceable = measurables.getOrNull(next)?.measure(Constraints())
         val width = constraints.maxWidth.toFloat()
         val height = constraints.maxHeight.toFloat()
         val iconX = lerp((width - iconPlaceable.width) / 2f, iconStartPx, progress)
-        val iconY = lerp(
-            (height - iconPlaceable.height) / 2f - 8.dp.toPx(),
-            (height - iconPlaceable.height) / 2f,
-            progress,
-        )
-        val textX = lerp((width - textPlaceable.width) / 2f, labelStartPx, progress)
-        val textY = lerp(
-            (height - textPlaceable.height) / 2f + 12.dp.toPx(),
-            (height - textPlaceable.height) / 2f,
-            progress,
-        )
+        val iconY = if (showLabel) {
+            lerp(
+                (height - iconPlaceable.height) / 2f - 8.dp.toPx(),
+                (height - iconPlaceable.height) / 2f,
+                progress,
+            )
+        } else {
+            (height - iconPlaceable.height) / 2f
+        }
+        val textX = textPlaceable?.let { lerp((width - it.width) / 2f, labelStartPx, progress) } ?: 0f
+        val textY = textPlaceable?.let {
+            lerp(
+                (height - it.height) / 2f + 12.dp.toPx(),
+                (height - it.height) / 2f,
+                progress,
+            )
+        } ?: 0f
         layout(constraints.maxWidth, constraints.maxHeight) {
             iconPlaceable.place(iconX.roundToInt(), iconY.roundToInt())
-            textPlaceable.place(textX.roundToInt(), textY.roundToInt())
+            if (textPlaceable != null) {
+                textPlaceable.place(textX.roundToInt(), textY.roundToInt())
+            }
             if (badgePlaceable != null) {
                 // 贴着图标右上角、略微上移；展开后跟到文字末尾。右边界夹在栏内，不越过下一项。
-                val badgeX = lerp(
-                    iconX + iconPlaceable.width - badgePlaceable.width * 0.1f,
-                    textX + textPlaceable.width + 6.dp.toPx(),
-                    progress,
-                ).coerceIn(0f, (width - badgePlaceable.width).coerceAtLeast(0f))
+                val badgeX = if (textPlaceable != null) {
+                    lerp(
+                        iconX + iconPlaceable.width - badgePlaceable.width * 0.1f,
+                        textX + textPlaceable.width + 6.dp.toPx(),
+                        progress,
+                    )
+                } else {
+                    iconX + iconPlaceable.width - badgePlaceable.width * 0.1f
+                }.coerceIn(0f, (width - badgePlaceable.width).coerceAtLeast(0f))
                 val badgeY = lerp(
                     iconY - badgePlaceable.height * 0.55f,
                     (height - badgePlaceable.height) / 2f,

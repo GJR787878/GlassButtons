@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,6 +74,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -82,12 +86,15 @@ import com.gjr.liquid.component.FloatingBottomBar
 import com.gjr.liquid.component.FloatingBottomBarItem
 import com.gjr.liquid.component.LiquidBadge
 import com.gjr.liquid.component.LiquidBadgeView
+import com.gjr.liquid.component.LiquidBottomBarWindowInsets
 import com.gjr.liquid.component.LiquidNavItem
 import com.gjr.liquid.component.LiquidNavSlot
 import com.gjr.liquid.component.liquidNavLayout
 import com.gjr.liquid.component.LiquidNavigationRail
+import com.gjr.liquid.component.rememberBottomBarContentPadding
 import com.gjr.liquid.component.rememberBottomBarItemWidth
 import com.gjr.liquid.component.rememberIsWideScreenLayout
+import com.gjr.liquid.component.rememberLiquidNavLabelsVisible
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
 import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.theme.COUITheme
@@ -225,6 +232,9 @@ private fun App() {
     val visibleSelected = barLayout.slotIndexFor(selected)
 
     val wide = rememberIsWideScreenLayout()
+    val labelsVisible = rememberLiquidNavLabelsVisible()
+    // 页面底部预留：底栏本体 + 外边距 + 系统手势条/键盘 inset，换掉原来的固定 132dp
+    val contentBottomPadding = rememberBottomBarContentPadding()
     val backdrop = rememberLayerBackdrop {
         drawRect(scheme.background)
         drawContent()
@@ -260,7 +270,7 @@ private fun App() {
                     tabCount = tabCount,
                     onTabCountChange = { setCount(it) },
                     scrollState = currentScroll,
-                    bottomPadding = 132.dp,
+                    bottomPadding = contentBottomPadding,
                 )
 
                 FloatingBottomBar(
@@ -274,6 +284,7 @@ private fun App() {
                     tabsCount = barLayout.slots.size,
                     isBlurEnabled = true,
                     hapticFeedbackEnabled = hapticEnabled,
+                    windowInsets = LiquidBottomBarWindowInsets,
                 ) {
                     barLayout.slots.forEachIndexed { slotIndex, slot ->
                         val label = slot.item.label
@@ -307,14 +318,17 @@ private fun App() {
                                         )
                                     }
                                 }
-                                Text(
-                                    text = label,
-                                    color = color,
-                                    fontSize = 11.sp,
-                                    lineHeight = 14.sp,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                )
+                                if (labelsVisible) {
+                                    Text(
+                                        text = label,
+                                        color = color,
+                                        fontSize = 11.sp,
+                                        lineHeight = 14.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                         }
                     }
@@ -361,10 +375,12 @@ private fun PageHost(
     scrollState: ScrollState,
     bottomPadding: androidx.compose.ui.unit.Dp,
 ) {
+    // edge-to-edge 下内容会画到状态栏底下：顶部留 16dp + 状态栏 inset，别让标题压住系统图标
+    val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Column(
         modifier = modifier
             .verticalScroll(scrollState)
-            .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = bottomPadding),
+            .padding(start = 24.dp, end = 24.dp, top = 16.dp + statusTop, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         when (selected) {
@@ -842,11 +858,11 @@ private fun MoreSheet(
 // 外挂浮窗：一个可拖动的悬浮球，点开才是测试面板
 // ---------------------------------------------------------------------------
 
-private fun badgeModeName(mode: BadgeMode): String = when (mode) {
-    BadgeMode.NONE -> "无"
-    BadgeMode.DOT -> "红点"
-    BadgeMode.COUNT -> "数字"
-    BadgeMode.TEXT -> "文本"
+private fun badgeModeName(context: android.content.Context, mode: BadgeMode): String = when (mode) {
+    BadgeMode.NONE -> Str.t(context, "badge_none")
+    BadgeMode.DOT -> Str.t(context, "badge_dot")
+    BadgeMode.COUNT -> Str.t(context, "badge_count")
+    BadgeMode.TEXT -> Str.t(context, "badge_text")
 }
 
 @Composable
@@ -864,6 +880,7 @@ private fun FloatingDebugPanel(
     hapticEnabled: Boolean,
     onHapticChange: (Boolean) -> Unit,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val scheme = COUITheme.colorScheme
     val density = LocalDensity.current
     var open by remember { mutableStateOf(false) }
@@ -907,7 +924,7 @@ private fun FloatingDebugPanel(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = if (open) "×" else "测",
+                text = if (open) "×" else Str.t(context, "ball"),
                 color = if (open) Color.White else scheme.labelPrimary,
                 fontSize = if (open) 24.sp else 16.sp,
                 fontWeight = FontWeight.Medium,
@@ -951,13 +968,13 @@ private fun FloatingDebugPanel(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "界面测试",
+                            text = Str.t(context, "panel_title"),
                             color = scheme.labelPrimary,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                         )
                         Text(
-                            text = "拖动标题或圆球可移动，点圆球收起",
+                            text = Str.t(context, "panel_hint"),
                             color = scheme.labelSecondary,
                             fontSize = 10.sp,
                         )
@@ -972,17 +989,17 @@ private fun FloatingDebugPanel(
                     )
                 }
 
-                DebugAction(label = "徽标", value = badgeModeName(badgeMode), onClick = onBadgeModeChange)
+                DebugAction(label = Str.t(context, "badge"), value = badgeModeName(context, badgeMode), onClick = onBadgeModeChange)
 
                 if (badgeMode != BadgeMode.NONE) {
                     DebugStepper(
-                        label = "位置",
+                        label = Str.t(context, "position"),
                         value = badgeTarget.coerceIn(0, (tabCount - 1).coerceAtLeast(0)) + 1,
                         onDec = { onBadgeTargetChange((badgeTarget - 1).coerceIn(0, tabCount - 1)) },
                         onInc = { onBadgeTargetChange((badgeTarget + 1).coerceIn(0, tabCount - 1)) },
                     )
                     DebugToggle(
-                        label = "全部显示",
+                        label = Str.t(context, "show_all"),
                         value = badgeAll,
                         onChange = onBadgeAllChange,
                     )
@@ -990,7 +1007,7 @@ private fun FloatingDebugPanel(
 
                 if (badgeMode == BadgeMode.COUNT) {
                     DebugStepper(
-                        label = "数字",
+                        label = Str.t(context, "count"),
                         value = badgeCount,
                         onDec = { onBadgeCountChange((badgeCount - 1).coerceAtLeast(1)) },
                         onInc = { onBadgeCountChange((badgeCount + 1).coerceAtMost(9999)) },
@@ -1010,20 +1027,20 @@ private fun FloatingDebugPanel(
                             }
                         }
                         Box(modifier = Modifier.weight(1.2f)) {
-                            DebugChip(text = "输入", active = false, onClick = { showCountInput = true })
+                            DebugChip(text = Str.t(context, "input"), active = false, onClick = { showCountInput = true })
                         }
                     }
                 }
 
                 DebugStepper(
-                    label = "导航项",
+                    label = Str.t(context, "tabs_short"),
                     value = tabCount,
                     onDec = { onTabCountChange((tabCount - 1).coerceAtLeast(TAB_COUNT_MIN)) },
                     onInc = { onTabCountChange((tabCount + 1).coerceAtMost(TAB_COUNT_MAX)) },
                 )
 
                 DebugToggle(
-                    label = "触觉",
+                    label = Str.t(context, "haptic"),
                     value = hapticEnabled,
                     onChange = onHapticChange,
                 )
@@ -1132,6 +1149,7 @@ private fun DebugChip(text: String, active: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun DebugToggle(label: String, value: Boolean, onChange: (Boolean) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val scheme = COUITheme.colorScheme
     Row(
         modifier = Modifier
@@ -1145,7 +1163,7 @@ private fun DebugToggle(label: String, value: Boolean, onChange: (Boolean) -> Un
         Text(label, color = scheme.labelSecondary, fontSize = 12.sp)
         Spacer(modifier = Modifier.weight(1f))
         Text(
-            text = if (value) "开" else "关",
+            text = if (value) Str.t(context, "on") else Str.t(context, "off"),
             color = if (value) scheme.primary else scheme.labelSecondary,
             fontSize = 12.sp,
         )
@@ -1155,6 +1173,7 @@ private fun DebugToggle(label: String, value: Boolean, onChange: (Boolean) -> Un
 /** 数字角标的手输弹窗，弹数字键盘，允许 1–9999（超过 99 会显示 99+）。 */
 @Composable
 private fun NumberInputDialog(initial: String, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val scheme = COUITheme.colorScheme
     var text by remember { mutableStateOf(initial) }
 
@@ -1167,9 +1186,9 @@ private fun NumberInputDialog(initial: String, onDismiss: () -> Unit, onConfirm:
                 .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Text(text = "输入角标数字", color = scheme.labelPrimary, fontSize = 17.sp)
+            Text(text = Str.t(context, "input_title"), color = scheme.labelPrimary, fontSize = 17.sp)
             Text(
-                text = "1–9999，超过 99 显示为 99+",
+                text = Str.t(context, "input_hint"),
                 color = scheme.labelSecondary,
                 fontSize = 12.sp,
             )
@@ -1193,10 +1212,10 @@ private fun NumberInputDialog(initial: String, onDismiss: () -> Unit, onConfirm:
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Box(modifier = Modifier.weight(1f)) {
-                    Capsule(text = "取消") { onDismiss() }
+                    Capsule(text = Str.t(context, "cancel")) { onDismiss() }
                 }
                 Box(modifier = Modifier.weight(1f)) {
-                    Capsule(text = "确定", active = true) {
+                    Capsule(text = Str.t(context, "ok"), active = true) {
                         onConfirm(text.toIntOrNull()?.coerceIn(1, 9999) ?: 1)
                     }
                 }
