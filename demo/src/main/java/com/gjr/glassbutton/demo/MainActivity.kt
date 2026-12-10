@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +59,7 @@ import com.gjr.liquid.component.FloatingBottomBarItem
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
 import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.theme.COUITheme
+import io.github.suqi8.coui.kmp.theme.LocalContentColor as CouiLocalContentColor
 import io.github.suqi8.coui.kmp.theme.darkColorScheme
 
 /**
@@ -94,6 +96,10 @@ private fun DemoApp() {
     val scheme = COUITheme.colorScheme
     var selected by remember { mutableIntStateOf(0) }
 
+    // 底板宽 = 各项宽度之和：按屏宽均分，保证 3/4/5 个 tab 都铺满同一宽度
+    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+    val itemMinWidth = (((screenWidth - 20.dp - 8.dp) / demoTabs.size)).coerceAtLeast(48.dp)
+
     val backdrop = rememberLayerBackdrop {
         drawRect(scheme.background)
         drawContent()
@@ -116,7 +122,10 @@ private fun DemoApp() {
         }
 
         FloatingBottomBar(
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 16.dp),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = 10.dp)
+                .padding(bottom = 16.dp),
             selectedIndex = selected,
             onSelected = { selected = it },
             backdrop = backdrop,
@@ -125,20 +134,24 @@ private fun DemoApp() {
         ) {
             demoTabs.forEachIndexed { index, tab ->
                 FloatingBottomBarItem(
-                    modifier = Modifier.defaultMinSize(minWidth = 76.dp),
+                    modifier = Modifier.defaultMinSize(minWidth = itemMinWidth),
                     selected = selected == index,
                     onClick = { selected = index },
                 ) {
+                    val contentColor = CouiLocalContentColor.current
                     Icon(
                         modifier = Modifier.size(22.dp),
                         imageVector = tab.icon,
                         contentDescription = null,
+                        tint = contentColor,
                     )
                     Text(
                         text = L.t(context, tab.key),
                         fontSize = 11.sp,
+                        lineHeight = 14.sp,
                         maxLines = 1,
                         softWrap = false,
+                        color = contentColor,
                     )
                 }
             }
