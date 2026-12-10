@@ -9,6 +9,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -275,26 +281,46 @@ fun LiquidTopBar(
 /**
  * 玻璃底部弹层（Compose 版，替代 Java 的 `GlassDialog`）。
  *
- * 内容从底部升起，最大高度受限，内部自己滚动前请套一层 `verticalScroll`。
+ * 自己开一个全屏窗口层，遮罩铺满整屏、卡片贴底，放进任何 `Column` 都不会被父布局挤到中间。
+ * 内容过高时请自己套 `verticalScroll`。
  */
 @Composable
 fun LiquidBottomSheet(
     visible: Boolean,
     onDismiss: () -> Unit,
     title: String? = null,
+    modifier: Modifier = Modifier,
+    maxWidth: Dp = 640.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (!visible) return
     val scheme = COUITheme.colorScheme
     val tokens = LocalGlassTokens.current
-    Dialog(onDismissRequest = onDismiss) {
-        Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+    val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.45f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onDismiss,
+                ),
+            contentAlignment = Alignment.BottomCenter,
+        ) {
             Column(
-                modifier = Modifier
+                modifier = modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .widthIn(max = maxWidth)
+                    .padding(horizontal = 12.dp)
+                    .navigationBarsPadding()
+                    .clip(shape)
                     .background(scheme.backgroundElevated)
-                    .border(1.dp, tokens.strokeColor, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .border(1.dp, tokens.strokeColor, shape)
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -309,30 +335,51 @@ fun LiquidBottomSheet(
 
 /**
  * 玻璃对话框：始终居中的确认类弹窗，自带标题、正文与按钮行容器。
+ *
+ * 同样是全屏窗口层 + 自绘遮罩，平板上不会被平台默认宽度压成一条窄条。
  */
 @Composable
 fun LiquidDialog(
     visible: Boolean,
     onDismiss: () -> Unit,
     title: String,
+    modifier: Modifier = Modifier,
+    maxWidth: Dp = 420.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     if (!visible) return
     val scheme = COUITheme.colorScheme
     val tokens = LocalGlassTokens.current
     val shape = RoundedCornerShape(22.dp)
-    Dialog(onDismissRequest = onDismiss) {
-        Column(
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .background(scheme.backgroundElevated)
-                .border(1.dp, tokens.strokeColor, shape)
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.45f))
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onDismiss,
+                )
+                .padding(24.dp),
+            contentAlignment = Alignment.Center,
         ) {
-            Text(text = title, color = scheme.labelPrimary, fontSize = 17.sp)
-            content()
+            Column(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .widthIn(max = maxWidth)
+                    .clip(shape)
+                    .background(scheme.backgroundElevated)
+                    .border(1.dp, tokens.strokeColor, shape)
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text(text = title, color = scheme.labelPrimary, fontSize = 17.sp)
+                content()
+            }
         }
     }
 }
