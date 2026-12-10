@@ -357,11 +357,17 @@ private fun FloatingBottomBarImpl(
                 performHaptic()
                 onSelectedUpdated(targetIndex)
                 updateValue(targetIndex.toFloat())
-                animationScope.launch { offsetAnimation.animateTo(0f, spring(1f, 300f, 0.5f)) }
+                animationScope.launch {
+                    offsetAnimation.animateTo(0f, spring(1f, 300f, 0.5f))
+                    Unit
+                }
             },
             onDragCancelled = {
                 updateValue(currentIndex.toFloat())
-                animationScope.launch { offsetAnimation.animateTo(0f, spring(1f, 300f, 0.5f)) }
+                animationScope.launch {
+                    offsetAnimation.animateTo(0f, spring(1f, 300f, 0.5f))
+                    Unit
+                }
             },
             onDrag = { _, dragAmount ->
                 if (tabWidthPx > 0f && dragAmount.x != 0f) {
@@ -369,7 +375,10 @@ private fun FloatingBottomBarImpl(
                         (targetValue + dragAmount.x / tabWidthPx * if (isLtr) 1f else -1f)
                             .fastCoerceIn(0f, (tabsCount - 1).toFloat()),
                     )
-                    animationScope.launch { offsetAnimation.snapTo(offsetAnimation.value + dragAmount.x) }
+                    animationScope.launch {
+                        offsetAnimation.snapTo(offsetAnimation.value + dragAmount.x)
+                        Unit
+                    }
                 }
             },
         )

@@ -2,6 +2,9 @@
 
 ## 未发布
 
+### 崩溃修复
+- 修 `ClassCastException: Float cannot be cast to kotlin.Unit`：所有以 `animateTo` / `snapTo` 结尾的 suspend lambda 显式收尾 `Unit`。R8 在 release 下会把「末尾返回 Float 的 suspend lambda」优化成直接把 Float 当 Unit 回传协程，快速连点导航栏（`press → animateTo → release` 三层嵌套）必现
+
 ### 弹层体验 / 键盘 / 无障碍
 - `LiquidBottomSheet` / `LiquidDialog` 增加开合动画（遮罩淡入、弹层上移 120dp、对话框 0.92→1 缩放），关闭先播退场再销毁窗口
 - 两个弹层加 `imePadding()`：弹层内输入时不被键盘压住；demo 页面同步加 `imePadding()`，MainActivity 改 `adjustResize`

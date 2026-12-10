@@ -354,9 +354,11 @@ fun LiquidBottomSheet(
         if (visible) {
             mounted = true
             progress.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 520f))
+            Unit
         } else if (mounted) {
             progress.animateTo(0f, tween(durationMillis = 160, easing = FastOutLinearInEasing))
             mounted = false
+            Unit
         }
     }
     if (!mounted) return
@@ -425,9 +427,11 @@ fun LiquidDialog(
         if (visible) {
             mounted = true
             progress.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 520f))
+            Unit
         } else if (mounted) {
             progress.animateTo(0f, tween(durationMillis = 140, easing = FastOutLinearInEasing))
             mounted = false
+            Unit
         }
     }
     if (!mounted) return

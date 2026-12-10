@@ -91,10 +91,22 @@ internal class DampedDragAnimation(
         releaseJob?.cancel()
         pressJob?.cancel()
         velocityTracker.resetTracking()
+        // 每个 suspend 块显式收尾 Unit：R8 会把“末尾返回 Float”的 suspend lambda 优化成
+        // 直接把 Float 当 Unit 传回协程，运行时抛 Float cannot be cast to kotlin.Unit。
         pressJob = animationScope.launch {
-            launch { pressProgressAnimation.animateTo(1f, pressProgressAnimationSpec) }
-            launch { scaleXAnimation.animateTo(pressedScale, scaleXAnimationSpec) }
-            launch { scaleYAnimation.animateTo(pressedScale, scaleYAnimationSpec) }
+            launch {
+                pressProgressAnimation.animateTo(1f, pressProgressAnimationSpec)
+                Unit
+            }
+            launch {
+                scaleXAnimation.animateTo(pressedScale, scaleXAnimationSpec)
+                Unit
+            }
+            launch {
+                scaleYAnimation.animateTo(pressedScale, scaleYAnimationSpec)
+                Unit
+            }
+            Unit
         }
     }
 
@@ -106,25 +118,48 @@ internal class DampedDragAnimation(
                 val threshold = (valueRange.endInclusive - valueRange.start) * 0.025f
                 snapshotFlow { valueAnimation.value }.first { abs(it - valueAnimation.targetValue) < threshold }
             }
-            launch { pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec) }
-            launch { scaleXAnimation.animateTo(initialScale, scaleXAnimationSpec) }
-            launch { scaleYAnimation.animateTo(initialScale, scaleYAnimationSpec) }
+            launch {
+                pressProgressAnimation.animateTo(0f, pressProgressAnimationSpec)
+                Unit
+            }
+            launch {
+                scaleXAnimation.animateTo(initialScale, scaleXAnimationSpec)
+                Unit
+            }
+            launch {
+                scaleYAnimation.animateTo(initialScale, scaleYAnimationSpec)
+                Unit
+            }
+            Unit
         }
     }
 
     fun updateValue(value: Float) {
         val target = value.coerceIn(valueRange)
-        animationScope.launch { valueAnimation.animateTo(target, valueAnimationSpec) { updateVelocity() } }
+        animationScope.launch {
+            valueAnimation.animateTo(target, valueAnimationSpec) { updateVelocity() }
+            Unit
+        }
     }
 
     fun animateToValue(value: Float) {
         animationScope.launch {
             mutatorMutex.mutate {
                 press()
-                launch { valueAnimation.animateTo(value.coerceIn(valueRange), valueAnimationSpec) }
-                if (velocity != 0f) launch { velocityAnimation.animateTo(0f, velocityAnimationSpec) }
+                launch {
+                    valueAnimation.animateTo(value.coerceIn(valueRange), valueAnimationSpec)
+                    Unit
+                }
+                if (velocity != 0f) {
+                    launch {
+                        velocityAnimation.animateTo(0f, velocityAnimationSpec)
+                        Unit
+                    }
+                }
                 release()
+                Unit
             }
+            Unit
         }
     }
 
@@ -132,7 +167,10 @@ internal class DampedDragAnimation(
         velocityTracker.addPosition(startMark.elapsedNow().inWholeMilliseconds, Offset(value, 0f))
         val span = (valueRange.endInclusive - valueRange.start).coerceAtLeast(1e-6f)
         val targetVelocity = velocityTracker.calculateVelocity().x / span
-        animationScope.launch(start = CoroutineStart.UNDISPATCHED) { velocityAnimation.snapTo(targetVelocity) }
+        animationScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            velocityAnimation.snapTo(targetVelocity)
+            Unit
+        }
     }
 }
 
