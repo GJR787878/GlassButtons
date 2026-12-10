@@ -28,7 +28,7 @@ import android.widget.Toast;
 
 import com.gjr.glassbutton.GlassCapsuleButton;
 import com.gjr.glassbutton.GlassDialog;
-import com.gjr.glassbutton.GlassNavBar;
+import com.gjr.glassbutton.GlassLiquidNavBar;
 import com.gjr.glassbutton.GlassRadioButton;
 
 import java.util.ArrayList;
@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
     private SharedPreferences sp;
     private FrameLayout root;
     private ScrollView tab1, tab2, tab3;
-    private GlassNavBar nav;
+    private GlassLiquidNavBar nav;
     private boolean tablet;
 
     // 带文案的整行开关：key -> 胶囊（base 文案在 tag）
@@ -194,13 +194,6 @@ public class MainActivity extends Activity {
         btnSecond.setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, SecondScreenActivity.class)));
         inner.addView(block(btnSecond));
-
-        inner.addView(label(L.t(this, "l11")));
-        GlassCapsuleButton btnLiquid = new GlassCapsuleButton(this);
-        btnLiquid.setText(L.t(this, "open_liquid"));
-        btnLiquid.setOnClickListener(v ->
-                startActivity(new Intent(MainActivity.this, LiquidNavActivity.class)));
-        inner.addView(block(btnLiquid));
 
         inner.addView(label(L.t(this, "l6")));
         btnLang = new GlassCapsuleButton(this);
@@ -401,7 +394,7 @@ public class MainActivity extends Activity {
     // ------------------------------------------------------------------
 
     private void buildNav() {
-        nav = new GlassNavBar(this);
+        nav = new GlassLiquidNavBar(this);
         nav.addItem(resIcon(android.R.drawable.ic_menu_view), L.t(this, "nav1"));
         nav.addItem(resIcon(android.R.drawable.ic_menu_manage), L.t(this, "nav2"));
         nav.addItem(resIcon(android.R.drawable.ic_menu_agenda), L.t(this, "nav3"));

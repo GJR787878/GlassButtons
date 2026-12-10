@@ -16,7 +16,8 @@
 - `GlassNavBar`：内部字段与 `getInner()` / `makeItemParams()` / `updateItemStyle()` / `applyGlassBackground()` 由 `private` 放宽为 `protected`，并新增 `getItemCount()`，便于子类复用（外部行为不变）
 
 ### Demo
-- 新增「选项十一：液态玻璃导航」演示页（`LiquidNavActivity`）：4 项导航、通透/实心切换、拖动开关、圆角切换、密集文字背景观察通透感
+- **主界面底部导航直接改用 `GlassLiquidNavBar`**：打开 demo 即液态玻璃效果，不需要任何开关或额外页面
+- 移除演示用的临时开关页（通透/实心、拖动、圆角切换），液态玻璃作为默认样式
 - Demo 版本 1.1 → 1.2（versionCode 2 → 3）
 
 ## v1.0 — 2026-10-03

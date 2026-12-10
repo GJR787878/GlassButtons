@@ -51,26 +51,6 @@ public final class L {
         p("l8", "选项八：透明度滑杆（0-100）", "Option 8: Opacity slider (0-100)", "選項八：透明度滑桿（0-100）");
         p("l9", "选项九：点击输入文本", "Option 9: Tap to enter text", "選項九：點擊輸入文字");
         p("l10", "选项十：颜色选择器", "Option 10: Color picker", "選項十：顏色選擇器");
-        p("l11", "选项十一：液态玻璃导航", "Option 11: Liquid glass nav", "選項十一：液態玻璃導航");
-
-        // 液态玻璃导航演示页
-        p("open_liquid", "打开液态玻璃导航", "Open liquid glass nav", "開啟液態玻璃導航");
-        p("liquid_title", "液态玻璃导航", "Liquid glass navigation", "液態玻璃導航");
-        p("liquid_sub", "选中胶囊随切换弹性滑动，可直接在导航栏上拖动胶囊跨项跳转；底部为双层玻璃（底板 + 指示器）。",
-                "The selection capsule slides with a spring, and you can drag it across the bar; two glass layers (plate + capsule).",
-                "選中膠囊隨切換彈性滑動，可直接在導覽列上拖動膠囊跨項跳轉；底部為雙層玻璃。");
-        p("liquid_status", "当前选中：第 ", "Selected: ", "當前選中：第 ");
-        p("liquid_toggle_glass", "切换通透 / 实心玻璃", "Toggle translucent / solid", "切換通透 / 實心玻璃");
-        p("liquid_toggle_drag", "切换拖动指示器", "Toggle drag on indicator", "切換拖動指示器");
-        p("liquid_toggle_radius", "切换圆角（24 / 38dp）", "Toggle corner radius (24 / 38dp)", "切換圓角（24 / 38dp）");
-        p("liquid_body", "液态玻璃底板使用分层绘制：双色渐变、顶部高光、底部内阴影、渐变描边与两端镜面收口。",
-                "The liquid glass plate is layered: gradient fill, top highlight, inner shadow, gradient ring and mirrored caps.",
-                "液態玻璃底板使用分層繪製：雙色漸變、頂部高光、底部內陰影、漸變描邊與兩端鏡面收口。");
-        p("liquid_nav1", "主页", "Home", "首頁");
-        p("liquid_nav2", "发现", "Discover", "發現");
-        p("liquid_nav3", "消息", "Inbox", "訊息");
-        p("liquid_nav4", "我的", "Me", "我的");
-
         // 弹窗
         p("dlg_title", "请选择一个选项", "Choose an option", "請選擇一個選項");
         p("done", "完成", "Done", "完成");
