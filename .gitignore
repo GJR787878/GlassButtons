@@ -11,3 +11,6 @@ local.properties
 
 # 新模块的构建产物不入库
 /sample/build
+
+# 所有模块的构建产物都不入库
+*/build/

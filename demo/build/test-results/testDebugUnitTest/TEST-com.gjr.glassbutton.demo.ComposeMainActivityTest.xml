@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.gjr.glassbutton.demo.ComposeMainActivityTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-10T10:41:47.431Z" hostname="vefaas-0jkpri8n-u9j2yhfvo5-dcd68p80s6b7at15v1h0-sandbox" time="19.485">
-  <properties/>
-  <testcase name="launchesAndDrawsWithoutCrash" classname="com.gjr.glassbutton.demo.ComposeMainActivityTest" time="19.485"/>
-  <system-out><![CDATA[SKIP_GPU_DRAW: Software rendering doesn't support RuntimeShader
-]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

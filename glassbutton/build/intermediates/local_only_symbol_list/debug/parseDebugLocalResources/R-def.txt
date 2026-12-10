@@ -1,8 +1,0 @@
-R_DEF: Internal format may change without notice
-local
-attr glassCornerRadius
-attr glassHeight
-attr glassSelected
-styleable GlassCapsuleButton glassSelected glassCornerRadius
-styleable GlassNavBar glassCornerRadius glassHeight
-styleable GlassRadioButton glassCornerRadius

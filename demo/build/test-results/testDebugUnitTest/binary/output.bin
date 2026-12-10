@@ -1,1 +1,0 @@
-@SKIP_GPU_DRAW: Software rendering doesn't support RuntimeShader

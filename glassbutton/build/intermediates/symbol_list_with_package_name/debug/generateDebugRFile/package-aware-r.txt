@@ -1,7 +1,0 @@
-com.gjr.glassbutton
-attr glassCornerRadius
-attr glassHeight
-attr glassSelected
-styleable GlassCapsuleButton glassCornerRadius glassSelected
-styleable GlassNavBar glassCornerRadius glassHeight
-styleable GlassRadioButton glassCornerRadius
