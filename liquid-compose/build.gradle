@@ -34,11 +34,12 @@ kotlin {
 }
 
 dependencies {
-    implementation compose.runtime
-    implementation compose.foundation
-    implementation compose.ui
-    implementation compose.material
+    // 用 api 暴露：宿主直接调用 FloatingBottomBar 时需要 COUI / Compose 的类型
+    api compose.runtime
+    api compose.foundation
+    api compose.ui
+    api compose.material
     // 上游原依赖：模糊 / backdrop / 高光 / 设备倾斜
-    implementation 'io.github.suqi8.coui.kmp:coui-blur:2.1.0'
-    implementation 'io.github.suqi8.coui.kmp:coui-ui:2.1.0'
+    api 'io.github.suqi8.coui.kmp:coui-blur:2.1.0'
+    api 'io.github.suqi8.coui.kmp:coui-ui:2.1.0'
 }
