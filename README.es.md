@@ -27,11 +27,10 @@ El dibujo y las animaciones de la barra están **portados tal cual desde [HSSkyB
 | --- | --- | --- |
 | `:glassbutton` | Vistas de cristal en Java puro (`GlassCapsuleButton` / `GlassRadioButton` / `GlassNavBar` / `GlassDialog`) | nada, sin androidx |
 | `:liquid-compose` | `FloatingBottomBar`, `LiquidNavigationRail`, `rememberIsWideScreenLayout()`, `rememberBottomBarItemWidth()` | COUI 2.1.0, Compose, androidx.window |
-| `:demo` | Demo Compose que acompaña al port | los dos módulos anteriores |
 | `:sample` | **Glass UI Demo**, la app de referencia de este README | `:liquid-compose` |
 
 Herramientas: AGP 8.13.2 / Gradle 8.14.3 / compileSdk 37 / Kotlin 2.4.10 / Compose Multiplatform 1.11.1.
-`:glassbutton` minSdk 26; `:liquid-compose`, `:demo`, `:sample` minSdk 33 (límite de COUI y `RuntimeShader`).
+`:glassbutton` minSdk 26; `:liquid-compose` and `:sample` minSdk 33 (límite de COUI y `RuntimeShader`).
 
 ## Inicio rápido
 

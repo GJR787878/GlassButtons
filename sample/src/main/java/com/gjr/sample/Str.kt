@@ -48,9 +48,6 @@ object Str {
 
         p("tabs", "Tabs", "导航项数量", "Вкладки", "Onglets", "Tabs", "Pestañas", "Abas", "टैब")
 
-        p("sw1", "Switch 1", "开关一", "Переключатель 1", "Commutateur 1", "Schalter 1", "Interruptor 1", "Interruptor 1", "स्विच 1")
-        p("sw2", "Switch 2", "开关二", "Переключатель 2", "Commutateur 2", "Schalter 2", "Interruptor 2", "Interruptor 2", "स्विच 2")
-        p("sw3", "Switch 3", "开关三", "Переключатель 3", "Commutateur 3", "Schalter 3", "Interruptor 3", "Interruptor 3", "स्विच 3")
 
         p(
             "opt4",
@@ -64,11 +61,6 @@ object Str {
             "विकल्प 4: 5-विकल्प संवाद",
         )
         p("dlg_title", "Choose an option", "请选择一个选项", "Выберите вариант", "Choisissez une option", "Option wählen", "Elige una opción", "Escolha uma opção", "एक विकल्प चुनें")
-        p("opt1", "Choice 1", "选项一", "Вариант 1", "Choix 1", "Option 1", "Opción 1", "Opção 1", "विकल्प 1")
-        p("opt2", "Choice 2", "选项二", "Вариант 2", "Choix 2", "Option 2", "Opción 2", "Opção 2", "विकल्प 2")
-        p("opt3", "Choice 3", "选项三", "Вариант 3", "Choix 3", "Option 3", "Opción 3", "Opção 3", "विकल्प 3")
-        p("opt4i", "Choice 4", "选项四", "Вариант 4", "Choix 4", "Option 4", "Opción 4", "Opção 4", "विकल्प 4")
-        p("opt5i", "Choice 5", "选项五", "Вариант 5", "Choix 5", "Option 5", "Opción 5", "Opção 5", "विकल्प 5")
 
         p(
             "open_second",
@@ -82,18 +74,13 @@ object Str {
             "पूर्ण-स्क्रीन पेज खोलें",
         )
         p("lang", "Language: ", "切换语言：", "Язык: ", "Langue : ", "Sprache: ", "Idioma: ", "Idioma: ", "भाषा: ")
-        p("langname", "English", "简体中文", "Русский", "Français", "Deutsch", "Español", "Português", "हिन्दी")
 
         p("opt7", "Option 7: Radio group", "选项七：互斥单选", "Опция 7: группа радио", "Option 7 : boutons radio", "Option 7: Radiogruppe", "Opción 7: grupo de opciones", "Opção 7: grupo de opções", "विकल्प 7: रेडियो समूह")
-        p("radio1", "Radio A", "单选项一", "Вариант A", "Option A", "Option A", "Opción A", "Opção A", "विकल्प A")
-        p("radio2", "Radio B", "单选项二", "Вариант B", "Option B", "Option B", "Opción B", "Opção B", "विकल्प B")
-        p("radio3", "Radio C", "单选项三", "Вариант C", "Option C", "Option C", "Opción C", "Opção C", "विकल्प C")
 
         p("opt8", "Option 8: Opacity (0-100)", "选项八：透明度滑杆（0-100）", "Опция 8: прозрачность (0–100)", "Option 8 : opacité (0-100)", "Option 8: Deckkraft (0-100)", "Opción 8: opacidad (0-100)", "Opção 8: opacidade (0-100)", "विकल्प 8: अपारदर्शिता (0-100)")
         p("opacity_now", "Opacity: ", "当前透明度：", "Прозрачность: ", "Opacité : ", "Deckkraft: ", "Opacidad: ", "Opacidade: ", "अपारदर्शिता: ")
         p("opacity_preview", "Opacity preview", "透明度预览", "Предпросмотр", "Aperçu de l’opacité", "Vorschau", "Vista previa", "Pré-visualização", "पूर्वावलोकन")
 
-        p("opt9", "Option 9: Enter text", "选项九：点击输入文本", "Опция 9: ввод текста", "Option 9 : saisir du texte", "Option 9: Text eingeben", "Opción 9: introducir texto", "Opção 9: inserir texto", "विकल्प 9: टेक्स्ट दर्ज करें")
         p("input_title", "Enter text", "请输入文本", "Введите текст", "Saisir un texte", "Text eingeben", "Introduce texto", "Insira um texto", "टेक्स्ट दर्ज करें")
         p("input_hint", "Text to show", "输入要显示的文本", "Текст для показа", "Texte à afficher", "Anzuzeigender Text", "Texto a mostrar", "Texto a exibir", "दिखाने के लिए टेक्स्ट")
         p("tap_input", "Tap to enter text", "点击输入文本", "Нажмите, чтобы ввести", "Appuyer pour saisir", "Zum Eingeben tippen", "Toca para escribir", "Toque para inserir", "टेक्स्ट दर्ज करने के लिए टैप करें")
@@ -108,7 +95,6 @@ object Str {
 
         p("desc_prefix", "Description ", "说明 ", "Описание ", "Description ", "Beschreibung ", "Descripción ", "Descrição ", "विवरण ")
         p("sw_prefix", "Switch ", "开关 ", "Переключатель ", "Commutateur ", "Schalter ", "Interruptor ", "Interruptor ", "स्विच ")
-        p("row_on", "On", "开", "Вкл", "Activé", "An", "Activado", "Ativado", "चालू")
 
         p("second_title", "Full-screen Page", "全屏二级界面", "Полноэкранная страница", "Page plein écran", "Vollbildseite", "Página a pantalla completa", "Página em tela cheia", "पूर्ण-स्क्रीन पेज")
         p("second_sub", "Choose one of the three options:", "请从下面三个选项中选择一个：", "Выберите один из трёх вариантов:", "Choisissez l’une des trois options :", "Wähle eine der drei Optionen:", "Elige una de las tres opciones:", "Escolha uma das três opções:", "तीन में से एक विकल्प चुनें:")

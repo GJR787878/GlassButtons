@@ -2,6 +2,11 @@
 
 ## 未发布
 
+### 清理
+- 删除 `:demo` 模块（7 个文件，上游移植自带的 Compose 演示，与 `:sample` 重复）及其 CI 工作流 `build-demo.yml`
+- `Str.kt` 移除 14 个未被引用的文案 key（八语共 112 条字符串）：`sw1`~`sw3`、`opt1`~`opt3`、`opt4i`、`opt5i`、`opt9`、`langname`、`radio1`~`radio3`、`row_on`
+- 清理 2 处未使用 import（`LiquidFeedback.Kt` 的 `Column`、`SecondActivity` 的 `Arrangement`）
+
 ### 稳定性与工具
 - `LiquidNavItem`、`LiquidBadge` 补 `@Immutable`：此前 `List<LiquidNavItem>` 与徽标被 Compose 判为不稳定，接入方每次重组都会重算 `liquidNavLayout`
 - `tools/api_surface.py` 补扫 `suspend` 扩展函数，之前漏掉 `smoothScrollTo`（45 → 46 个符号）

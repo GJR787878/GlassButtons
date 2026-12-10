@@ -27,11 +27,10 @@ Android / Jetpack Compose के लिए **लिक्विड ग्ला�
 | --- | --- | --- |
 | `:glassbutton` | शुद्ध Java ग्लास व्यू (`GlassCapsuleButton` / `GlassRadioButton` / `GlassNavBar` / `GlassDialog`) | कुछ नहीं, androidx रहित |
 | `:liquid-compose` | `FloatingBottomBar`, `LiquidNavigationRail`, `rememberIsWideScreenLayout()`, `rememberBottomBarItemWidth()` | COUI 2.1.0, Compose, androidx.window |
-| `:demo` | पोर्ट के साथ आने वाला Compose डेमो | ऊपर के दोनों मॉड्यूल |
 | `:sample` | **Glass UI Demo**, इस README का संदर्भ ऐप | `:liquid-compose` |
 
 टूलचेन: AGP 8.13.2 / Gradle 8.14.3 / compileSdk 37 / Kotlin 2.4.10 / Compose Multiplatform 1.11.1.
-`:glassbutton` minSdk 26; `:liquid-compose`, `:demo`, `:sample` minSdk 33 (COUI और `RuntimeShader` की निचली सीमा)।
+`:glassbutton` minSdk 26; `:liquid-compose` and `:sample` minSdk 33 (COUI और `RuntimeShader` की निचली सीमा)।
 
 ## तुरंत शुरू करें
 

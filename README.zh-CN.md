@@ -27,11 +27,10 @@ Android / Jetpack Compose 的**液态玻璃导航**组件库：手机上是会�
 | --- | --- | --- |
 | `:glassbutton` | 纯 Java 玻璃组件（`GlassCapsuleButton` / `GlassRadioButton` / `GlassNavBar` / `GlassDialog`） | 无 androidx |
 | `:liquid-compose` | `FloatingBottomBar`、`LiquidNavigationRail`、`rememberIsWideScreenLayout()`、`rememberBottomBarItemWidth()` | COUI 2.1.0、Compose、androidx.window |
-| `:demo` | 随原版移植一起提供的 Compose 演示 | 上面两个模块 |
 | `:sample` | **Glass UI Demo**，本文档的参考实现 | `:liquid-compose` |
 
 工具链：AGP 8.13.2 / Gradle 8.14.3 / compileSdk 37 / Kotlin 2.4.10 / Compose Multiplatform 1.11.1。
-`:glassbutton` minSdk 26；`:liquid-compose`、`:demo`、`:sample` minSdk 33（COUI 与 `RuntimeShader` 的下限）。
+`:glassbutton` minSdk 26；`:liquid-compose`、`:sample` minSdk 33（COUI 与 `RuntimeShader` 的下限）。
 
 ## 组件目录
 
