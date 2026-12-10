@@ -234,6 +234,15 @@ Row(Modifier.padding(end = posture.endOcclusion)) { ... }
 - 非折叠设备、或折叠屏完全展开/合上（`isSeparatingHinge = false`）都返回 `0.dp`，不需要额外判断。
 - 用 `WindowInfoTracker` 取 `FoldingFeature.bounds`，不依赖 `DisplayManager`。
 
+## 4C. 滚动工具
+
+```kotlin
+suspend fun ScrollState.smoothScrollTo(target: Int, durationMillis: Long = 240L)
+```
+
+- 逐帧写 `ScrollState.value`（ease-out quad），替代 `ScrollState.animateScrollTo`。
+- **不要用 `animateScrollTo`**：它是返回 `Unit` 的 suspend 函数，函数体末尾却是返回动画结果的 `animate(...)`；release 下 R8 内联后 `Unit` 转换丢失，恢复协程时抛 `ClassCastException: Float cannot be cast to kotlin.Unit`（本项目实测，重按已选 tab 回顶 100% 复现）。
+
 ## 5. 环境、inset 与无障碍
 
 ```kotlin

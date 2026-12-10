@@ -28,6 +28,7 @@ import com.gjr.liquid.component.LiquidGlassButton
 import com.gjr.liquid.component.endOcclusion
 import com.gjr.liquid.component.bottomOcclusion
 import com.gjr.liquid.component.rememberWindowPosture
+import com.gjr.liquid.component.smoothScrollTo
 import com.gjr.liquid.component.LiquidDialog
 import com.gjr.liquid.component.LiquidBottomSheet
 import com.gjr.liquid.component.LiquidTopBar
@@ -154,6 +155,10 @@ fun ApiSmokeTest() {
             LiquidTopBar(title = "标题", subtitle = "副标题", actions = { Text("⋯") })
             LiquidBottomSheet(visible = false, onDismiss = {}, title = "弹层") { Text("内容") }
             LiquidDialog(visible = false, onDismiss = {}, title = "对话框") { Text("内容") }
+
+            // 替代 animateScrollTo 的逐帧滚动（避免 R8 内联把 Float 当 Unit）
+            val demoScroll = rememberScrollState()
+            androidx.compose.runtime.LaunchedEffect(Unit) { demoScroll.smoothScrollTo(0) }
 
             // 折叠屏姿态：两个避让扩展属性也要能被引用
             val posture = rememberWindowPosture()

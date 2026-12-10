@@ -3,7 +3,8 @@
 ## 未发布
 
 ### 崩溃修复
-- 修 `ClassCastException: Float cannot be cast to kotlin.Unit`：所有以 `animateTo` / `snapTo` 结尾的 suspend lambda 显式收尾 `Unit`。R8 在 release 下会把「末尾返回 Float 的 suspend lambda」优化成直接把 Float 当 Unit 回传协程，快速连点导航栏（`press → animateTo → release` 三层嵌套）必现
+- 新增 `ScrollState.smoothScrollTo(target, durationMillis)`：逐帧写 `value` 的平滑滚动，替代 `animateScrollTo`。后者是返回 `Unit` 的 suspend 函数、函数体末尾是返回动画结果的 `animate(...)`，release 下 R8 内联后 `Unit` 转换丢失，恢复协程时抛 `Float cannot be cast to kotlin.Unit`（重按已选 tab 回顶 100% 复现）；侧栏自动滚入视野同步替换
+- 所有以 `animateTo` / `snapTo` 结尾的 suspend lambda 显式收尾 `Unit`（同类隐患，防 R8 优化后类型丢失）
 
 ### 弹层体验 / 键盘 / 无障碍
 - `LiquidBottomSheet` / `LiquidDialog` 增加开合动画（遮罩淡入、弹层上移 120dp、对话框 0.92→1 缩放），关闭先播退场再销毁窗口

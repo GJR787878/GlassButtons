@@ -98,6 +98,7 @@ import com.gjr.liquid.component.LiquidSegmented
 import com.gjr.liquid.component.LiquidSwitch
 import com.gjr.liquid.component.LiquidTopBar
 import com.gjr.liquid.component.rememberWindowPosture
+import com.gjr.liquid.component.smoothScrollTo
 import com.gjr.liquid.component.bottomOcclusion
 import com.gjr.liquid.component.endOcclusion
 import com.gjr.liquid.component.LiquidBadgeView
@@ -272,7 +273,7 @@ private fun App(
     fun selectTab(index: Int) {
         if (index == selected) {
             // 重按已选 tab：滚回顶部；清空该 tab 的返回栈（demo 目前无页内压栈，保留钩子）
-            scope.launch { scrollStates[selected]?.animateScrollTo(0) }
+            scope.launch { scrollStates[selected]?.smoothScrollTo(0) }
         } else {
             selected = index
         }

@@ -124,7 +124,7 @@ fun LiquidNavigationRail(
         val viewport = railScrollState.viewportSize
         val center = if (viewport > 0) viewport * 0.35f else 0f
         val target = (selectedIndex * stepPx - center).roundToInt()
-        railScrollState.animateScrollTo(target.coerceIn(0, railScrollState.maxValue))
+        railScrollState.smoothScrollTo(target.coerceIn(0, railScrollState.maxValue))
     }
 
     Row(modifier = modifier) {
