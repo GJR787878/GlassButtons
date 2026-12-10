@@ -2,7 +2,16 @@
 
 ## 未发布
 
+### `:liquid-compose`（导航功能补齐 + 通用化）
+- `LiquidBadge` / `LiquidBadgeView`：Dot / Count / Text 三种徽标，`LiquidBadgeMaxCount`（默认 99）以上显示 `99+`
+- `LiquidNavItem` 新增 `badge`、`contentDescription`；侧栏按展开进度在图标右上与文字末尾之间插值并夹在栏宽内
+- `LiquidNavigationRail`：项数不限，超出高度栏内滚动，顶部展开按钮固定；新增 `scrollState`、`hapticFeedbackEnabled`，选中项变化自动滚入视野
+- `FloatingBottomBar`：轻点 / 拖到新槽都会回调 `onSelected`（支持重按回顶与“更多”复用同一入口）；新增 `hapticFeedbackEnabled`
+- 新增 `LiquidOverflow.kt`：`liquidNavLayout` / `LiquidNavSlot` / `LiquidNavLayout`，统一“前 n-1 项 + 更多”的折叠、选中映射与隐藏项来源
+- `DampedDragAnimation` 手势改为 touch-slop 定向判定，横向越阈才抢手势，竖向滚动不再被底栏吞掉
+
 ### 文档
+- 新增 `docs/api.md`（公共 API、接入端口、反例）与 `AGENTS.md`（仓库约定、构建、不变量、验证清单）
 - README 拆分为 8 种语言：English（默认）/ 简体中文 / Русский / Français / Deutsch / Español / Português / हिन्दी，顶部语言栏直达
 - 补充 GitHub topics、模块表中新增 `:sample`
 

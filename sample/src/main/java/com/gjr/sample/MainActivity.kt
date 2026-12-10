@@ -7,23 +7,31 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.Icon
@@ -31,7 +39,11 @@ import androidx.compose.material.Slider
 import androidx.compose.material.SliderDefaults
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -42,6 +54,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -51,16 +64,27 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import com.gjr.liquid.component.FloatingBottomBar
 import com.gjr.liquid.component.FloatingBottomBarItem
+import com.gjr.liquid.component.LiquidBadge
+import com.gjr.liquid.component.LiquidBadgeView
 import com.gjr.liquid.component.LiquidNavItem
+import com.gjr.liquid.component.LiquidNavSlot
+import com.gjr.liquid.component.liquidNavLayout
 import com.gjr.liquid.component.LiquidNavigationRail
 import com.gjr.liquid.component.rememberBottomBarItemWidth
 import com.gjr.liquid.component.rememberIsWideScreenLayout
@@ -69,6 +93,8 @@ import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.theme.LocalContentColor as CouiContentColor
 import io.github.suqi8.coui.kmp.theme.darkColorScheme
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /** 从零写的示例：只用 :liquid-compose 的公开 API 组装导航。 */
 class MainActivity : ComponentActivity() {
@@ -84,101 +110,244 @@ class MainActivity : ComponentActivity() {
 
 private data class TabItem(val icon: ImageVector, val titleKey: String)
 
+private enum class BadgeMode { NONE, DOT, COUNT, TEXT }
+
+private const val PREFS = "sample_prefs"
+private const val MAX_VISIBLE_TABS = 5
+
 private val ALL_TABS = listOf(
     TabItem(Icons.Filled.Home, "nav1"),
     TabItem(Icons.Filled.Star, "nav2"),
     TabItem(Icons.Filled.Settings, "nav3"),
     TabItem(Icons.Filled.Search, "nav4"),
     TabItem(Icons.Filled.Person, "nav5"),
+    TabItem(Icons.Filled.Notifications, "nav6"),
+    TabItem(Icons.Filled.Favorite, "nav7"),
+    TabItem(Icons.Filled.Email, "nav8"),
 )
 
-private const val PREFS = "sample_prefs"
+private val MORE_TAB = TabItem(Icons.Filled.MoreVert, "more")
+
+/** demo 只准备了 8 套图标，超出后循环复用；文案用 `navN` 模板拼数字。 */
+private const val TAB_COUNT_MIN = 3
+private const val TAB_COUNT_MAX = 99
+
+private fun tabAt(index: Int): TabItem =
+    if (index < ALL_TABS.size) ALL_TABS[index]
+    else ALL_TABS[index % ALL_TABS.size].copy(titleKey = "navN")
+
+/** 第 index（0 基）个导航项的显示名，兼容 8 项以内与 9 项以上。 */
+private fun tabLabel(context: android.content.Context, index: Int): String =
+    if (index < ALL_TABS.size) Str.t(context, "nav${index + 1}")
+    else Str.tf(context, "navN", index + 1)
 
 @Composable
 private fun App() {
     val context = LocalContext.current
     val scheme = COUITheme.colorScheme
     val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+    val scope = rememberCoroutineScope()
+    val haptic = LocalHapticFeedback.current
 
     var tabCount by remember { mutableIntStateOf(3) }
     var selected by remember { mutableIntStateOf(0) }
     var railExpanded by rememberSaveable { mutableStateOf(false) }
-    val tabs = ALL_TABS.take(tabCount)
-    val wide = rememberIsWideScreenLayout()
+
+    // 浮窗测试状态
+    var badgeMode by remember { mutableStateOf(BadgeMode.NONE) }
+    var badgeCount by remember { mutableIntStateOf(5) }
+    var badgeTarget by remember { mutableIntStateOf(0) }
+    var badgeAll by remember { mutableStateOf(false) }
+    var hapticEnabled by remember { mutableStateOf(true) }
+    var showMoreSheet by remember { mutableStateOf(false) }
+
+    // 每个 tab 独立滚动位置；切页保留，重按已选 tab 回顶。
+    val scrollStates = remember { mutableMapOf<Int, ScrollState>() }
+    val currentScroll = scrollStates.getOrPut(selected) { ScrollState(0) }
+
+    val allTabs = List(tabCount) { tabAt(it) }
+
+    val badgeStyle = when (badgeMode) {
+        BadgeMode.NONE -> null
+        BadgeMode.DOT -> LiquidBadge.Dot
+        BadgeMode.COUNT -> LiquidBadge.Count(badgeCount)
+        BadgeMode.TEXT -> LiquidBadge.Text("New")
+    }
+
+    fun badgeFor(index: Int): LiquidBadge? =
+        if (badgeAll || index == badgeTarget.coerceIn(0, (tabCount - 1).coerceAtLeast(0))) badgeStyle else null
+
+    fun bumpHaptic() {
+        if (hapticEnabled) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+    }
+
+    // 导航项模型只建一次：底栏、侧栏、更多弹层共用同一份，避免三处各拼一遍文案 / 徽标
+    val navItems = allTabs.mapIndexed { index, tab ->
+        val label = tabLabel(context, index)
+        LiquidNavItem(
+            icon = tab.icon,
+            label = label,
+            badge = badgeFor(index),
+            contentDescription = label,
+        )
+    }
+    // 溢出映射交给库：底栏最多 5 个槽（4 项 + 更多），侧栏直接铺全部
+    val barLayout = liquidNavLayout(
+        items = navItems,
+        maxVisible = MAX_VISIBLE_TABS,
+        moreItem = LiquidNavItem(
+            icon = MORE_TAB.icon,
+            label = Str.t(context, "more"),
+            contentDescription = Str.t(context, "more"),
+        ),
+    )
+
+    fun selectTab(index: Int) {
+        if (index == selected) {
+            // 重按已选 tab：滚回顶部；清空该 tab 的返回栈（demo 目前无页内压栈，保留钩子）
+            scope.launch { scrollStates[selected]?.animateScrollTo(0) }
+        } else {
+            selected = index
+        }
+    }
+
+    // 触觉由组件内部按 hapticFeedbackEnabled 触发，这里只处理选中 / 弹层
+    fun onNavSelected(slotIndex: Int) {
+        val slot = barLayout.slots.getOrNull(slotIndex) ?: return
+        if (slot.isMore) showMoreSheet = true else selectTab(slot.index)
+    }
 
     fun setCount(count: Int) {
-        tabCount = count
+        tabCount = count.coerceIn(TAB_COUNT_MIN, TAB_COUNT_MAX)
         if (selected > count - 1) selected = count - 1
     }
 
-    if (wide) {
-        Row(modifier = Modifier.fillMaxSize().background(scheme.background)) {
-            LiquidNavigationRail(
-                items = tabs.map { LiquidNavItem(it.icon, Str.t(context, it.titleKey)) },
-                selectedIndex = selected,
-                onSelected = { selected = it },
-                expanded = railExpanded,
-                onExpandedChange = { railExpanded = it },
-            )
-            PageHost(
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                selected = selected,
-                tabCount = tabCount,
-                onTabCountChange = { setCount(it) },
-                bottomPadding = 32.dp,
-            )
-        }
-    } else {
-        val backdrop = rememberLayerBackdrop {
-            drawRect(scheme.background)
-            drawContent()
-        }
-        val itemWidth = rememberBottomBarItemWidth(tabsCount = tabs.size)
+    val visibleSelected = barLayout.slotIndexFor(selected)
 
-        Box(modifier = Modifier.fillMaxSize().background(scheme.background)) {
-            PageHost(
-                modifier = Modifier.fillMaxSize().layerBackdrop(backdrop),
-                selected = selected,
-                tabCount = tabCount,
-                onTabCountChange = { setCount(it) },
-                bottomPadding = 132.dp,
-            )
+    val wide = rememberIsWideScreenLayout()
+    val backdrop = rememberLayerBackdrop {
+        drawRect(scheme.background)
+        drawContent()
+    }
 
-            FloatingBottomBar(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = 10.dp)
-                    .padding(bottom = 16.dp),
-                selectedIndex = selected,
-                onSelected = { selected = it },
-                backdrop = backdrop,
-                tabsCount = tabs.size,
-                isBlurEnabled = true,
-            ) {
-                tabs.forEachIndexed { index, tab ->
-                    FloatingBottomBarItem(
-                        modifier = Modifier.defaultMinSize(minWidth = itemWidth),
-                        selected = selected == index,
-                        onClick = { selected = index },
-                    ) {
-                        val color = CouiContentColor.current
-                        Icon(
-                            modifier = Modifier.size(22.dp),
-                            imageVector = tab.icon,
-                            contentDescription = null,
-                            tint = color,
-                        )
-                        Text(
-                            text = Str.t(context, tab.titleKey),
-                            color = color,
-                            fontSize = 11.sp,
-                            lineHeight = 14.sp,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
+    Box(modifier = Modifier.fillMaxSize().background(scheme.background)) {
+        if (wide) {
+            // 宽屏：侧栏不做「更多」折叠，全部项直出，项数不设上限，超出高度由栏内滚动承接。
+            Row(modifier = Modifier.fillMaxSize().background(scheme.background)) {
+                LiquidNavigationRail(
+                    items = navItems,
+                    selectedIndex = selected,
+                    onSelected = { selectTab(it) },
+                    expanded = railExpanded,
+                    onExpandedChange = { railExpanded = it },
+                    hapticFeedbackEnabled = hapticEnabled,
+                )
+                PageHost(
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    selected = selected,
+                    tabCount = tabCount,
+                    onTabCountChange = { setCount(it) },
+                    scrollState = currentScroll,
+                    bottomPadding = 32.dp,
+                )
+            }
+        } else {
+            val itemWidth = rememberBottomBarItemWidth(tabsCount = barLayout.slots.size)
+            Box(modifier = Modifier.fillMaxSize().background(scheme.background)) {
+                PageHost(
+                    modifier = Modifier.fillMaxSize().layerBackdrop(backdrop),
+                    selected = selected,
+                    tabCount = tabCount,
+                    onTabCountChange = { setCount(it) },
+                    scrollState = currentScroll,
+                    bottomPadding = 132.dp,
+                )
+
+                FloatingBottomBar(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(horizontal = 10.dp)
+                        .padding(bottom = 16.dp),
+                    selectedIndex = visibleSelected,
+                    onSelected = { onNavSelected(it) },
+                    backdrop = backdrop,
+                    tabsCount = barLayout.slots.size,
+                    isBlurEnabled = true,
+                    hapticFeedbackEnabled = hapticEnabled,
+                ) {
+                    barLayout.slots.forEachIndexed { slotIndex, slot ->
+                        val label = slot.item.label
+                        val badge = slot.item.badge
+                        FloatingBottomBarItem(
+                            modifier = Modifier.defaultMinSize(minWidth = itemWidth),
+                            selected = slotIndex == visibleSelected,
+                            onClick = { onNavSelected(slotIndex) },
+                        ) {
+                            val color = CouiContentColor.current
+                            val isLastSlot = slotIndex == barLayout.slots.lastIndex
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                // 徽标只贴着图标，不再跟着整块内容右对齐：往上、往图标外侧挪一点，
+                                // 靠最右一项时镜像到左边，避免越进旁边的按钮。
+                                Box {
+                                    Icon(
+                                        modifier = Modifier.size(22.dp),
+                                        imageVector = slot.item.icon,
+                                        contentDescription = label,
+                                        tint = color,
+                                    )
+                                    if (badge != null) {
+                                        LiquidBadgeView(
+                                            badge = badge,
+                                            modifier = Modifier
+                                                .align(if (isLastSlot) Alignment.TopStart else Alignment.TopEnd)
+                                                .offset(
+                                                    x = if (isLastSlot) (-8).dp else 8.dp,
+                                                    y = (-8).dp,
+                                                ),
+                                        )
+                                    }
+                                }
+                                Text(
+                                    text = label,
+                                    color = color,
+                                    fontSize = 11.sp,
+                                    lineHeight = 14.sp,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
+                        }
                     }
                 }
             }
+        }
+
+        FloatingDebugPanel(
+            tabCount = tabCount,
+            onTabCountChange = { setCount(it) },
+            badgeMode = badgeMode,
+            onBadgeModeChange = { badgeMode = BadgeMode.entries[(badgeMode.ordinal + 1) % BadgeMode.entries.size] },
+            badgeCount = badgeCount,
+            onBadgeCountChange = { badgeCount = it },
+            badgeTarget = badgeTarget,
+            onBadgeTargetChange = { badgeTarget = it },
+            badgeAll = badgeAll,
+            onBadgeAllChange = { badgeAll = it },
+            hapticEnabled = hapticEnabled,
+            onHapticChange = { hapticEnabled = it },
+        )
+
+        if (showMoreSheet) {
+            // 折叠项直接来自库计算出的 layout.hidden，不再自己算 drop / 偏移
+            MoreSheet(
+                hidden = barLayout.hidden,
+                onPick = { realIndex ->
+                    showMoreSheet = false
+                    bumpHaptic()
+                    selectTab(realIndex)
+                },
+                onDismiss = { showMoreSheet = false },
+            )
         }
     }
 }
@@ -189,18 +358,20 @@ private fun PageHost(
     selected: Int,
     tabCount: Int,
     onTabCountChange: (Int) -> Unit,
+    scrollState: ScrollState,
     bottomPadding: androidx.compose.ui.unit.Dp,
 ) {
     Column(
         modifier = modifier
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
             .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         when (selected) {
             0 -> PageOne(tabCount, onTabCountChange)
             1 -> PageTwo()
-            else -> PageThree()
+            2 -> PageThree()
+            else -> ExtraPage(selected)
         }
     }
 }
@@ -422,6 +593,17 @@ private fun PageThree() {
 }
 
 // ---------------------------------------------------------------------------
+// 溢出后的占位页
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun ExtraPage(index: Int) {
+    val context = LocalContext.current
+    Caption(tabLabel(context, index))
+    Capsule(text = tabLabel(context, index))
+}
+
+// ---------------------------------------------------------------------------
 // 通用小件
 // ---------------------------------------------------------------------------
 
@@ -578,6 +760,445 @@ private fun InputDialog(initial: String, onDismiss: () -> Unit, onConfirm: (Stri
                 }
                 Box(modifier = Modifier.weight(1f)) {
                     Capsule(text = Str.t(context, "ok"), active = true) { onConfirm(value) }
+                }
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// 「更多」溢出弹窗
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun MoreSheet(
+    hidden: List<LiquidNavSlot>,
+    onPick: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val scheme = COUITheme.colorScheme
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(24.dp))
+                .background(scheme.backgroundElevated)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = Str.t(context, "more_title"),
+                color = scheme.labelPrimary,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(bottom = 6.dp),
+            )
+            // 项数可能很多（最多 99），弹层内部自己滚，别把按钮顶出屏幕
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 420.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+            hidden.forEach { slot ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { onPick(slot.index) }
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box {
+                        Icon(
+                            modifier = Modifier.size(22.dp),
+                            imageVector = slot.item.icon,
+                            contentDescription = null,
+                            tint = scheme.labelPrimary,
+                        )
+                        slot.item.badge?.let { badge ->
+                            LiquidBadgeView(
+                                badge = badge,
+                                modifier = Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-8).dp),
+                            )
+                        }
+                    }
+                    Text(
+                        text = slot.item.label,
+                        color = scheme.labelPrimary,
+                        fontSize = 16.sp,
+                        modifier = Modifier.padding(start = 14.dp),
+                    )
+                }
+            }
+            }
+        }
+    }
+}
+
+
+// ---------------------------------------------------------------------------
+// 外挂浮窗：一个可拖动的悬浮球，点开才是测试面板
+// ---------------------------------------------------------------------------
+
+private fun badgeModeName(mode: BadgeMode): String = when (mode) {
+    BadgeMode.NONE -> "无"
+    BadgeMode.DOT -> "红点"
+    BadgeMode.COUNT -> "数字"
+    BadgeMode.TEXT -> "文本"
+}
+
+@Composable
+private fun FloatingDebugPanel(
+    tabCount: Int,
+    onTabCountChange: (Int) -> Unit,
+    badgeMode: BadgeMode,
+    onBadgeModeChange: () -> Unit,
+    badgeCount: Int,
+    onBadgeCountChange: (Int) -> Unit,
+    badgeTarget: Int,
+    onBadgeTargetChange: (Int) -> Unit,
+    badgeAll: Boolean,
+    onBadgeAllChange: (Boolean) -> Unit,
+    hapticEnabled: Boolean,
+    onHapticChange: (Boolean) -> Unit,
+) {
+    val scheme = COUITheme.colorScheme
+    val density = LocalDensity.current
+    var open by remember { mutableStateOf(false) }
+    var showCountInput by remember { mutableStateOf(false) }
+
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val maxW = with(density) { maxWidth.toPx() }
+        val maxH = with(density) { maxHeight.toPx() }
+        val ballPx = with(density) { 52.dp.toPx() }
+        val marginPx = with(density) { 14.dp.toPx() }
+
+        // 默认停在右侧、屏幕 45% 高度处，避开状态栏和底部导航栏
+        var ballX by remember { mutableFloatStateOf(maxW - ballPx - marginPx) }
+        var ballY by remember { mutableFloatStateOf(maxH * 0.45f) }
+        var panelHeightPx by remember { mutableIntStateOf(0) }
+
+        fun clampX(value: Float) = value.coerceIn(0f, (maxW - ballPx).coerceAtLeast(0f))
+        fun clampY(value: Float) = value.coerceIn(0f, (maxH - ballPx).coerceAtLeast(0f))
+
+        val x = clampX(ballX)
+        val y = clampY(ballY)
+
+        // 悬浮球
+        Box(
+            modifier = Modifier
+                .offset { IntOffset(x.roundToInt(), y.roundToInt()) }
+                .size(52.dp)
+                .clip(CircleShape)
+                .background(if (open) scheme.primary.copy(alpha = 0.92f) else scheme.backgroundElevated)
+                .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape)
+                // pointerInput 的 key 带上当前可用宽高：窗口变宽（大屏 / 展开折叠屏）后
+                // 手势闭包里夹取用的 maxW 才不会还是窄屏那份，否则球会被锁在旧右边界。
+                .pointerInput(maxW, maxH) {
+                    detectDragGestures { change, drag ->
+                        change.consume()
+                        ballX = clampX(ballX + drag.x)
+                        ballY = clampY(ballY + drag.y)
+                    }
+                }
+                .clickable { open = !open },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = if (open) "×" else "测",
+                color = if (open) Color.White else scheme.labelPrimary,
+                fontSize = if (open) 24.sp else 16.sp,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+
+        if (open) {
+            val panelW = with(density) { 232.dp.toPx() }
+            val gap = with(density) { 10.dp.toPx() }
+            val panelX = x.coerceIn(marginPx, (maxW - panelW - marginPx).coerceAtLeast(marginPx))
+            val below = y + ballPx + gap
+            val panelY = when {
+                panelHeightPx == 0 -> below
+                below + panelHeightPx <= maxH - marginPx -> below
+                else -> (y - panelHeightPx - gap).coerceAtLeast(marginPx)
+            }
+
+            Column(
+                modifier = Modifier
+                    .offset { IntOffset(panelX.roundToInt(), panelY.roundToInt()) }
+                    .width(232.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(scheme.backgroundElevated.copy(alpha = 0.97f))
+                    .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(18.dp))
+                    .onSizeChanged { panelHeightPx = it.height }
+                    .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                // 标题即拖动条：按住标题可以整体移动面板
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .pointerInput(maxW, maxH) {
+                            detectDragGestures { change, drag ->
+                                change.consume()
+                                ballX = clampX(ballX + drag.x)
+                                ballY = clampY(ballY + drag.y)
+                            }
+                        },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "界面测试",
+                            color = scheme.labelPrimary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            text = "拖动标题或圆球可移动，点圆球收起",
+                            color = scheme.labelSecondary,
+                            fontSize = 10.sp,
+                        )
+                    }
+                    Text(
+                        text = "×",
+                        color = scheme.labelSecondary,
+                        fontSize = 16.sp,
+                        modifier = Modifier
+                            .clickable { open = false }
+                            .padding(horizontal = 6.dp),
+                    )
+                }
+
+                DebugAction(label = "徽标", value = badgeModeName(badgeMode), onClick = onBadgeModeChange)
+
+                if (badgeMode != BadgeMode.NONE) {
+                    DebugStepper(
+                        label = "位置",
+                        value = badgeTarget.coerceIn(0, (tabCount - 1).coerceAtLeast(0)) + 1,
+                        onDec = { onBadgeTargetChange((badgeTarget - 1).coerceIn(0, tabCount - 1)) },
+                        onInc = { onBadgeTargetChange((badgeTarget + 1).coerceIn(0, tabCount - 1)) },
+                    )
+                    DebugToggle(
+                        label = "全部显示",
+                        value = badgeAll,
+                        onChange = onBadgeAllChange,
+                    )
+                }
+
+                if (badgeMode == BadgeMode.COUNT) {
+                    DebugStepper(
+                        label = "数字",
+                        value = badgeCount,
+                        onDec = { onBadgeCountChange((badgeCount - 1).coerceAtLeast(1)) },
+                        onInc = { onBadgeCountChange((badgeCount + 1).coerceAtMost(9999)) },
+                        onValueClick = { showCountInput = true },
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        for (preset in listOf(9, 99, 100, 999)) {
+                            Box(modifier = Modifier.weight(1f)) {
+                                DebugChip(
+                                    text = preset.toString(),
+                                    active = badgeCount == preset,
+                                    onClick = { onBadgeCountChange(preset) },
+                                )
+                            }
+                        }
+                        Box(modifier = Modifier.weight(1.2f)) {
+                            DebugChip(text = "输入", active = false, onClick = { showCountInput = true })
+                        }
+                    }
+                }
+
+                DebugStepper(
+                    label = "导航项",
+                    value = tabCount,
+                    onDec = { onTabCountChange((tabCount - 1).coerceAtLeast(TAB_COUNT_MIN)) },
+                    onInc = { onTabCountChange((tabCount + 1).coerceAtMost(TAB_COUNT_MAX)) },
+                )
+
+                DebugToggle(
+                    label = "触觉",
+                    value = hapticEnabled,
+                    onChange = onHapticChange,
+                )
+            }
+        }
+
+        if (showCountInput) {
+            NumberInputDialog(
+                initial = badgeCount.toString(),
+                onDismiss = { showCountInput = false },
+                onConfirm = {
+                    onBadgeCountChange(it)
+                    showCountInput = false
+                },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DebugAction(label: String, value: String, onClick: () -> Unit) {
+    val scheme = COUITheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(scheme.cardBackground)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = scheme.labelSecondary, fontSize = 12.sp)
+        Spacer(modifier = Modifier.weight(1f))
+        Text(value, color = scheme.primary, fontSize = 12.sp)
+    }
+}
+
+@Composable
+private fun DebugStepper(
+    label: String,
+    value: Int,
+    onDec: () -> Unit,
+    onInc: () -> Unit,
+    onValueClick: (() -> Unit)? = null,
+) {
+    val scheme = COUITheme.colorScheme
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = scheme.labelSecondary, fontSize = 12.sp)
+        Spacer(modifier = Modifier.weight(1f))
+        Box(
+            modifier = Modifier
+                .size(26.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(scheme.cardBackground)
+                .clickable(onClick = onDec),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("−", color = scheme.labelPrimary, fontSize = 14.sp)
+        }
+        Text(
+            text = value.toString(),
+            color = scheme.labelPrimary,
+            fontSize = 13.sp,
+            modifier = Modifier
+                .padding(horizontal = 6.dp)
+                .then(if (onValueClick != null) Modifier.clickable { onValueClick() } else Modifier)
+                .padding(vertical = 2.dp),
+        )
+        Box(
+            modifier = Modifier
+                .size(26.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(scheme.cardBackground)
+                .clickable(onClick = onInc),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text("+", color = scheme.labelPrimary, fontSize = 14.sp)
+        }
+    }
+}
+
+@Composable
+private fun DebugChip(text: String, active: Boolean, onClick: () -> Unit) {
+    val scheme = COUITheme.colorScheme
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .background(if (active) scheme.primary.copy(alpha = 0.22f) else scheme.cardBackground)
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            color = if (active) scheme.primary else scheme.labelSecondary,
+            fontSize = 11.sp,
+            maxLines = 1,
+            softWrap = false,
+        )
+    }
+}
+
+@Composable
+private fun DebugToggle(label: String, value: Boolean, onChange: (Boolean) -> Unit) {
+    val scheme = COUITheme.colorScheme
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(scheme.cardBackground)
+            .clickable { onChange(!value) }
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, color = scheme.labelSecondary, fontSize = 12.sp)
+        Spacer(modifier = Modifier.weight(1f))
+        Text(
+            text = if (value) "开" else "关",
+            color = if (value) scheme.primary else scheme.labelSecondary,
+            fontSize = 12.sp,
+        )
+    }
+}
+
+/** 数字角标的手输弹窗，弹数字键盘，允许 1–9999（超过 99 会显示 99+）。 */
+@Composable
+private fun NumberInputDialog(initial: String, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
+    val scheme = COUITheme.colorScheme
+    var text by remember { mutableStateOf(initial) }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(22.dp))
+                .background(scheme.backgroundElevated)
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Text(text = "输入角标数字", color = scheme.labelPrimary, fontSize = 17.sp)
+            Text(
+                text = "1–9999，超过 99 显示为 99+",
+                color = scheme.labelSecondary,
+                fontSize = 12.sp,
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(scheme.cardBackground)
+                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(14.dp))
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+            ) {
+                BasicTextField(
+                    value = text,
+                    onValueChange = { input -> text = input.filter { it.isDigit() }.take(4) },
+                    textStyle = TextStyle(color = scheme.labelPrimary, fontSize = 16.sp),
+                    cursorBrush = SolidColor(scheme.primary),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(modifier = Modifier.weight(1f)) {
+                    Capsule(text = "取消") { onDismiss() }
+                }
+                Box(modifier = Modifier.weight(1f)) {
+                    Capsule(text = "确定", active = true) {
+                        onConfirm(text.toIntOrNull()?.coerceIn(1, 9999) ?: 1)
+                    }
                 }
             }
         }

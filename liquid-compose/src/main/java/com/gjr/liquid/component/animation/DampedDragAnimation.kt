@@ -8,6 +8,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.foundation.MutatorMutex
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
@@ -144,10 +145,22 @@ internal suspend fun PointerInputScope.inspectDragGestures(
     awaitEachGesture {
         val initialDown = awaitFirstDown(false, PointerEventPass.Initial)
         val down = awaitFirstDown(false)
+        // 按压态立刻给（保留玻璃高光反馈），但只有横向越过 touch slop 才进入拖拽；
+        // 竖向手势判定为被外层滚动接管，避免底栏抢走竖向滚动。
         onDragStart(down)
         onDrag(initialDown, Offset.Zero)
-        val upEvent = drag(initialDown.id) { onDrag(it, it.positionChange()) }
-        if (upEvent == null) onDragCancel() else onDragEnd(upEvent)
+        val dragChange = awaitTouchSlopOrCancellation(down.id) { change, overSlop ->
+            if (abs(overSlop.x) >= abs(overSlop.y)) change.consume()
+        }
+        when {
+            dragChange == null -> onDragEnd(down)
+            !dragChange.isConsumed -> onDragCancel()
+            else -> {
+                onDrag(dragChange, dragChange.positionChange())
+                val upEvent = drag(dragChange.id) { onDrag(it, it.positionChange()) }
+                if (upEvent == null) onDragCancel() else onDragEnd(upEvent)
+            }
+        }
     }
 }
 

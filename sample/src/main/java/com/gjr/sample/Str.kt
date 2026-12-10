@@ -36,6 +36,15 @@ object Str {
         p("nav3", "Tab 3", "导航三", "Вкладка 3", "Onglet 3", "Tab 3", "Pestaña 3", "Aba 3", "टैब 3")
         p("nav4", "Tab 4", "导航四", "Вкладка 4", "Onglet 4", "Tab 4", "Pestaña 4", "Aba 4", "टैब 4")
         p("nav5", "Tab 5", "导航五", "Вкладка 5", "Onglet 5", "Tab 5", "Pestaña 5", "Aba 5", "टैब 5")
+        p("nav6", "Tab 6", "导航六", "Вкладка 6", "Onglet 6", "Tab 6", "Pestaña 6", "Aba 6", "टैब 6")
+        p("nav7", "Tab 7", "导航七", "Вкладка 7", "Onglet 7", "Tab 7", "Pestaña 7", "Aba 7", "टैब 7")
+        p("nav8", "Tab 8", "导航八", "Вкладка 8", "Onglet 8", "Tab 8", "Pestaña 8", "Aba 8", "टैब 8")
+
+        // 8 项以上用数字模板，避免为每个数量都写一条文案
+        p("navN", "Tab %d", "导航 %d", "Вкладка %d", "Onglet %d", "Tab %d", "Pestaña %d", "Aba %d", "टैब %d")
+
+        p("more", "More", "更多", "Ещё", "Plus", "Mehr", "Más", "Mais", "और")
+        p("more_title", "More options", "更多选项", "Ещё варианты", "Plus d’options", "Weitere Optionen", "Más opciones", "Mais opções", "और विकल्प")
 
         p("tabs", "Tabs", "导航项数量", "Вкладки", "Onglets", "Tabs", "Pestañas", "Abas", "टैब")
 
@@ -119,6 +128,10 @@ object Str {
         val arr = M[key] ?: return key
         return arr[index(context)]
     }
+
+    /** 带参数的文案，例如 `navN` + 序号：`Tab %d` / `导航 %d`。 */
+    fun tf(context: Context, key: String, vararg args: Any): String =
+        String.format(t(context, key), *args)
 
     fun langName(context: Context): String = t(context, "langname")
 }

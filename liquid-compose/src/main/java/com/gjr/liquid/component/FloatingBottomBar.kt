@@ -209,6 +209,7 @@ fun FloatingBottomBar(
     tabsCount: Int,
     modifier: Modifier = Modifier,
     isBlurEnabled: Boolean = true,
+    hapticFeedbackEnabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
     // 分頁數變動時整體重建：DampedDragAnimation.modifier 的 pointerInput(Unit) 不會隨新實例重啟，
@@ -221,6 +222,7 @@ fun FloatingBottomBar(
             tabsCount = tabsCount,
             modifier = modifier,
             isBlurEnabled = isBlurEnabled,
+            hapticFeedbackEnabled = hapticFeedbackEnabled,
             content = content,
         )
     }
@@ -234,6 +236,7 @@ private fun FloatingBottomBarImpl(
     tabsCount: Int,
     modifier: Modifier,
     isBlurEnabled: Boolean,
+    hapticFeedbackEnabled: Boolean,
     content: @Composable RowScope.() -> Unit,
 ) {
     val isDark = COUITheme.colorScheme.isDark
@@ -260,6 +263,13 @@ private fun FloatingBottomBarImpl(
     }
     var currentIndex by remember { mutableIntStateOf(selectedIndex) }
     val onSelectedUpdated by rememberUpdatedState(onSelected)
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    // 轻点 / 拖到新槽都会走到 onDragStopped，统一在这里给一次触觉，避免各 item 各震一次
+    val performHaptic: () -> Unit = {
+        if (hapticFeedbackEnabled) {
+            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+        }
+    }
 
     fun indexAt(positionX: Float): Int {
         if (tabWidthPx == 0f) return currentIndex
@@ -284,10 +294,11 @@ private fun FloatingBottomBarImpl(
             },
             onDragStopped = {
                 val targetIndex = targetValue.roundToInt().coerceIn(0, tabsCount - 1)
-                if (currentIndex != targetIndex) {
-                    currentIndex = targetIndex
-                    onSelectedUpdated(targetIndex)
-                }
+                // 每次松手 / 轻点都回调，不只是“换了一项”才回调：
+                // 这样点已选中的项（重按回顶）和“更多”这类聚合项也能收到点击。
+                currentIndex = targetIndex
+                performHaptic()
+                onSelectedUpdated(targetIndex)
                 updateValue(targetIndex.toFloat())
                 animationScope.launch { offsetAnimation.animateTo(0f, spring(1f, 300f, 0.5f)) }
             },

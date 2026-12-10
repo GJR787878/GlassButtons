@@ -5,6 +5,9 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +42,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -56,11 +64,12 @@ import kotlin.math.roundToInt
  * 用法与 [FloatingBottomBar] 对齐：给同一份 tab 列表，按窗口宽度在两者之间切换即可，
  * 参考 `rememberIsWideScreenLayout()`。
  *
- * @param items 导航项（图标 + 文案），数量不限（3 / 4 / 5 / 更多都可以）
+ * @param items 导航项（图标 + 文案），数量不限：超出可用高度时栏内可上下滚动
  * @param selectedIndex 当前选中项
  * @param onSelected 点击某一项
  * @param expanded 是否展开
  * @param onExpandedChange 顶部按钮点击回调
+ * @param scrollState 导航项列表的滚动状态，可用于“重按已选回顶 / 切页拖动选中项入视野”
  * @param collapsedWidth 收起时的栏宽
  * @param expandedWidth 展开时的栏宽
  * @param itemHeight 单项高度
@@ -75,6 +84,8 @@ fun LiquidNavigationRail(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    scrollState: ScrollState = rememberScrollState(),
+    hapticFeedbackEnabled: Boolean = true,
     collapsedWidth: Dp = 78.dp,
     expandedWidth: Dp = 178.dp,
     itemHeight: Dp = 64.dp,
@@ -88,9 +99,26 @@ fun LiquidNavigationRail(
         label = "liquidRailProgress",
     )
     val railWidth = collapsedWidth + (expandedWidth - collapsedWidth) * progress
+    val railScrollState = scrollState
     val density = LocalDensity.current
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    val performHaptic: () -> Unit = {
+        if (hapticFeedbackEnabled) {
+            haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+        }
+    }
     val iconStartPx = with(density) { 16.dp.toPx() }
     val labelStartPx = with(density) { 48.dp.toPx() }
+
+    // 选中项变化时把它滚进视野，免得从底栏（可能是“更多”里的深层项）切到侧栏后看不到当前页。
+    val stepPx = with(density) { (itemHeight + 6.dp).toPx() }
+    LaunchedEffect(selectedIndex, items.size) {
+        if (items.isEmpty()) return@LaunchedEffect
+        val viewport = railScrollState.viewportSize
+        val center = if (viewport > 0) viewport * 0.35f else 0f
+        val target = (selectedIndex * stepPx - center).roundToInt()
+        railScrollState.animateScrollTo(target.coerceIn(0, railScrollState.maxValue))
+    }
 
     Row(modifier = modifier) {
         Column(
@@ -116,30 +144,48 @@ fun LiquidNavigationRail(
                 )
             }
 
-            for (index in items.indices) {
-                val item = items[index]
-                val isSelected = index == selectedIndex
-                val shape = RoundedCornerShape(12.dp)
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 6.dp, vertical = 3.dp)
-                        .height(itemHeight)
-                        .clip(shape)
-                        .background(
-                            if (isSelected) scheme.cardBackground else Color.Transparent,
-                            shape,
+            // 项数不设上限：超出可用高度时整列可上下滚动，顶部展开按钮始终固定在栏顶，
+            // 滚动区域被夹在状态栏 / 导航栏 inset 之内，不会跑到系统图标上面。
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(railScrollState),
+            ) {
+                for (index in items.indices) {
+                    val item = items[index]
+                    val isSelected = index == selectedIndex
+                    val shape = RoundedCornerShape(12.dp)
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 6.dp, vertical = 3.dp)
+                            .height(itemHeight)
+                            .clip(shape)
+                            .background(
+                                if (isSelected) scheme.cardBackground else Color.Transparent,
+                                shape,
+                            )
+                            .semantics(mergeDescendants = true) {
+                                this.selected = isSelected
+                                this.role = Role.Tab
+                            }
+                            .clickable {
+                                performHaptic()
+                                onSelected(index)
+                            },
+                    ) {
+                        RailItemContent(
+                            icon = item.icon,
+                            label = item.label,
+                            progress = progress,
+                            iconStartPx = iconStartPx,
+                            labelStartPx = labelStartPx,
+                            tint = if (isSelected) scheme.labelPrimary else scheme.labelSecondary,
+                            badge = item.badge,
+                            contentDescription = item.contentDescription,
                         )
-                        .clickable { onSelected(index) },
-                ) {
-                    RailItemContent(
-                        icon = item.icon,
-                        label = item.label,
-                        progress = progress,
-                        iconStartPx = iconStartPx,
-                        labelStartPx = labelStartPx,
-                        tint = if (isSelected) scheme.labelPrimary else scheme.labelSecondary,
-                    )
+                    }
                 }
             }
         }
@@ -163,13 +209,15 @@ private fun RailItemContent(
     iconStartPx: Float,
     labelStartPx: Float,
     tint: Color,
+    badge: LiquidBadge?,
+    contentDescription: String?,
 ) {
     Layout(
         content = {
             Icon(
                 modifier = Modifier.size(24.dp),
                 imageVector = icon,
-                contentDescription = null,
+                contentDescription = contentDescription,
                 tint = tint,
             )
             Text(
@@ -181,11 +229,15 @@ private fun RailItemContent(
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (badge != null) {
+                LiquidBadgeView(badge = badge)
+            }
         },
         modifier = Modifier.fillMaxSize(),
     ) { measurables, constraints ->
         val iconPlaceable = measurables[0].measure(Constraints())
         val textPlaceable = measurables[1].measure(Constraints())
+        val badgePlaceable = measurables.getOrNull(2)?.measure(Constraints())
         val width = constraints.maxWidth.toFloat()
         val height = constraints.maxHeight.toFloat()
         val iconX = lerp((width - iconPlaceable.width) / 2f, iconStartPx, progress)
@@ -203,6 +255,20 @@ private fun RailItemContent(
         layout(constraints.maxWidth, constraints.maxHeight) {
             iconPlaceable.place(iconX.roundToInt(), iconY.roundToInt())
             textPlaceable.place(textX.roundToInt(), textY.roundToInt())
+            if (badgePlaceable != null) {
+                // 贴着图标右上角、略微上移；展开后跟到文字末尾。右边界夹在栏内，不越过下一项。
+                val badgeX = lerp(
+                    iconX + iconPlaceable.width - badgePlaceable.width * 0.1f,
+                    textX + textPlaceable.width + 6.dp.toPx(),
+                    progress,
+                ).coerceIn(0f, (width - badgePlaceable.width).coerceAtLeast(0f))
+                val badgeY = lerp(
+                    iconY - badgePlaceable.height * 0.55f,
+                    (height - badgePlaceable.height) / 2f,
+                    progress,
+                )
+                badgePlaceable.place(badgeX.roundToInt(), badgeY.roundToInt())
+            }
         }
     }
 }
@@ -234,4 +300,6 @@ private fun PanelToggleGlyph(modifier: Modifier = Modifier, color: Color) {
 data class LiquidNavItem(
     val icon: ImageVector,
     val label: String,
+    val badge: LiquidBadge? = null,
+    val contentDescription: String? = null,
 )
