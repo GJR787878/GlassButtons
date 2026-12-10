@@ -436,7 +436,7 @@ private fun FloatingBottomBarImpl(
                                 blur(4.dp.toPx(), 4.dp.toPx())
                                 lens(refractionHeight = 24.dp.toPx(), refractionAmount = 24.dp.toPx())
                             },
-                            highlight = { baseHighlight.value.copy(alpha = 0.75f) },
+                            highlight = { baseHighlight.value.copy(alpha = tokens.specularAlpha) },
                             layerBlock = {
                                 val width = size.width.coerceAtLeast(1f)
                                 val scale = lerp(1f, 1f + 16.dp.toPx() / width, dampedDragAnimation.pressProgress)

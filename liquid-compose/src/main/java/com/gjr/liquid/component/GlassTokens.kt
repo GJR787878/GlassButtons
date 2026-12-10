@@ -43,6 +43,12 @@ data class GlassTokens(
     val indicatorShadowAlpha: Float = 0.35f,
     /** 玻璃圆角（胶囊用 50% 时忽略）。 */
     val cornerRadius: Dp = 28.dp,
+    /** 玻璃高光（镜面反射那道白边）的整体透明度；浅色背景要调低，否则一片糊白。 */
+    val specularAlpha: Float = 0.75f,
+    /** 侧栏展开 / 收起动画的弹性阻尼，越大越“硬”。 */
+    val motionDampingRatio: Float = 0.9f,
+    /** 侧栏展开 / 收起动画的刚度，越大越快。 */
+    val motionStiffness: Float = 500f,
 )
 
 /** 深色背景下的默认 token：白边 + 半透明灰底。 */
@@ -54,6 +60,7 @@ val GlassTokensLight = GlassTokens(
     strokeColor = Color.Black.copy(alpha = 0.10f),
     dividerColor = Color.Black.copy(alpha = 0.08f),
     indicatorShadowAlpha = 0.22f,
+    specularAlpha = 0.35f,
 )
 
 /** 当前生效的 token，组件内部统一从这里取，不要在组件里写死 dp。 */

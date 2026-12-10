@@ -2,6 +2,15 @@
 
 ## 未发布
 
+### 导航完整性 / 视觉一致性
+- 每个 tab 独立返回栈：demo 新增 `tabDepth`，系统返回与预测返回手势都先退页内栈，切 tab 回来仍在原层
+- `LiquidNavigationRail` 全面 RTL：图标、文字、徽标坐标经 `mirror()` 镜像，分隔线与展开按钮按 start/end 换边
+- 新增 `LiquidPosture.kt`：`rememberWindowPosture()` 读 `FoldingFeature`，`bottomOcclusion` / `endOcclusion` 让内容避开铰链
+- 新增 `LiquidGlassFamily.kt`：`LiquidCard` / `LiquidListItem` / `LiquidSwitch` / `LiquidSegmented` / `LiquidSearchField` / `LiquidTopBar` / `LiquidBottomSheet` / `LiquidDialog`
+- `LiquidNavItem` 新增 `selectedIcon`（选中态换图标），`icon` 仍为未选中态
+- 侧栏动画 `tween` → `spring`（`motionDampingRatio` / `motionStiffness`），手势中断可自然回弹
+- `GlassTokens` 新增 `specularAlpha`（高光强度，浅色 0.35）、`motionDampingRatio`、`motionStiffness`；底栏高光改读 token
+
 ### `:liquid-compose`（导航功能补齐 + 通用化）
 - `LiquidBadge` / `LiquidBadgeView`：Dot / Count / Text 三种徽标，`LiquidBadgeMaxCount`（默认 99）以上显示 `99+`
 - `LiquidNavItem` 新增 `badge`、`contentDescription`；侧栏按展开进度在图标右上与文字末尾之间插值并夹在栏宽内

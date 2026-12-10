@@ -59,7 +59,7 @@ fun ApiSmokeTest() {
     val layout = liquidNavLayout(
         items = items,
         maxVisible = 5,
-        moreItem = LiquidNavItem(Icons.Filled.MoreVert, "更多"),
+        moreItem = LiquidNavItem(icon = Icons.Filled.MoreVert, label = "更多"),
     )
 
     // 主题：默认深浅自动切换，也可以显式给一套 token

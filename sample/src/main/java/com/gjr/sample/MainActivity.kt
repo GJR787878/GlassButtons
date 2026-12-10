@@ -87,6 +87,17 @@ import com.gjr.liquid.component.FloatingBottomBar
 import com.gjr.liquid.component.FloatingBottomBarItem
 import com.gjr.liquid.component.LiquidBadge
 import com.gjr.liquid.component.LiquidBadgeColor
+import com.gjr.liquid.component.LiquidBottomSheet
+import com.gjr.liquid.component.LiquidCard
+import com.gjr.liquid.component.LiquidDialog
+import com.gjr.liquid.component.LiquidListItem
+import com.gjr.liquid.component.LiquidSearchField
+import com.gjr.liquid.component.LiquidSegmented
+import com.gjr.liquid.component.LiquidSwitch
+import com.gjr.liquid.component.LiquidTopBar
+import com.gjr.liquid.component.rememberWindowPosture
+import com.gjr.liquid.component.bottomOcclusion
+import com.gjr.liquid.component.endOcclusion
 import com.gjr.liquid.component.LiquidBadgeView
 import com.gjr.liquid.component.LiquidBottomBarWindowInsets
 import com.gjr.liquid.component.LiquidNavItem
@@ -118,10 +129,23 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             var light by remember { mutableStateOf(false) }
+            var rtl by remember { mutableStateOf(false) }
             COUITheme(colors = if (light) lightColorScheme() else darkColorScheme()) {
                 // 玻璃 token 跟着明暗自动切换，深浅两套默认值都在库里
                 GlassTheme {
-                    App(lightTheme = light, onLightThemeChange = { light = !light })
+                    // RTL 预览：真实环境由系统语言决定，这里给个开关方便验收镜像
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        androidx.compose.ui.platform.LocalLayoutDirection provides
+                            if (rtl) androidx.compose.ui.unit.LayoutDirection.Rtl
+                            else androidx.compose.ui.unit.LayoutDirection.Ltr,
+                    ) {
+                        App(
+                            lightTheme = light,
+                            onLightThemeChange = { light = !light },
+                            rtlPreview = rtl,
+                            onRtlPreviewChange = { rtl = !rtl },
+                        )
+                    }
                 }
             }
         }
@@ -165,6 +189,8 @@ private fun tabLabel(context: android.content.Context, index: Int): String =
 private fun App(
     lightTheme: Boolean = false,
     onLightThemeChange: () -> Unit = {},
+    rtlPreview: Boolean = false,
+    onRtlPreviewChange: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scheme = COUITheme.colorScheme
@@ -183,6 +209,9 @@ private fun App(
     var badgeAll by remember { mutableStateOf(false) }
     var hapticEnabled by remember { mutableStateOf(true) }
     var showMoreSheet by remember { mutableStateOf(false) }
+    // 每个 tab 独立页内栈：只记深度，够 demo 验收“切 tab 回来还在原层 / 返回先退栈”
+    val tabDepth = remember { androidx.compose.runtime.mutableStateMapOf<Int, Int>() }
+    val depth = tabDepth[selected] ?: 0
     var snackbar by remember { mutableStateOf<String?>(null) }
 
     // 每个 tab 独立滚动位置；切页保留，重按已选 tab 回顶。
@@ -248,6 +277,17 @@ private fun App(
 
     val visibleSelected = barLayout.slotIndexFor(selected)
 
+    androidx.activity.compose.BackHandler(enabled = depth > 0) {
+        tabDepth[selected] = (depth - 1).coerceAtLeast(0)
+    }
+    if (depth > 0) {
+        androidx.activity.compose.PredictiveBackHandler { progress ->
+            // 收完整个手势流再退栈；中途取消则什么都不做
+            progress.collect { }
+            tabDepth[selected] = (depth - 1).coerceAtLeast(0)
+        }
+    }
+
     LaunchedEffect(snackbar) {
         if (snackbar != null) {
             kotlinx.coroutines.delay(2000)
@@ -256,6 +296,7 @@ private fun App(
     }
 
     val wide = rememberIsWideScreenLayout()
+    val posture = rememberWindowPosture()
     val labelsVisible = rememberLiquidNavLabelsVisible()
     // 页面底部预留：底栏本体 + 外边距 + 系统手势条/键盘 inset，换掉原来的固定 132dp
     val contentBottomPadding = rememberBottomBarContentPadding()
@@ -282,8 +323,12 @@ private fun App(
                     tabCount = tabCount,
                     onTabCountChange = { setCount(it) },
                     scrollState = currentScroll,
-                    bottomPadding = 32.dp,
+                    bottomPadding = 32.dp + posture.bottomOcclusion,
                     onShowSnackbar = { snackbar = it },
+                    depth = depth,
+                    onPush = { tabDepth[selected] = depth + 1 },
+                    onPop = { tabDepth[selected] = (depth - 1).coerceAtLeast(0) },
+                    endPadding = posture.endOcclusion,
                 )
             }
         } else {
@@ -295,8 +340,12 @@ private fun App(
                     tabCount = tabCount,
                     onTabCountChange = { setCount(it) },
                     scrollState = currentScroll,
-                    bottomPadding = contentBottomPadding,
+                    bottomPadding = contentBottomPadding + posture.bottomOcclusion,
                     onShowSnackbar = { snackbar = it },
+                    depth = depth,
+                    onPush = { tabDepth[selected] = depth + 1 },
+                    onPop = { tabDepth[selected] = (depth - 1).coerceAtLeast(0) },
+                    endPadding = posture.endOcclusion,
                 )
 
                 FloatingBottomBar(
@@ -385,6 +434,8 @@ private fun App(
             onHapticChange = { hapticEnabled = it },
             lightTheme = lightTheme,
             onLightThemeChange = onLightThemeChange,
+            rtlPreview = rtlPreview,
+            onRtlPreviewChange = onRtlPreviewChange,
         )
 
         if (showMoreSheet) {
@@ -411,20 +462,29 @@ private fun PageHost(
     scrollState: ScrollState,
     bottomPadding: androidx.compose.ui.unit.Dp,
     onShowSnackbar: (String) -> Unit = {},
+    depth: Int = 0,
+    onPush: () -> Unit = {},
+    onPop: () -> Unit = {},
+    endPadding: androidx.compose.ui.unit.Dp = 0.dp,
 ) {
     // edge-to-edge 下内容会画到状态栏底下：顶部留 16dp + 状态栏 inset，别让标题压住系统图标
     val statusTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     Column(
         modifier = modifier
             .verticalScroll(scrollState)
-            .padding(start = 24.dp, end = 24.dp, top = 16.dp + statusTop, bottom = bottomPadding),
+            .padding(start = 24.dp, end = 24.dp + endPadding, top = 16.dp + statusTop, bottom = bottomPadding),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        when (selected) {
-            0 -> PageOne(tabCount, onTabCountChange)
-            1 -> PageTwo()
-            2 -> PageThree(onShowSnackbar)
-            else -> ExtraPage(selected)
+        if (depth > 0) {
+            // 页内二级：同一 tab 的栈里，返回先退它
+            DetailPage(depth = depth, onBack = onPop, onPush = onPush)
+        } else {
+            when (selected) {
+                0 -> PageOne(tabCount, onTabCountChange, onPush)
+                1 -> PageTwo()
+                2 -> PageThree(onShowSnackbar, onPush)
+                else -> ExtraPage(selected)
+            }
         }
     }
 }
@@ -434,7 +494,7 @@ private fun PageHost(
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun PageOne(tabCount: Int, onTabCountChange: (Int) -> Unit) {
+private fun PageOne(tabCount: Int, onTabCountChange: (Int) -> Unit, onPush: () -> Unit = {}) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     val scheme = COUITheme.colorScheme
@@ -479,10 +539,13 @@ private fun PageOne(tabCount: Int, onTabCountChange: (Int) -> Unit) {
         )
     }
 
-    // 二级界面
+    // 二级界面（独立 Activity）
     Capsule(text = Str.t(context, "open_second")) {
         context.startActivity(Intent(context, SecondActivity::class.java))
     }
+
+    // 页内二级（走 tab 自己的返回栈）
+    Capsule(text = Str.t(context, "detail")) { onPush() }
 
     // 切换语言
     Capsule(
@@ -626,7 +689,7 @@ private fun PageTwo() {
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun PageThree(onShowSnackbar: (String) -> Unit = {}) {
+private fun PageThree(onShowSnackbar: (String) -> Unit = {}, onPush: () -> Unit = {}) {
     val context = LocalContext.current
     val prefs = remember { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
 
@@ -652,6 +715,66 @@ private fun PageThree(onShowSnackbar: (String) -> Unit = {}) {
     LiquidInlineMessage(text = Str.t(context, "error_example"), tone = LiquidMessageTone.Error)
     LiquidInlineMessage(text = Str.t(context, "empty_state"), tone = LiquidMessageTone.Empty)
 
+    // —— 玻璃家族：卡片 / 列表项 / 开关 / 分段 / 搜索框 / 弹层 / 对话框 ——
+    Caption(Str.t(context, "family"))
+    LiquidTopBar(title = Str.t(context, "card_title"), subtitle = Str.t(context, "card_body"))
+
+    LiquidCard {
+        Text(Str.t(context, "card_body"), color = COUITheme.colorScheme.labelPrimary, fontSize = 14.sp)
+    }
+
+    LiquidListItem(
+        title = Str.t(context, "list_title"),
+        subtitle = Str.t(context, "list_sub"),
+        leading = { Icon(Icons.Filled.Star, contentDescription = null, tint = COUITheme.colorScheme.labelSecondary) },
+        trailing = { Text("›", color = COUITheme.colorScheme.labelSecondary, fontSize = 18.sp) },
+        onClick = { onShowSnackbar(Str.t(context, "snackbar_text")) },
+    )
+
+    var switchOn by remember { mutableStateOf(true) }
+    LiquidSwitch(
+        label = Str.t(context, "haptic"),
+        checked = switchOn,
+        onCheckedChange = { switchOn = it },
+    )
+
+    var segment by remember { mutableIntStateOf(0) }
+    LiquidSegmented(
+        options = listOf(Str.t(context, "state_normal"), Str.t(context, "state_disabled"), Str.t(context, "state_loading")),
+        selectedIndex = segment,
+        onSelected = { segment = it },
+    )
+
+    var query by remember { mutableStateOf("") }
+    LiquidSearchField(
+        query = query,
+        onQueryChange = { query = it },
+        placeholder = Str.t(context, "search_hint"),
+    )
+
+    var sheetVisible by remember { mutableStateOf(false) }
+    var dialogVisible by remember { mutableStateOf(false) }
+    LiquidGlassButton(text = Str.t(context, "open_sheet")) { sheetVisible = true }
+    LiquidGlassButton(text = Str.t(context, "open_dialog")) { dialogVisible = true }
+
+    LiquidBottomSheet(
+        visible = sheetVisible,
+        onDismiss = { sheetVisible = false },
+        title = Str.t(context, "sheet_title"),
+    ) {
+        Text(Str.t(context, "card_body"), color = COUITheme.colorScheme.labelSecondary, fontSize = 13.sp)
+        LiquidGlassButton(text = Str.t(context, "ok")) { sheetVisible = false }
+    }
+
+    LiquidDialog(
+        visible = dialogVisible,
+        onDismiss = { dialogVisible = false },
+        title = Str.t(context, "dialog_title"),
+    ) {
+        Text(Str.t(context, "card_body"), color = COUITheme.colorScheme.labelSecondary, fontSize = 13.sp)
+        LiquidGlassButton(text = Str.t(context, "ok")) { dialogVisible = false }
+    }
+
     Caption(Str.t(context, "nav3"))
     for (i in 1..10) {
         val key = "g10_$i"
@@ -665,6 +788,26 @@ private fun PageThree(onShowSnackbar: (String) -> Unit = {}) {
             prefs.edit().putBoolean(key, on).apply()
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// 页内二级（tab 返回栈）
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun DetailPage(depth: Int, onBack: () -> Unit, onPush: () -> Unit) {
+    val context = LocalContext.current
+    val scheme = COUITheme.colorScheme
+    Caption(Str.t(context, "detail") + " · $depth")
+    LiquidCard {
+        Text(
+            text = Str.t(context, "detail") + " · $depth",
+            color = scheme.labelPrimary,
+            fontSize = 15.sp,
+        )
+    }
+    LiquidGlassButton(text = Str.t(context, "back")) { onBack() }
+    LiquidGlassButton(text = Str.t(context, "detail")) { onPush() }
 }
 
 // ---------------------------------------------------------------------------
@@ -940,6 +1083,8 @@ private fun FloatingDebugPanel(
     onHapticChange: (Boolean) -> Unit,
     lightTheme: Boolean,
     onLightThemeChange: () -> Unit,
+    rtlPreview: Boolean,
+    onRtlPreviewChange: () -> Unit,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val scheme = COUITheme.colorScheme
@@ -1110,6 +1255,12 @@ private fun FloatingDebugPanel(
                     label = Str.t(context, "light"),
                     value = lightTheme,
                     onChange = { onLightThemeChange() },
+                )
+
+                DebugToggle(
+                    label = Str.t(context, "rtl"),
+                    value = rtlPreview,
+                    onChange = { onRtlPreviewChange() },
                 )
             }
         }

@@ -1,8 +1,7 @@
 package com.gjr.liquid.component
 
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -95,14 +94,20 @@ fun LiquidNavigationRail(
 ) {
     val scheme = COUITheme.colorScheme
     val tokens = LocalGlassTokens.current
+    // spring 可被打断：展开到一半再点收起不会“先走完再反向”
     val progress by animateFloatAsState(
         targetValue = if (expanded) 1f else 0f,
-        animationSpec = tween(durationMillis = animationDurationMillis, easing = LinearEasing),
+        animationSpec = spring(
+            dampingRatio = tokens.motionDampingRatio,
+            stiffness = tokens.motionStiffness,
+        ),
         label = "liquidRailProgress",
     )
     val railWidth = collapsedWidth + (expandedWidth - collapsedWidth) * progress
     val railScrollState = scrollState
     val density = LocalDensity.current
+    val isRtl = androidx.compose.ui.platform.LocalLayoutDirection.current ==
+        androidx.compose.ui.unit.LayoutDirection.Rtl
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val performHaptic: () -> Unit = {
         if (hapticFeedbackEnabled) {
@@ -123,6 +128,14 @@ fun LiquidNavigationRail(
     }
 
     Row(modifier = modifier) {
+        if (isRtl && showDivider) {
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .width(1.dp)
+                    .background(tokens.dividerColor),
+            )
+        }
         Column(
             modifier = Modifier
                 .fillMaxHeight()
@@ -141,7 +154,9 @@ fun LiquidNavigationRail(
                 contentAlignment = Alignment.CenterStart,
             ) {
                 PanelToggleGlyph(
-                    modifier = Modifier.padding(start = 16.dp).size(24.dp),
+                    modifier = Modifier
+                        .padding(start = if (isRtl) 0.dp else 16.dp, end = if (isRtl) 16.dp else 0.dp)
+                        .size(24.dp),
                     color = scheme.labelPrimary,
                 )
             }
@@ -178,7 +193,7 @@ fun LiquidNavigationRail(
                             },
                     ) {
                         RailItemContent(
-                            icon = item.icon,
+                            icon = if (isSelected) item.selectedIcon ?: item.icon else item.icon,
                             label = item.label,
                             progress = progress,
                             iconStartPx = iconStartPx,
@@ -187,12 +202,13 @@ fun LiquidNavigationRail(
                             badge = item.badge,
                             contentDescription = item.contentDescription,
                             showLabel = showLabels,
+                            isRtl = isRtl,
                         )
                     }
                 }
             }
         }
-        if (showDivider) {
+        if (!isRtl && showDivider) {
             Box(
                 modifier = Modifier
                     .fillMaxHeight()
@@ -215,6 +231,7 @@ private fun RailItemContent(
     badge: LiquidBadge?,
     contentDescription: String?,
     showLabel: Boolean = true,
+    isRtl: Boolean = false,
 ) {
     Layout(
         content = {
@@ -266,10 +283,18 @@ private fun RailItemContent(
                 progress,
             )
         } ?: 0f
+        // RTL：LTR 里算出来的 x 是“距左边”，镜像成“距右边”
+        fun mirror(x: Float, w: Int): Float = if (isRtl) width - x - w else x
         layout(constraints.maxWidth, constraints.maxHeight) {
-            iconPlaceable.place(iconX.roundToInt(), iconY.roundToInt())
+            iconPlaceable.place(
+                mirror(iconX, iconPlaceable.width).roundToInt(),
+                iconY.roundToInt(),
+            )
             if (textPlaceable != null) {
-                textPlaceable.place(textX.roundToInt(), textY.roundToInt())
+                textPlaceable.place(
+                    mirror(textX, textPlaceable.width).roundToInt(),
+                    textY.roundToInt(),
+                )
             }
             if (badgePlaceable != null) {
                 // 贴着图标右上角、略微上移；展开后跟到文字末尾。右边界夹在栏内，不越过下一项。
@@ -287,7 +312,10 @@ private fun RailItemContent(
                     (height - badgePlaceable.height) / 2f,
                     progress,
                 )
-                badgePlaceable.place(badgeX.roundToInt(), badgeY.roundToInt())
+                badgePlaceable.place(
+                    mirror(badgeX, badgePlaceable.width).roundToInt(),
+                    badgeY.roundToInt(),
+                )
             }
         }
     }
@@ -319,6 +347,8 @@ private fun PanelToggleGlyph(modifier: Modifier = Modifier, color: Color) {
 /** 侧栏的一个导航项。 */
 data class LiquidNavItem(
     val icon: ImageVector,
+    /** 选中时换用的 filled 版图标；不传就一直用 [icon]。 */
+    val selectedIcon: ImageVector? = null,
     val label: String,
     val badge: LiquidBadge? = null,
     val contentDescription: String? = null,

@@ -18,6 +18,18 @@
 | 避开手势条 / 键盘 | `rememberBottomBarContentPadding` | 页面底部预留高度 |
 | 手机 / 平板自动切换 | `rememberIsWideScreenLayout` | 带高度与宽高比二次判定 |
 | 大字号只留图标 | `rememberLiquidNavLabelsVisible` | fontScale > 1.3 时收起文字 |
+| 图标选中态要染色/换形 | `LiquidNavItem(selectedIcon = ...)` | 选中换另一个图标，未选中用 `icon` |
+| 深/浅两套高光强度 | `GlassTokens.specularAlpha` | 浅色主题默认 0.35 |
+| 折叠屏铰链不压内容 | `rememberWindowPosture()` | 取 `bottomOcclusion` / `endOcclusion` |
+| RTL 语言 | 无需额外代码 | 底栏 / 侧栏自动镜像 |
+| 卡片容器 | `LiquidCard` | 玻璃圆角卡片 |
+| 列表行 | `LiquidListItem` | 前导/标题/副标题/尾随 |
+| 开关 | `LiquidSwitch` | 带文字的玻璃开关行 |
+| 分段选择 | `LiquidSegmented` | 2~4 段胶囊切换 |
+| 搜索框 | `LiquidSearchField` | 带前置图标的玻璃输入 |
+| 顶部标题栏 | `LiquidTopBar` | 标题 + 副标题 + 右侧动作 |
+| 底部弹层 | `LiquidBottomSheet` | 遮罩 + 从底部升起 |
+| 对话框 | `LiquidDialog` | 居中玻璃卡 + 遮罩 |
 
 ## 1. 导航类
 
@@ -150,7 +162,54 @@ LiquidNavigationRail(showLabels = rememberLiquidNavLabelsVisible(), ...)
 - 页面底部别写死高度，统一用 `rememberBottomBarContentPadding()`。
 - 需要键盘也避让时：`FloatingBottomBar(windowInsets = LiquidBottomBarWindowInsets)`。
 
-## 8. 调用自检
+## 8. 玻璃家族（内容容器）
+
+统一用 `scheme.backgroundElevated` 作不透明底 + `tokens.strokeColor` 描边，深浅模式下都不会出现“纯白块”。
+
+```kotlin
+LiquidCard { Text("卡片内容") }
+
+LiquidListItem(
+    title = "通知",
+    subtitle = "每天 9:00",
+    leading = { Icon(Icons.Filled.Star, null) },
+    trailing = { Text("›") },
+    onClick = {},
+)
+
+var on by remember { mutableStateOf(true) }
+LiquidSwitch(label = "触觉反馈", checked = on, onCheckedChange = { on = it })
+
+LiquidSegmented(
+    options = listOf("普通", "禁用", "加载中"),
+    selectedIndex = i,
+    onSelected = { i = it },
+)
+
+LiquidSearchField(query = q, onQueryChange = { q = it }, placeholder = "搜索")
+
+LiquidTopBar(title = "设置", subtitle = "3 项", actions = { Icon(Icons.Filled.Settings, null) })
+
+LiquidBottomSheet(visible = v, onDismiss = { v = false }, title = "选择") { /* 内容 */ }
+LiquidDialog(visible = d, onDismiss = { d = false }, title = "确认") { /* 内容 */ }
+```
+
+- 八个组件都只吃 `modifier` + 内容参数，不依赖宿主页面结构，可单独塞进任何 `Column`。
+- 弹层类用 `visible` 驱动，遮罩点击回调 `onDismiss`，无模糊设备自动退化为实底。
+
+## 9. 折叠屏与 RTL
+
+```kotlin
+val posture = rememberWindowPosture()
+Column(modifier = Modifier.padding(bottom = posture.bottomOcclusion)) { /* … */ }
+Row(modifier = Modifier.padding(end = posture.endOcclusion)) { /* … */ }
+```
+
+- 横折（上下两屏）取 `bottomOcclusion`，竖折（左右两屏）取 `endOcclusion`，非折叠设备返回 `0.dp`。
+- RTL 不需要任何开关：底栏 item 顺序、侧栏图标/文字/徽标、分隔线位置全部按 `LocalLayoutDirection` 镜像。
+- 自定义 `CompositionLocalProvider(LocalLayoutDirection provides Rtl)` 即可预览。
+
+## 10. 调用自检
 
 `sample/src/main/java/com/gjr/sample/ApiSmokeTest.kt` 用最少参数把每个公开组件都调了一遍（只编译不运行）。
 改了公开签名先跑 `./gradlew :sample:compileReleaseKotlin`，这个文件会第一时间报错。
