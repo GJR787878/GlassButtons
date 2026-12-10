@@ -2,6 +2,9 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **Русский** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
+[![Build](https://github.com/GJR787878/GlassButtons/actions/workflows/build.yml/badge.svg)](https://github.com/GJR787878/GlassButtons/actions/workflows/build.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+
 > Requires commit `355b98c` or later: earlier revisions call `ScrollState.animateScrollTo`, which crashes under R8 (`Float cannot be cast to kotlin.Unit`) when the rail scrolls the selected item into view.
 
 Библиотека **жидкого стекла** для навигации на Android / Jetpack Compose: на телефоне это нижняя панель, которая преломляет содержимое под собой, на планшетах и развёрнутых складных устройствах — раскрывающаяся боковая панель. В комплекте набор стеклянных кнопок на чистом Java.

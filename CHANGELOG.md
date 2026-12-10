@@ -2,6 +2,11 @@
 
 ## 未发布
 
+### 工程化
+- 新增 `LICENSE`（Apache-2.0），8 个 README 加 Build / License 徽章
+- 新增 `.github/workflows/build.yml`：push / PR 自动 `:sample:assembleRelease`（JDK 17 + android-37 + build-tools 36），产出未签名 APK artifact，并顺带打印公开符号数
+- `v1.0.0` tag 从 `8f2f7e9` 移到发布提交，Release 的源码包与附件 APK 对齐
+
 ### 浅色模式对比度
 - 新增 `GlassTokens.surfaceColor`（深色 `#14FFFFFF` 级别的淡白、浅色 `Color.Black 6%`）与 `GlassTokens.contentSecondaryAlpha`（深色 0.60 / 浅色 0.75）
 - 新增 `glassContentSecondary(alpha)`：次要文字改为「主文字色降透明度」，不再直接用 `labelSecondary`（COUI 浅色主题下只有 #737373 左右，12–14sp 压在白底上糊成一片）

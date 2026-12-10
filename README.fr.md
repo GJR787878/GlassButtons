@@ -2,6 +2,9 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · **Français** · [Deutsch](README.de.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
+[![Build](https://github.com/GJR787878/GlassButtons/actions/workflows/build.yml/badge.svg)](https://github.com/GJR787878/GlassButtons/actions/workflows/build.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+
 > Requires commit `355b98c` or later: earlier revisions call `ScrollState.animateScrollTo`, which crashes under R8 (`Float cannot be cast to kotlin.Unit`) when the rail scrolls the selected item into view.
 
 Une bibliothèque de **navigation en verre liquide** pour Android / Jetpack Compose : sur téléphone, une barre inférieure qui réfracte le contenu situé derrière elle ; sur tablette et sur pliable déplié, un rail latéral dépliable. Un jeu de boutons en verre dépoli en Java pur est fourni avec.
