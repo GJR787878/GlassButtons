@@ -213,7 +213,10 @@ enum class LiquidMessageTone { Error, Info, Empty }
 
 - `LiquidBottomSheet` / `LiquidDialog` 自己开全屏窗口层（`usePlatformDefaultWidth = false`），
   遮罩铺满、弹层贴底 / 居中，**塞进任何 `Column` 都不会被父布局挤到屏幕中间**；点遮罩 = `onDismiss`。
-- 弹层内容过高时自己套 `verticalScroll`（组件不内置滚动），底部弹层已自带 `navigationBarsPadding()`。
+- 弹层内容过高时自己套 `verticalScroll`（组件不内置滚动），底部弹层已自带 `navigationBarsPadding()` 与 `imePadding()`。
+- 打开 / 关闭都有动画：遮罩 0→45% 淡入、底部弹层上移 120dp（spring 0.85/520），对话框 scale 0.92→1；关闭时先播 140~160ms 退场再销毁窗口。
+- 焦点隔离由独立 Dialog 窗口天然保证，TalkBack 不会跑到后面的页面。
+- `LiquidCard` / `LiquidListItem` 有 `onClick` 时带 `Role.Button` 并 `mergeDescendants`（读屏整行一句）；`LiquidSwitch` 用 `toggleable(role = Role.Switch)`；`LiquidSegmented` 每段 `Role.RadioButton` + `selected`。
 
 ## 4B. 折叠屏与姿态
 

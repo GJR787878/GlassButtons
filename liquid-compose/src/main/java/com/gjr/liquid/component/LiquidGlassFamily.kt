@@ -13,9 +13,25 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -67,9 +83,14 @@ fun LiquidCard(
             .background(scheme.backgroundElevated)
             .background(if (pressed) scheme.labelPrimary.copy(alpha = 0.07f) else Color.Transparent)
             .border(1.dp, tokens.strokeColor, shape)
+            .semantics(mergeDescendants = true) {}
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(interactionSource = interaction, indication = null) { onClick() }
+                    Modifier.clickable(
+                        interactionSource = interaction,
+                        indication = null,
+                        role = Role.Button,
+                    ) { onClick() }
                 } else Modifier
             )
             .padding(contentPadding),
@@ -102,9 +123,14 @@ fun LiquidListItem(
             .background(scheme.backgroundElevated)
             .background(if (pressed) scheme.labelPrimary.copy(alpha = 0.08f) else Color.Transparent)
             .border(1.dp, tokens.strokeColor, shape)
+            .semantics(mergeDescendants = true) {}
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(interactionSource = interaction, indication = null) { onClick() }
+                    Modifier.clickable(
+                        interactionSource = interaction,
+                        indication = null,
+                        role = Role.Button,
+                    ) { onClick() }
                 } else Modifier
             )
             .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -141,14 +167,23 @@ fun LiquidSwitch(
     val scheme = COUITheme.colorScheme
     val tokens = LocalGlassTokens.current
     val shape = RoundedCornerShape(16.dp)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(shape)
             .background(scheme.backgroundElevated)
+            .background(if (pressed) scheme.labelPrimary.copy(alpha = 0.06f) else Color.Transparent)
             .border(1.dp, tokens.strokeColor, shape)
-            .clickable(enabled = enabled) { onCheckedChange(!checked) }
+            .toggleable(
+                value = checked,
+                enabled = enabled,
+                role = Role.Switch,
+                interactionSource = interaction,
+                indication = null,
+            ) { onCheckedChange(it) }
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -209,6 +244,10 @@ fun LiquidSegmented(
                     .weight(1f)
                     .clip(RoundedCornerShape(11.dp))
                     .background(if (active) scheme.primary.copy(alpha = 0.22f) else Color.Transparent)
+                    .semantics {
+                        role = Role.RadioButton
+                        selected = active
+                    }
                     .clickable { onSelected(index) }
                     .padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center,
@@ -308,10 +347,25 @@ fun LiquidBottomSheet(
     maxWidth: Dp = 640.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (!visible) return
+    // 退场要先播完动画再销毁窗口，所以用 mounted 拖住；progress 同时驱动遮罩与位移
+    var mounted by remember { mutableStateOf(visible) }
+    val progress = remember { Animatable(if (visible) 1f else 0f) }
+    LaunchedEffect(visible) {
+        if (visible) {
+            mounted = true
+            progress.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 520f))
+        } else if (mounted) {
+            progress.animateTo(0f, tween(durationMillis = 160, easing = FastOutLinearInEasing))
+            mounted = false
+        }
+    }
+    if (!mounted) return
+
     val scheme = COUITheme.colorScheme
     val tokens = LocalGlassTokens.current
     val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+    val density = LocalDensity.current
+    val travelPx = with(density) { 120.dp.toPx() }
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -319,7 +373,7 @@ fun LiquidBottomSheet(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.45f))
+                .background(Color.Black.copy(alpha = 0.45f * progress.value))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -333,6 +387,9 @@ fun LiquidBottomSheet(
                     .widthIn(max = maxWidth)
                     .padding(horizontal = 12.dp)
                     .navigationBarsPadding()
+                    .imePadding()
+                    .offset { IntOffset(0, ((1f - progress.value) * travelPx).roundToInt()) }
+                    .graphicsLayer { alpha = 0.2f + 0.8f * progress.value }
                     .clip(shape)
                     .background(scheme.backgroundElevated)
                     .border(1.dp, tokens.strokeColor, shape)
@@ -362,7 +419,19 @@ fun LiquidDialog(
     maxWidth: Dp = 420.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    if (!visible) return
+    var mounted by remember { mutableStateOf(visible) }
+    val progress = remember { Animatable(if (visible) 1f else 0f) }
+    LaunchedEffect(visible) {
+        if (visible) {
+            mounted = true
+            progress.animateTo(1f, spring(dampingRatio = 0.85f, stiffness = 520f))
+        } else if (mounted) {
+            progress.animateTo(0f, tween(durationMillis = 140, easing = FastOutLinearInEasing))
+            mounted = false
+        }
+    }
+    if (!mounted) return
+
     val scheme = COUITheme.colorScheme
     val tokens = LocalGlassTokens.current
     val shape = RoundedCornerShape(22.dp)
@@ -373,19 +442,26 @@ fun LiquidDialog(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.45f))
+                .background(Color.Black.copy(alpha = 0.45f * progress.value))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClick = onDismiss,
                 )
-                .padding(24.dp),
+                .padding(24.dp)
+                .imePadding(),
             contentAlignment = Alignment.Center,
         ) {
             Column(
                 modifier = modifier
                     .fillMaxWidth()
                     .widthIn(max = maxWidth)
+                    .graphicsLayer {
+                        alpha = 0.2f + 0.8f * progress.value
+                        val s = 0.92f + 0.08f * progress.value
+                        scaleX = s
+                        scaleY = s
+                    }
                     .clip(shape)
                     .background(scheme.backgroundElevated)
                     .border(1.dp, tokens.strokeColor, shape)

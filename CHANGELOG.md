@@ -2,6 +2,11 @@
 
 ## 未发布
 
+### 弹层体验 / 键盘 / 无障碍
+- `LiquidBottomSheet` / `LiquidDialog` 增加开合动画（遮罩淡入、弹层上移 120dp、对话框 0.92→1 缩放），关闭先播退场再销毁窗口
+- 两个弹层加 `imePadding()`：弹层内输入时不被键盘压住；demo 页面同步加 `imePadding()`，MainActivity 改 `adjustResize`
+- 语义补齐：`LiquidCard` / `LiquidListItem` 带 `Role.Button` + `mergeDescendants`，`LiquidSwitch` 改 `toggleable(role = Role.Switch)` 并带按下态，`LiquidSegmented` 每段 `Role.RadioButton` + `selected`
+
 ### 导航完整性 / 视觉一致性
 - 每个 tab 独立返回栈：demo 新增 `tabDepth`，系统返回与预测返回手势都先退页内栈，切 tab 回来仍在原层
 - `LiquidNavigationRail` 全面 RTL：图标、文字、徽标坐标经 `mirror()` 镜像，分隔线与展开按钮按 start/end 换边

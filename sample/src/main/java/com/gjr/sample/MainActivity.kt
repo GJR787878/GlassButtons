@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -474,7 +475,9 @@ private fun PageHost(
     Column(
         modifier = modifier
             .verticalScroll(scrollState)
-            .padding(start = 24.dp, end = 24.dp + endPadding, top = 16.dp + statusTop, bottom = bottomPadding),
+            .padding(start = 24.dp, end = 24.dp + endPadding, top = 16.dp + statusTop, bottom = bottomPadding)
+            // 键盘弹起时页面整体上移，不再只靠底栏自己避让
+            .imePadding(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (depth > 0) {

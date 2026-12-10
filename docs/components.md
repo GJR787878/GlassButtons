@@ -195,6 +195,7 @@ LiquidDialog(visible = d, onDismiss = { d = false }, title = "确认") { /* 内�
 ```
 
 - 八个组件都只吃 `modifier` + 内容参数，不依赖宿主页面结构，可单独塞进任何 `Column`。
+- 弹层自带开合动画与焦点隔离；有 `onClick` 的卡片 / 列表项带 `Role.Button`，开关是 `Role.Switch`，分段是 `Role.RadioButton`，读屏可直接操作。
 - 弹层类用 `visible` 驱动，遮罩点击回调 `onDismiss`，无模糊设备自动退化为实底。
 
 ## 9. 折叠屏与 RTL
