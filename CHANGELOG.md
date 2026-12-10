@@ -24,6 +24,10 @@
 - demo：面板新增浅色开关；导航三页加入三态按钮、行内错误 / 空状态、底部提示条（用 `rememberBottomBarContentPadding` 定位）、数字输入框空值 / 越界校验
 
 ### 文档
+- 新增 `docs/components.md`：按 UI 类型（导航 / 角标 / 溢出 / 按钮三态 / 提示 / token / inset）索引，每条附最小可复制调用
+- 新增 `sample/.../ApiSmokeTest.kt`：编译期接口自检，公开组件全部用最少参数调一遍
+- 新增 `tools/api_surface.py`：列出 33 个顶层公开符号，可 `--check` 防误删
+- README 中英版增加“组件目录”入口，`AGENTS.md` 增加文档索引
 - 新增 `docs/api.md`（公共 API、接入端口、反例）与 `AGENTS.md`（仓库约定、构建、不变量、验证清单）
 - README 拆分为 8 种语言：English（默认）/ 简体中文 / Русский / Français / Deutsch / Español / Português / हिन्दी，顶部语言栏直达
 - 补充 GitHub topics、模块表中新增 `:sample`

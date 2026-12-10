@@ -31,6 +31,12 @@ Android / Jetpack Compose 的**液态玻璃导航**组件库：手机上是会�
 工具链：AGP 8.13.2 / Gradle 8.14.3 / compileSdk 37 / Kotlin 2.4.10 / Compose Multiplatform 1.11.1。
 `:glassbutton` minSdk 26；`:liquid-compose`、`:demo`、`:sample` minSdk 33（COUI 与 `RuntimeShader` 的下限）。
 
+## 组件目录
+
+- **[按 UI 类型索引的组件目录](docs/components.md)**：想做什么 → 用哪个组件，每条都给可直接复制的最小调用。
+- **[API 参考](docs/api.md)**：每个公开符号、参数语义与反例。
+- **[AGENTS.md](AGENTS.md)**：仓库地图、不变量与验证清单，给 AI Agent 看。
+
 ## 快速开始
 
 组件库未发布到 Maven，直接引入模块：

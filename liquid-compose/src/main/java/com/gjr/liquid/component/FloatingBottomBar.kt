@@ -95,6 +95,12 @@ import kotlin.math.roundToInt
 import kotlin.math.sign
 import kotlin.math.sin
 
+/**
+ * 底栏项在按压时的缩放曲线，默认恒为 1f。
+ *
+ * 内部会按指示器的 `pressProgress` 覆写它，实现“按下的那一项放大一点”；
+ * 只有在自定义 item 内容里需要跟随缩放时才直接读它。
+ */
 val LocalFloatingBottomBarTabScale = staticCompositionLocalOf { { 1f } }
 
 private val indicatorSpecular = Highlight(
@@ -161,6 +167,24 @@ private fun rememberGravityRotatedHighlight(base: Highlight, extraDegrees: Float
     }
 }
 
+/**
+ * 玻璃底栏里的一个导航项，必须作为 [FloatingBottomBar] 的 `content` 直接子项使用。
+ *
+ * 只声明语义（selected / Role.Tab / onClick）与键盘激活，**不挂 clickable**：
+ * 轻点由容器的拖拽手势统一识别，自己再叠 clickable 会双触发。
+ *
+ * ```kotlin
+ * FloatingBottomBarItem(selected = i == selected, onClick = { select(i) }) {
+ *     Icon(icon, contentDescription = label)
+ *     Text(label, fontSize = 11.sp)
+ * }
+ * ```
+ *
+ * @param selected 是否选中（决定指示器与语义）
+ * @param onClick 点击回调；同值重复点击也会回调（供“重按回顶”使用）
+ * @param modifier 额外修饰，常用 `defaultMinSize(minWidth = rememberBottomBarItemWidth(...))`
+ * @param content 项内容，通常是 `Icon` + `Text`（大字号时可只留图标）
+ */
 @Composable
 fun RowScope.FloatingBottomBarItem(
     selected: Boolean,
@@ -204,6 +228,29 @@ fun RowScope.FloatingBottomBarItem(
     )
 }
 
+/**
+ * 液态玻璃悬浮底栏（手机形态）。
+ *
+ * ```kotlin
+ * val backdrop = rememberLayerBackdrop { drawRect(bg); drawContent() }
+ * val layout = liquidNavLayout(items, maxVisible = 5, moreItem = more)
+ * FloatingBottomBar(
+ *     selectedIndex = layout.slotIndexFor(selected),
+ *     onSelected = { slot -> if (layout.slots[slot].isMore) openSheet() else select(layout.slots[slot].index) },
+ *     backdrop = backdrop,
+ *     tabsCount = layout.slots.size,
+ * ) { layout.slots.forEachIndexed { i, slot -> FloatingBottomBarItem(...) { ... } } }
+ * ```
+ *
+ * @param selectedIndex 当前**槽位**（不是真实下标），折叠时用 `layout.slotIndexFor(...)`
+ * @param onSelected 选中回调，参数是槽位；轻点与拖拽都走这里
+ * @param backdrop 背景采样源，必须包含页面内容，否则玻璃没有可模糊的东西
+ * @param tabsCount 槽位数量，必须与 `content` 里声明的 item 数一致
+ * @param isBlurEnabled 关掉后走“实底 + 描边”的降级外观（设备不支持模糊时同样自动降级）
+ * @param hapticFeedbackEnabled 选中时是否触发一次长按级触觉，默认开
+ * @param windowInsets 底栏需要避让的系统区域，默认只为导航栏让位；配键盘可传 `LiquidBottomBarWindowInsets`
+ * @param content 底栏项，必须用 [FloatingBottomBarItem]
+ */
 @Composable
 fun FloatingBottomBar(
     selectedIndex: Int,

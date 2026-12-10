@@ -9,7 +9,11 @@
 - `:sample` —— 名为 **Glass UI Demo** 的演示 App（包名 `com.gjr.sample`），用来验收组件行为，带一个可拖动的悬浮测试面板。
 - `glassbutton` / `demo` —— 历史遗留模块，除非明确要求不要动。
 
-公共 API 与接入方式见 [`docs/api.md`](docs/api.md)。
+公共 API 与接入方式：
+- [`docs/components.md`](docs/components.md) —— 按 UI 类型索引（导航 / 角标 / 溢出 / 按钮状态 / 提示 / token / inset），含最小调用
+- [`docs/api.md`](docs/api.md) —— 符号级签名、语义与反例
+- `sample/.../ApiSmokeTest.kt` —— 编译期接口自检，每个公开组件都用最少参数调一遍
+- `python3 tools/api_surface.py` —— 打印当前公开 API 面（33 个顶层符号）
 
 ## 2. 构建
 

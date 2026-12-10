@@ -31,6 +31,12 @@ The bar's drawing and motion are **ported as-is from [HSSkyBoy/AppMarket](https:
 Toolchain: AGP 8.13.2 / Gradle 8.14.3 / compileSdk 37 / Kotlin 2.4.10 / Compose Multiplatform 1.11.1.
 `:glassbutton` minSdk 26; `:liquid-compose`, `:demo` and `:sample` minSdk 33 (the floor of COUI and `RuntimeShader`).
 
+## Component catalog
+
+- **[Components by UI type](docs/components.md)** — pick a component by what you want to build (nav, badge, overflow, button states, messages, tokens, insets), each with a minimal call you can copy.
+- **[API reference](docs/api.md)** — every public symbol, parameter semantics and anti-patterns.
+- **[AGENTS.md](AGENTS.md)** — repo map, invariants and verification checklist for AI agents.
+
 ## Quick start
 
 The library is not on Maven yet — include the module:
