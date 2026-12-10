@@ -1,5 +1,13 @@
 // 根构建脚本：GlassButtons 玻璃拟态按钮组件库
+//
+// 工具链说明：
+//   - AGP 8.9.1 / Gradle 8.13 / compileSdk 35：为了能在同一仓库里承载 Compose 模块
+//   - Kotlin 2.4.10 + Compose 编译器插件：COUI 2.1.0 的元数据要求 stdlib 2.4.10
+//   - :glassbutton 模块仍然是纯 Java（无 androidx / 无 Compose 依赖），升级只影响构建
 plugins {
-    id 'com.android.application' version '8.2.0' apply false
-    id 'com.android.library' version '8.2.0' apply false
+    id 'com.android.application' version '8.9.1' apply false
+    id 'com.android.library' version '8.9.1' apply false
+    id 'org.jetbrains.kotlin.android' version '2.4.10' apply false
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.10' apply false
+    id 'org.jetbrains.compose' version '1.11.1' apply false
 }

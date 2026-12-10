@@ -1,16 +1,19 @@
 // 演示 App 模块
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'org.jetbrains.kotlin.plugin.compose'
+    id 'org.jetbrains.compose'
 }
 
 android {
     namespace 'com.gjr.glassbutton.demo'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.gjr.glassbutton.demo"
         minSdk 26
-        targetSdk 34
+        targetSdk 35
         versionCode 5
         versionName "1.4"
     }
@@ -42,6 +45,18 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
 dependencies {
     implementation project(':glassbutton')
+    // AppMarket 液态玻璃底栏（Compose 原样移植）
+    implementation project(':liquid-compose')
+    implementation compose.runtime
+    implementation compose.foundation
+    implementation compose.ui
+    implementation compose.material
 }
