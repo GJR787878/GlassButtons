@@ -1,5 +1,24 @@
 # 更新日志
 
+## v1.1.0 — 2026-12-10
+
+### 新增
+- **GlassLiquidNavBar**：液态玻璃导航栏，`GlassNavBar` 的子类，公开 API 完全一致，可原地替换
+  - 选中态改为一块连续胶囊浮层，切换时弹性滑动（`OvershootInterpolator`）
+  - 支持在导航栏上拖动胶囊跨项跳转：越界带橡皮筋阻尼，松手吸附最近项
+  - 双层玻璃：分层底板 + 更亮的小玻璃胶囊，选中图标轻微放大，强调色 ↔ 白色插值过渡
+  - 竖排侧栏同样支持，胶囊沿纵向滑动（平板左侧悬浮胶囊规则不变）
+  - 新增 `setTranslucency()` / `setDragEnabled()` / `setIndicatorInsetDp()` / `setShadowElevationDp()` / `setHapticEnabled()` / `setSelectedImmediate()`
+- **GlassLiquidSurfaceDrawable**：液态玻璃底板 Drawable，`STYLE_SURFACE` 与 `STYLE_INDICATOR` 两种形态
+  - 分层：双色渐变底、顶部高光、底部内阴影、渐变描边环、两端镜面收口、顶部细亮线
+
+### 变更
+- `GlassNavBar`：内部字段与 `getInner()` / `makeItemParams()` / `updateItemStyle()` / `applyGlassBackground()` 由 `private` 放宽为 `protected`，并新增 `getItemCount()`，便于子类复用（外部行为不变）
+
+### Demo
+- 新增「选项十一：液态玻璃导航」演示页（`LiquidNavActivity`）：4 项导航、通透/实心切换、拖动开关、圆角切换、密集文字背景观察通透感
+- Demo 版本 1.1 → 1.2（versionCode 2 → 3）
+
 ## v1.0 — 2026-10-03
 
 ### 修复

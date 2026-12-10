@@ -39,20 +39,20 @@ import java.util.List;
  */
 public class GlassNavBar extends FrameLayout {
 
-    private final List<View> mItemViews = new ArrayList<>();
-    private final List<ImageView> mIcons = new ArrayList<>();
-    private final List<TextView> mLabels = new ArrayList<>();
-    private int mSelectedIndex = -1;
+    protected final List<View> mItemViews = new ArrayList<>();
+    protected final List<ImageView> mIcons = new ArrayList<>();
+    protected final List<TextView> mLabels = new ArrayList<>();
+    protected int mSelectedIndex = -1;
     private OnItemSelectedListener mListener;
 
-    private float mCornerRadiusDp = 28f;
-    private float mHeightDp = 76f;
-    private float mSideWidthDp = 72f;
-    private float mLabelTextSizeSp = 12f;
-    private float mIconSizeDp = 24f;
-    private int mOrientation = LinearLayout.HORIZONTAL;
+    protected float mCornerRadiusDp = 28f;
+    protected float mHeightDp = 76f;
+    protected float mSideWidthDp = 72f;
+    protected float mLabelTextSizeSp = 12f;
+    protected float mIconSizeDp = 24f;
+    protected int mOrientation = LinearLayout.HORIZONTAL;
     /** 背景渐变：[靠屏幕外缘色, 靠内容侧色] */
-    private int[] mBgGradient = {0xF06A6A72, 0x882C2C2E};
+    protected int[] mBgGradient = {0xF06A6A72, 0x882C2C2E};
 
     public interface OnItemSelectedListener {
         void onItemSelected(int index);
@@ -88,7 +88,7 @@ public class GlassNavBar extends FrameLayout {
         addView(inner, innerParams);
     }
 
-    private LinearLayout getInner() {
+    protected LinearLayout getInner() {
         return (LinearLayout) findViewWithTag("glass_nav_inner");
     }
 
@@ -157,6 +157,11 @@ public class GlassNavBar extends FrameLayout {
         }
     }
 
+    /** 当前导航项数量。 */
+    public int getItemCount() {
+        return mItemViews.size();
+    }
+
     public int getSelectedIndex() {
         return mSelectedIndex;
     }
@@ -165,7 +170,7 @@ public class GlassNavBar extends FrameLayout {
         mListener = listener;
     }
 
-    private void updateItemStyle(int index, boolean selected) {
+    protected void updateItemStyle(int index, boolean selected) {
         View item = mItemViews.get(index);
         ImageView icon = mIcons.get(index);
         TextView label = mLabels.get(index);
@@ -248,7 +253,7 @@ public class GlassNavBar extends FrameLayout {
         requestLayout();
     }
 
-    private LinearLayout.LayoutParams makeItemParams() {
+    protected LinearLayout.LayoutParams makeItemParams() {
         LinearLayout.LayoutParams lp;
         if (mOrientation == LinearLayout.VERTICAL) {
             // 竖排侧栏：导航项等高均分容器高度
@@ -291,7 +296,7 @@ public class GlassNavBar extends FrameLayout {
         }
     }
 
-    private void applyGlassBackground() {
+    protected void applyGlassBackground() {
         float density = getResources().getDisplayMetrics().density;
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.RECTANGLE);

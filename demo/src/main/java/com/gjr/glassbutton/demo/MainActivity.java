@@ -195,6 +195,13 @@ public class MainActivity extends Activity {
                 startActivity(new Intent(MainActivity.this, SecondScreenActivity.class)));
         inner.addView(block(btnSecond));
 
+        inner.addView(label(L.t(this, "l11")));
+        GlassCapsuleButton btnLiquid = new GlassCapsuleButton(this);
+        btnLiquid.setText(L.t(this, "open_liquid"));
+        btnLiquid.setOnClickListener(v ->
+                startActivity(new Intent(MainActivity.this, LiquidNavActivity.class)));
+        inner.addView(block(btnLiquid));
+
         inner.addView(label(L.t(this, "l6")));
         btnLang = new GlassCapsuleButton(this);
         btnLang.setOnClickListener(v -> {

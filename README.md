@@ -45,8 +45,55 @@
 | `GlassCapsuleButton` | 玻璃胶囊按钮，支持 `setGlassSelected()` 切换选中态 |
 | `GlassRadioButton` | 玻璃胶囊单选按钮，去掉原生圆圈，兼容 RadioGroup |
 | `GlassNavBar` | 玻璃导航栏（底部横排 / 左侧竖排侧栏），支持图标+文字、选中高亮、点击回调 |
+| `GlassLiquidNavBar` | 液态玻璃导航栏：选中胶囊弹性滑动 + 可拖动 + 双层玻璃，API 与 `GlassNavBar` 一致 |
+| `GlassLiquidSurfaceDrawable` | 液态玻璃分层底板 Drawable（底板 / 指示器两种形态） |
 | `GlassButtonDrawable` | 底层玻璃背景 Drawable，可直接套用到任意 View |
 | `GlassButtonStyle` | 样式常量与工具方法 |
+
+## GlassLiquidNavBar 液态玻璃导航
+
+`GlassLiquidNavBar` 是 `GlassNavBar` 的子类：公开 API 完全一致，可原地替换，多了「会滑动的液态选中胶囊」。
+
+### 与 GlassNavBar 的差异
+
+| 特性 | `GlassNavBar` | `GlassLiquidNavBar` |
+|------|---------------|---------------------|
+| 选中态 | 每项自己一块淡白高亮，切换硬切 | 一块连续胶囊浮层，切换弹性滑动 |
+| 交互 | 只能点击 | 点击 + 在导航栏上拖动胶囊跨项（越界橡皮筋阻尼、松手吸附） |
+| 玻璃层次 | 单层（容器底板） | 双层：分层底板 + 更亮的小玻璃胶囊 |
+| 颜色过渡 | 直接切换 | 强调色 ↔ 白色插值过渡，选中图标轻微放大 |
+| 竖排侧栏 | 支持 | 支持，胶囊沿纵向滑动 |
+| 圆角 | 统一 | 底板用 `setCornerRadius()`，胶囊恒为全圆角 |
+
+### 用法（与 GlassNavBar 相同）
+
+```java
+GlassLiquidNavBar nav = new GlassLiquidNavBar(context);
+nav.addItem(icon1, "主页");
+nav.addItem(icon2, "发现");
+nav.addItem(icon3, "我的");
+nav.setSelected(0);
+nav.setOnItemSelectedListener(index -> { /* 切换页面 */ });
+
+// 平板上改为左侧竖排胶囊（胶囊自动纵向滑动）
+if (getResources().getConfiguration().smallestScreenWidthDp >= 600) {
+    nav.setOrientation(LinearLayout.VERTICAL);
+    nav.setSideWidthDp(76f);
+}
+
+// 「液态玻璃」开关关闭时退回接近实心的磨砂
+nav.setTranslucency(0.1f);    // 1 = 通透（默认），0 = 实心
+nav.setDragEnabled(false);    // 关闭拖动，只保留点击
+nav.setShadowElevationDp(10f);// 悬浮阴影，0 = 关闭
+```
+
+### 说明
+
+- **不模糊背景**：不使用 `setBackgroundBlurRadius()`（已知会闪退）、不做截屏采样、不用 `RenderEffect`；
+  通透感来自「双色渐变底 + 顶部高光 + 底部内阴影 + 渐变描边 + 两端镜面收口」的分层绘制，
+  因此任意 Android 版本行为一致，也不会因为模糊层级产生性能抖动。
+- 内容穿透可见：导航栏底板半透明，滚到导航栏下方的内容会隐约透出（Demo 用密集文字演示）。
+- 动画只在切换/拖动时运行，静止时零重绘。
 
 ## GlassNavBar 导航栏使用
 
@@ -300,7 +347,9 @@ GlassButtons/
 │       │   ├── GlassButtonStyle.java      # 样式常量与工具方法
 │       │   ├── GlassCapsuleButton.java    # 玻璃胶囊按钮
 │       │   ├── GlassRadioButton.java      # 玻璃单选按钮
-│       │   └── GlassNavBar.java           # 玻璃导航栏（底部横排/左侧竖排）
+│       │   ├── GlassNavBar.java           # 玻璃导航栏（底部横排/左侧竖排）
+│       │   ├── GlassLiquidNavBar.java     # 液态玻璃导航栏（滑动胶囊 + 拖动）
+│       │   └── GlassLiquidSurfaceDrawable.java # 液态玻璃分层底板
 │       └── res/values/attrs.xml           # XML 自定义属性
 ├── demo/                     # 演示 App（可独立编译安装）
 │   ├── build.gradle
