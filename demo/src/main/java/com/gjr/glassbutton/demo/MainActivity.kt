@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -50,7 +51,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,6 +63,9 @@ import com.gjr.liquid.component.FloatingBottomBar
 import com.gjr.liquid.component.FloatingBottomBarItem
 import io.github.suqi8.coui.kmp.blur.layerBackdrop
 import io.github.suqi8.coui.kmp.blur.rememberLayerBackdrop
+import io.github.suqi8.coui.kmp.basic.NavigationRail
+import io.github.suqi8.coui.kmp.basic.NavigationRailDisplayMode
+import io.github.suqi8.coui.kmp.basic.NavigationRailItem
 import io.github.suqi8.coui.kmp.theme.COUITheme
 import io.github.suqi8.coui.kmp.theme.LocalContentColor as CouiLocalContentColor
 import io.github.suqi8.coui.kmp.theme.darkColorScheme
@@ -102,74 +108,122 @@ private fun DemoApp() {
     // 底栏 tab 数量：3 / 4 / 5 即时切换，用来观察均分与指示器
     var tabCount by remember { mutableIntStateOf(3) }
     val tabs = demoTabs.take(tabCount)
+    val isWide = rememberIsWideScreen()
 
-    // 底板宽 = 各项宽度之和：按屏宽均分，保证 3/4/5 个 tab 都铺满同一宽度
-    val screenWidth = LocalConfiguration.current.screenWidthDp.dp
-    val itemMinWidth = (((screenWidth - 20.dp - 8.dp) / tabs.size)).coerceAtLeast(48.dp)
-
-    val backdrop = rememberLayerBackdrop {
-        drawRect(scheme.background)
-        drawContent()
+    fun pick(count: Int) {
+        tabCount = count
+        selected = selected.coerceAtMost(count - 1)
     }
 
-    Box(modifier = Modifier.fillMaxSize().background(scheme.background)) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .layerBackdrop(backdrop)
-                .verticalScroll(rememberScrollState())
-                .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = 132.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            when (selected) {
-                0 -> TabOne(
-                    tabCount = tabCount,
-                    onTabCountChange = {
-                        tabCount = it
-                        selected = selected.coerceAtMost(it - 1)
-                    },
-                )
-                1 -> TabTwo()
-                else -> TabThree()
+    if (isWide) {
+        // 平板 / 折叠屏：照 AppMarket 的设计，底部玻璃栏换成左侧 NavigationRail（图标 + 文字）
+        Row(modifier = Modifier.fillMaxSize().background(scheme.background)) {
+            NavigationRail(mode = NavigationRailDisplayMode.IconAndText) {
+                tabs.forEachIndexed { index, tab ->
+                    NavigationRailItem(
+                        selected = selected == index,
+                        onClick = { selected = index },
+                        icon = tab.icon,
+                        label = L.t(context, tab.key),
+                    )
+                }
             }
+            DemoContent(
+                modifier = Modifier.weight(1f).fillMaxHeight(),
+                selected = selected,
+                tabCount = tabCount,
+                onTabCountChange = { pick(it) },
+                bottomPadding = 32.dp,
+            )
+        }
+    } else {
+        // 手机：液态玻璃 FloatingBottomBar，底板宽 = 各项均分后的总和
+        val screenWidth = LocalConfiguration.current.screenWidthDp.dp
+        val itemMinWidth = (((screenWidth - 20.dp - 8.dp) / tabs.size)).coerceAtLeast(48.dp)
+
+        val backdrop = rememberLayerBackdrop {
+            drawRect(scheme.background)
+            drawContent()
         }
 
-        FloatingBottomBar(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(horizontal = 10.dp)
-                .padding(bottom = 16.dp),
-            selectedIndex = selected,
-            onSelected = { selected = it },
-            backdrop = backdrop,
-            tabsCount = tabs.size,
-            isBlurEnabled = true,
-        ) {
-            tabs.forEachIndexed { index, tab ->
-                FloatingBottomBarItem(
-                    modifier = Modifier.defaultMinSize(minWidth = itemMinWidth),
-                    selected = selected == index,
-                    onClick = { selected = index },
-                ) {
-                    val contentColor = CouiLocalContentColor.current
-                    Icon(
-                        modifier = Modifier.size(22.dp),
-                        imageVector = tab.icon,
-                        contentDescription = null,
-                        tint = contentColor,
-                    )
-                    Text(
-                        text = L.t(context, tab.key),
-                        fontSize = 11.sp,
-                        lineHeight = 14.sp,
-                        maxLines = 1,
-                        softWrap = false,
-                        color = contentColor,
-                    )
+        Box(modifier = Modifier.fillMaxSize().background(scheme.background)) {
+            DemoContent(
+                modifier = Modifier.fillMaxSize().layerBackdrop(backdrop),
+                selected = selected,
+                tabCount = tabCount,
+                onTabCountChange = { pick(it) },
+                bottomPadding = 132.dp,
+            )
+
+            FloatingBottomBar(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(horizontal = 10.dp)
+                    .padding(bottom = 16.dp),
+                selectedIndex = selected,
+                onSelected = { selected = it },
+                backdrop = backdrop,
+                tabsCount = tabs.size,
+                isBlurEnabled = true,
+            ) {
+                tabs.forEachIndexed { index, tab ->
+                    FloatingBottomBarItem(
+                        modifier = Modifier.defaultMinSize(minWidth = itemMinWidth),
+                        selected = selected == index,
+                        onClick = { selected = index },
+                    ) {
+                        val contentColor = CouiLocalContentColor.current
+                        Icon(
+                            modifier = Modifier.size(22.dp),
+                            imageVector = tab.icon,
+                            contentDescription = null,
+                            tint = contentColor,
+                        )
+                        Text(
+                            text = L.t(context, tab.key),
+                            fontSize = 11.sp,
+                            lineHeight = 14.sp,
+                            maxLines = 1,
+                            softWrap = false,
+                            color = contentColor,
+                        )
+                    }
                 }
             }
         }
     }
+}
+
+/** 页面内容本体：手机和平板共用，只改导航部分，内容一行没动。 */
+@Composable
+private fun DemoContent(
+    modifier: Modifier,
+    selected: Int,
+    tabCount: Int,
+    onTabCountChange: (Int) -> Unit,
+    bottomPadding: androidx.compose.ui.unit.Dp,
+) {
+    Column(
+        modifier = modifier
+            .verticalScroll(rememberScrollState())
+            .padding(start = 24.dp, end = 24.dp, top = 48.dp, bottom = bottomPadding),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        when (selected) {
+            0 -> TabOne(tabCount = tabCount, onTabCountChange = onTabCountChange)
+            1 -> TabTwo()
+            else -> TabThree()
+        }
+    }
+}
+
+private val WideScreenMinWidth = 600.dp
+
+/** 与 AppMarket 一致：窗口宽 ≥ 600dp 视为平板/折叠屏展开态。 */
+@Composable
+private fun rememberIsWideScreen(): Boolean {
+    val containerSize = LocalWindowInfo.current.containerSize
+    return with(LocalDensity.current) { containerSize.width.toDp() } >= WideScreenMinWidth
 }
 
 // ---------------------------------------------------------------------------
