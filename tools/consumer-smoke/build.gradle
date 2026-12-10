@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+    id 'org.jetbrains.kotlin.android' version '2.4.10'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.10'
+}
+
+android {
+    namespace 'com.gjr.consumer'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'com.gjr.consumer'
+        minSdk 33
+        targetSdk 37
+        versionCode 1
+        versionName '1.0'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        compose true
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
+dependencies {
+    implementation 'com.github.GJR787878:liquid-compose:1.0.0'
+    // 图标不在库的 api 依赖里，消费者自己按需加
+    implementation 'androidx.compose.material:material-icons-core:1.7.8'
+}

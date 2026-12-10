@@ -1,0 +1,20 @@
+// 独立的「消费者」冒烟工程：只通过 Maven 坐标依赖 com.github.GJR787878:liquid-compose，
+// 用来验证别人 clone 之后能不能真正接入，而不是只能在仓库内做源码级联调。
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        mavenLocal()
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = 'consumer-smoke'

@@ -12,5 +12,7 @@ local.properties
 # 新模块的构建产物不入库
 /sample/build
 
-# 所有模块的构建产物都不入库
-*/build/
+# 所有模块的构建产物都不入库（含 tools/consumer-smoke 这类二级目录）
+**/build/
+**/.gradle/
+**/.kotlin/

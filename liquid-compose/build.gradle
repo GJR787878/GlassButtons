@@ -11,6 +11,7 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id 'org.jetbrains.kotlin.plugin.compose'
     id 'org.jetbrains.compose'
+    id 'maven-publish'
 }
 
 android {
@@ -24,6 +25,12 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+
+    publishing {
+        singleVariant('release') {
+            withSourcesJar()
+        }
     }
 }
 
@@ -44,4 +51,18 @@ dependencies {
     api 'io.github.suqi8.coui.kmp:coui-ui:2.1.0'
     // 折叠屏 / 平板形态判断（rememberIsWideScreenLayout）
     api 'androidx.window:window:1.5.0'
+}
+
+// JitPack 发布配置：version 由 JitPack 注入（= git tag），本地 publishToMavenLocal 时用 1.0.0
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                groupId = 'com.github.GJR787878'
+                artifactId = 'liquid-compose'
+                version = project.findProperty('VERSION_NAME') ?: '1.0.0'
+                from components.release
+            }
+        }
+    }
 }

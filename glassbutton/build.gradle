@@ -35,6 +35,7 @@ afterEvaluate {
             release(MavenPublication) {
                 groupId = 'com.github.GJR787878'
                 artifactId = 'GlassButtons'
+                version = project.findProperty('VERSION_NAME') ?: '1.0.0'
                 from components.release
             }
         }

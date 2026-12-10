@@ -3,6 +3,11 @@
 ## 未发布
 
 ### 工程化
+- `:liquid-compose` 加 `maven-publish`（`com.github.GJR787878:liquid-compose`，含 sources jar），`:glassbutton` 补 version；此前只有纯 Java 模块能发，主体模块发不出去
+- 新增 `tools/consumer-smoke`：独立 Gradle 工程，只用 Maven 坐标依赖已发布 AAR 并编译一段真实调用，验证「别人能不能接」
+- 新增 `docs/integration.md`：消费者坐标、minSdk 33 / compileSdk 37 / Kotlin 2.4.10 / `android.useAndroidX` 等硬性要求
+- CI 增加 `consumer-smoke` job（publishToMavenLocal → 构建消费者工程）
+- `.gitignore` 的 `*/build/` 只匹配一层，改成 `**/build/`（否则 `tools/consumer-smoke/build` 会被误提交）
 - 新增 `LICENSE`（Apache-2.0），8 个 README 加 Build / License 徽章
 - 新增 `.github/workflows/build.yml`：push / PR 自动 `:sample:assembleRelease`（JDK 17 + android-37 + build-tools 36），产出未签名 APK artifact，并顺带打印公开符号数
 - `v1.0.0` tag 从 `8f2f7e9` 移到发布提交，Release 的源码包与附件 APK 对齐

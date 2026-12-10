@@ -56,3 +56,49 @@ jobs:
           path: sample/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14
+
+  consumer-smoke:
+    name: consumer (mavenLocal)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Locate preinstalled Android SDK
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ ! -d "$SDK_ROOT" ]; then
+            echo "no preinstalled SDK at $SDK_ROOT" >&2
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+
+      - name: Install SDK platform / build-tools
+        run: |
+          SDKMGR="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-37.0" "build-tools;36.0.0"
+          ln -sfn "$ANDROID_HOME/platforms/android-37.0" "$ANDROID_HOME/platforms/android-37"
+
+      - name: Publish library to mavenLocal
+        run: ./gradlew :liquid-compose:publishToMavenLocal --no-daemon
+
+      - name: Build consumer project against published AAR
+        working-directory: tools/consumer-smoke
+        run: ../../gradlew assembleDebug --no-daemon
+
+      - name: Upload consumer APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: consumer-smoke-apk
+          path: tools/consumer-smoke/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
