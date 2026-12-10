@@ -265,6 +265,9 @@ public class GlassLiquidNavBar extends GlassNavBar {
         if (mPlateDrawable != null) {
             mPlateDrawable.setBackdrop(this, source);
         }
+        if (mIndicatorDrawable != null) {
+            mIndicatorDrawable.setBackdrop(mIndicatorView, source);
+        }
         invalidate();
     }
 
@@ -308,6 +311,9 @@ public class GlassLiquidNavBar extends GlassNavBar {
         mPlateDrawable.setBackdrop(this, mBackdropSource);
         if (mIndicatorDrawable != null) {
             mIndicatorDrawable.setAccentColor(GlassButtonStyle.getAccentColor());
+            mIndicatorDrawable.setBackdrop(mIndicatorView, mBackdropSource);
+            // 原版指示器：refractionHeight 10dp / amount 14dp / depthEffect / 色散 0.5
+            mIndicatorDrawable.setRefraction(10f, 14f, true, 0.5f);
         }
         setBackground(mPlateDrawable);
     }

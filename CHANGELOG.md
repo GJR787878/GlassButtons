@@ -1,5 +1,22 @@
 # 更新日志
 
+## v1.1.2 — 2026-12-10
+
+### 新增（把原版的着色器直接搬过来了）
+- **`GlassLensShader`**：圆角矩形折射 AGSL 着色器，源码原样移植自
+  Kyant0/AndroidLiquidGlass（Apache-2.0）→ AppMarket `liquid/Lens.kt`
+  - 包含圆角矩形 SDF、圆形映射位移、`depthEffect` 深度折射、`chromaticAberration` 七通道色散
+  - 用 framework 自带的 `RuntimeShader` + `RenderEffect.createRuntimeShaderEffect(shader, "content")` 落地，
+    不依赖 Compose / COUI，纯 Android API（33+）
+- 渲染链路现在是三层：内容 →（提饱和 + 高斯模糊）→（AGSL 折射）→ 胶囊裁切
+  - 底板用 `refractionHeight 24dp / amount 24dp`，与原版一致
+  - 选中胶囊用 `10dp / 14dp + depthEffect + 色散 0.5`，与原版指示器参数一致
+  - 指示器也参与背景采样，所以胶囊内部是「被放大/弯折的内容」，不再是半透明色块
+- `setLensEnabled()` / `setRefraction(heightDp, amountDp, depth, chroma)` 可关可调
+
+### 说明
+- 折射需要 API 33+；31–32 只有模糊，31 以下回退渐变玻璃，均不会崩
+
 ## v1.1.1 — 2026-12-10
 
 ### 修复（视觉还原度）

@@ -73,6 +73,17 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
     private float mEffectBlurPx = -1f;
     private float mEffectSaturation = -1f;
 
+    // ---- 折射着色器（AGSL，API 33+） ----
+    private boolean mLensEnabled = true;
+    private float mRefractionHeightDp = 24f;
+    private float mRefractionAmountDp = 24f;
+    private float mChromaticAberration = 0f;
+    private boolean mDepthEffect = false;
+    private GlassLensShader mLens;
+    private float mLensChroma = -1f;
+    private RenderNode mLensNode;
+    private RenderEffect mLensEffect;
+
     public GlassLiquidSurfaceDrawable(float radiusPx) {
         this(radiusPx, STYLE_SURFACE);
     }
@@ -150,6 +161,28 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
         invalidateSelf();
     }
 
+    /** 关闭/开启边缘折射（默认开启，API 33+ 生效）。 */
+    public void setLensEnabled(boolean enabled) {
+        mLensEnabled = enabled;
+        invalidateSelf();
+    }
+
+    /**
+     * 边缘折射参数，对应原版 lens(refractionHeight, refractionAmount, depthEffect, chromaticAberration)。
+     *
+     * @param heightDp 折射影响高度（越大边缘越厚）
+     * @param amountDp 折射位移量（越大弯折越强）
+     * @param depth    是否叠加向心深度折射
+     * @param chroma   色散强度，>0 时边缘出现彩虹色边
+     */
+    public void setRefraction(float heightDp, float amountDp, boolean depth, float chroma) {
+        mRefractionHeightDp = heightDp;
+        mRefractionAmountDp = amountDp;
+        mDepthEffect = depth;
+        mChromaticAberration = Math.max(0f, chroma);
+        invalidateSelf();
+    }
+
     /** 玻璃色覆盖层（ARGB），默认 35% 白。 */
     public void setTintColor(int tintColor) {
         mTintColor = tintColor;
@@ -168,12 +201,14 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
         float radius = Math.min(mRadiusPx, Math.min(mRect.width(), mRect.height()) / 2f);
         mPath.addRoundRect(mRect, radius, radius, Path.Direction.CW);
 
-        boolean sampled = mStyle == STYLE_SURFACE && drawBackdrop(canvas);
+        boolean sampled = drawBackdrop(canvas);
         if (sampled) {
             int save = canvas.save();
             canvas.clipPath(mPath);
             mTintPaint.setShader(null);
-            mTintPaint.setColor(applyTintAlpha(mTintColor));
+            mTintPaint.setColor(mStyle == STYLE_INDICATOR
+                    ? withAlpha(0xFFFFFFFF, 0.10f)   // 指示器：只压 10% 白，保持透镜通透
+                    : applyTintAlpha(mTintColor));
             canvas.drawRect(mRect, mTintPaint);
             drawTopGlint(canvas);
             drawInnerShadow(canvas);
@@ -225,14 +260,49 @@ public class GlassLiquidSurfaceDrawable extends Drawable {
             mNode.endRecording();
             mNode.setRenderEffect(buildEffect());
 
+            RenderNode output = mLensEnabled
+                    ? applyLens(width, height)
+                    : null;
+            if (output == null) output = mNode;
+
             int save = canvas.save();
             canvas.clipPath(mPath);
-            canvas.drawRenderNode(mNode);
+            canvas.drawRenderNode(output);
             canvas.restoreToCount(save);
             return true;
         } catch (Throwable ignored) {
             return false;
         }
+    }
+
+    /**
+     * 在模糊结果上再套一层 AGSL 折射：把「模糊节点」录进第二张 RenderNode，
+     * 用圆角矩形折射着色器采样，得到被压弯的透镜边缘（原版镜头感的来源）。
+     *
+     * @return 带折射效果的第二张节点；当前系统不支持时返回 null
+     */
+    private RenderNode applyLens(int width, int height) {
+        if (!GlassLensShader.isSupported()) return null;
+        if (mLens == null || mLensChroma != mChromaticAberration) {
+            mLens = GlassLensShader.create(mChromaticAberration);
+            mLensChroma = mChromaticAberration;
+            mLensEffect = null;
+            if (mLens == null) return null;
+        }
+        float density = mHost.getResources().getDisplayMetrics().density;
+        float radius = Math.min(mRadiusPx, Math.min(width, height) / 2f);
+        if (mLensNode == null) mLensNode = new RenderNode("glass-lens");
+        mLensNode.setPosition(0, 0, width, height);
+        android.graphics.RecordingCanvas record = mLensNode.beginRecording(width, height);
+        record.drawRenderNode(mNode);
+        mLensNode.endRecording();
+        mLens.setUniforms(width, height, radius,
+                Math.max(0.001f, mRefractionHeightDp * density),
+                mRefractionAmountDp * density,
+                mDepthEffect, mChromaticAberration);
+        if (mLensEffect == null) mLensEffect = mLens.createEffect();
+        mLensNode.setRenderEffect(mLensEffect);
+        return mLensNode;
     }
 
     private RenderEffect buildEffect() {

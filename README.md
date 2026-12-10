@@ -46,7 +46,8 @@
 | `GlassRadioButton` | 玻璃胶囊单选按钮，去掉原生圆圈，兼容 RadioGroup |
 | `GlassNavBar` | 玻璃导航栏（底部横排 / 左侧竖排侧栏），支持图标+文字、选中高亮、点击回调 |
 | `GlassLiquidNavBar` | 液态玻璃导航栏：选中胶囊弹性滑动 + 可拖动 + 双层玻璃 + 真实背景模糊采样，API 与 `GlassNavBar` 一致 |
-| `GlassLiquidSurfaceDrawable` | 液态玻璃分层底板 Drawable（底板 / 指示器两种形态） |
+| `GlassLiquidSurfaceDrawable` | 液态玻璃底板 Drawable（底板 / 指示器两种形态，含背景采样与折射链路） |
+| `GlassLensShader` | 圆角矩形折射 AGSL 着色器（移植自 Kyant0/AndroidLiquidGlass，Apache-2.0） |
 | `GlassButtonDrawable` | 底层玻璃背景 Drawable，可直接套用到任意 View |
 | `GlassButtonStyle` | 样式常量与工具方法 |
 
