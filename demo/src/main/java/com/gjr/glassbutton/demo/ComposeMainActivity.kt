@@ -1,8 +1,10 @@
 package com.gjr.glassbutton.demo
 
-import android.app.Activity
 import android.content.Intent
+import android.widget.TextView
+import java.io.File
 import android.os.Bundle
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -57,10 +59,32 @@ import io.github.suqi8.coui.kmp.theme.darkColorScheme
  * 页面内容刻意做成和 AppMarket「更新」页同构（深色底 + 卡片列表），
  * 这样玻璃背后有亮色卡片，能直接看出背景模糊 / 折射是否生效。
  */
-class ComposeMainActivity : Activity() {
+class ComposeMainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // 上一个进程崩过就把栈直接贴在屏幕上（截图即可定位，不用连电脑抓 logcat）
+        val crashFile = File(filesDir, "last_crash.txt")
+        if (crashFile.exists()) {
+            val trace = runCatching { crashFile.readText() }.getOrDefault("")
+            crashFile.delete()
+            setContentView(
+                TextView(this).apply {
+                    text = trace
+                    textSize = 10f
+                    setTextIsSelectable(true)
+                    setPadding(24, 96, 24, 24)
+                },
+            )
+            return
+        }
+        val previous = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { thread, error ->
+            runCatching { crashFile.writeText(error.stackTraceToString()) }
+            previous?.uncaughtException(thread, error)
+        }
+
         val view = ComposeView(this).apply {
             setViewCompositionStrategy(
                 ViewCompositionStrategy.DisposeOnDetachedFromWindowOrReleasedFromPool,
