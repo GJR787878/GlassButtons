@@ -2,6 +2,8 @@
 
 [English](README.md) · **简体中文** · [Русский](README.ru.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
+> 需 `355b98c` 及之后的提交：更早的版本在侧栏把选中项滚入视野时调用 `ScrollState.animateScrollTo`，release + R8 下会抛 `Float cannot be cast to kotlin.Unit` 崩溃。
+
 Android / Jetpack Compose 的**液态玻璃导航**组件库：手机上是会折射页面内容的玻璃底栏，平板与折叠屏展开后自动换成可展开的侧边栏。另附一套纯 Java 的玻璃拟态按钮组件。
 
 底栏的绘制与动效**原样移植自 [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)**（Apache-2.0），没有自造着色器，也没有重写手势。

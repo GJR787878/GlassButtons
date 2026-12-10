@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Português](README.pt.md) · **हिन्दी**
 
+> Requires commit `355b98c` or later: earlier revisions call `ScrollState.animateScrollTo`, which crashes under R8 (`Float cannot be cast to kotlin.Unit`) when the rail scrolls the selected item into view.
+
 Android / Jetpack Compose के लिए **लिक्विड ग्लास नेविगेशन** लाइब्रेरी: फ़ोन पर यह नीचे की बार है जो पीछे की सामग्री को रिफ़्रैक्ट करती है, टैबलेट और खुले फ़ोल्डेबल पर यह खुलने वाली साइड रेल बन जाती है। साथ में शुद्ध Java में ग्लास बटन का सेट भी है।
 
 बार की ड्रॉइंग और एनिमेशन **[HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)** (Apache-2.0) से जैसे-के-तैसे पोर्ट किए गए हैं — कोई खुद का शेडर नहीं, कोई नया जेस्चर नहीं।

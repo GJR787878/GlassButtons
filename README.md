@@ -2,6 +2,8 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
+> Requires commit `355b98c` or later: earlier revisions call `ScrollState.animateScrollTo`, which crashes under R8 (`Float cannot be cast to kotlin.Unit`) when the rail scrolls the selected item into view.
+
 A **liquid glass navigation** library for Android / Jetpack Compose: on phones it is a bottom bar that refracts the content behind it, on tablets and unfolded foldables it turns into an expandable side rail. A set of pure-Java glassmorphism buttons ships with it.
 
 The bar's drawing and motion are **ported as-is from [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)** (Apache-2.0). No hand-rolled shaders, no re-invented gestures.

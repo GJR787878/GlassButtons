@@ -53,6 +53,7 @@ export JAVA_HOME=/path/to/jdk17 ANDROID_HOME=/path/to/android-sdk
 8. **底部留白走 `rememberBottomBarContentPadding()`**：库内底栏自己 `windowInsetsPadding`，页面再写死 padding 会双重留白或被手势条压住。
 9. **尺寸 / 动效 / 透明度只从 `LocalGlassTokens` 取**：组件里不要再写死 64dp / 280ms / 0.4f，否则换主题就漏改。
 10. **宽屏判定带二次条件**（`LiquidWideScreenMinHeight` / `LiquidWideScreenMaxAspectRatio`）：只按宽度会把横屏手机判成平板。
+11. **禁止调用 `ScrollState.animateScrollTo` / `animateScrollBy`**：这类 suspend 函数声明返回 `Unit`，函数体末尾却是返回动画结果的 `animate(...)`，release + R8 内联后 `Unit` 转换丢失，恢复协程时抛 `ClassCastException: Float cannot be cast to kotlin.Unit`（已实测，重按已选 tab 回顶 100% 复现）。库内统一用 `ScrollState.smoothScrollTo(target, durationMillis)`；新增的 `suspend` 函数若让 lambda 收尾，也要显式 `Unit`。
 
 ## 5. 常见改动的正确姿势
 

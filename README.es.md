@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · **Español** · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
+> Requires commit `355b98c` or later: earlier revisions call `ScrollState.animateScrollTo`, which crashes under R8 (`Float cannot be cast to kotlin.Unit`) when the rail scrolls the selected item into view.
+
 Una biblioteca de **navegación de cristal líquido** para Android / Jetpack Compose: en el móvil es una barra inferior que refracta el contenido de detrás; en tabletas y plegables desplegados pasa a ser un raíl lateral desplegable. Incluye un conjunto de botones de cristal en Java puro.
 
 El dibujo y las animaciones de la barra están **portados tal cual desde [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket)** (Apache-2.0). Sin shaders reescritos ni gestos reinventados.

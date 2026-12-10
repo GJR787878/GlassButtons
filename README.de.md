@@ -2,6 +2,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Русский](README.ru.md) · [Français](README.fr.md) · **Deutsch** · [Español](README.es.md) · [Português](README.pt.md) · [हिन्दी](README.hi.md)
 
+> Requires commit `355b98c` or later: earlier revisions call `ScrollState.animateScrollTo`, which crashes under R8 (`Float cannot be cast to kotlin.Unit`) when the rail scrolls the selected item into view.
+
 Eine Bibliothek für **Liquid-Glass-Navigation** für Android / Jetpack Compose: auf dem Smartphone eine untere Leiste, die den Inhalt dahinter bricht, auf Tablets und aufgeklappten Foldables eine ausklappbare Seitenleiste. Dazu kommt ein Satz Glas-Buttons in reinem Java.
 
 Zeichnung und Bewegung der Leiste sind **unverändert aus [HSSkyBoy/AppMarket](https://github.com/HSSkyBoy/AppMarket) übernommen** (Apache-2.0). Keine selbstgebauten Shader, keine neu erfundenen Gesten.
