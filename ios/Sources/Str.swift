@@ -1,0 +1,112 @@
+import Foundation
+
+/// 八语文案表，与 Android `Str.kt` 一一对应（English 为 0，其次 zh/ru/fr/de/es/pt/hi）。
+/// 缺失的 key 原样返回 key，和 Android 版行为一致。
+enum Str {
+    static let count = 8
+    static let langNames = ["English", "简体中文", "Русский", "Français", "Deutsch", "Español", "Português", "हिन्दी"]
+    private static let table: [String: [String]] = [
+        "back": ["Back", "返回", "Назад", "Retour", "Zurück", "Volver", "Voltar", "वापस"],
+        "badge": ["Badge", "徽标", "Значок", "Badge", "Badge", "Insignia", "Selo", "बैज"],
+        "badge_count": ["Count", "数字", "Число", "Nombre", "Zahl", "Número", "Número", "संख्या"],
+        "badge_dot": ["Dot", "红点", "Точка", "Point", "Punkt", "Punto", "Ponto", "बिंदु"],
+        "badge_none": ["None", "无", "Нет", "Aucun", "Keiner", "Ninguna", "Nenhum", "कोई नहीं"],
+        "badge_text": ["Text", "文本", "Текст", "Texte", "Text", "Texto", "Texto", "पाठ"],
+        "ball": ["UI", "测", "UI", "UI", "UI", "UI", "UI", "UI"],
+        "cancel": ["Cancel", "取消", "Отмена", "Annuler", "Abbrechen", "Cancelar", "Cancelar", "रद्द करें"],
+        "card_body": ["Glass surface for grouping content", "用于承载分组内容的玻璃底板", "Стеклянная подложка для группировки", "Surface en verre pour regrouper", "Glasfläche zum Gruppieren", "Superficie de vidrio para agrupar", "Superfície de vidro para agrupar", "सामग्री समूहित करने की काँच सतह"],
+        "card_title": ["Card", "卡片", "Карточка", "Carte", "Karte", "Tarjeta", "Cartão", "कार्ड"],
+        "check": ["Check for updates", "检查更新", "Проверить обновления", "Vérifier les mises à jour", "Nach Updates suchen", "Buscar actualizaciones", "Verificar atualizações", "अपडेट जाँचें"],
+        "count": ["Count", "数字", "Число", "Nombre", "Zahl", "Número", "Número", "संख्या"],
+        "desc_prefix": ["Description ", "说明 ", "Описание ", "Description ", "Beschreibung ", "Descripción ", "Descrição ", "विवरण "],
+        "detail": ["Detail", "详情", "Детали", "Détail", "Detail", "Detalle", "Detalhe", "विवरण"],
+        "dialog_title": ["Dialog", "对话框", "Диалог", "Boîte de dialogue", "Dialog", "Diálogo", "Diálogo", "डायलॉग"],
+        "dlg_title": ["Choose an option", "请选择一个选项", "Выберите вариант", "Choisissez une option", "Option wählen", "Elige una opción", "Escolha uma opção", "एक विकल्प चुनें"],
+        "empty_state": ["No data yet", "暂无数据", "Пока нет данных", "Aucune donnée", "Noch keine Daten", "Sin datos", "Sem dados", "अभी कोई डेटा नहीं"],
+        "error_example": ["Something went wrong, try again", "出错了，请重试", "Что-то пошло не так, повторите", "Une erreur est survenue, réessayez", "Etwas ist schiefgelaufen, erneut versuchen", "Algo salió mal, inténtalo de nuevo", "Algo deu errado, tente novamente", "कुछ गलत हुआ, फिर कोशिश करें"],
+        "family": ["Components", "组件", "Компоненты", "Composants", "Komponenten", "Componentes", "Componentes", "घटक"],
+        "haptic": ["Haptic", "触觉", "Вибрация", "Vibration", "Haptik", "Háptico", "Tátil", "स्पर्श"],
+        "input": ["Input", "输入", "Ввод", "Saisir", "Eingabe", "Entrada", "Entrada", "इनपुट"],
+        "input_hint": ["1–9999, above 99 shows as 99+", "1–9999，超过 99 显示为 99+", "1–9999, больше 99 — как 99+", "1–9999, au-delà de 99 : 99+", "1–9999, über 99 als 99+", "1–9999, más de 99 se muestra como 99+", "1–9999, acima de 99 mostra 99+", "1–9999, 99 से अधिक पर 99+"],
+        "input_range": ["Range 1–9999", "范围 1–9999", "Диапазон 1–9999", "Plage 1–9999", "Bereich 1–9999", "Rango 1–9999", "Faixa 1–9999", "सीमा 1–9999"],
+        "input_required": ["Enter a number", "请输入数字", "Введите число", "Saisissez un nombre", "Zahl eingeben", "Introduce un número", "Digite um número", "संख्या दर्ज करें"],
+        "input_title": ["Badge count", "输入角标数字", "Число на значке", "Nombre du badge", "Badge-Zahl", "Número de la insignia", "Número do selo", "बैज संख्या"],
+        "lang": ["Language: ", "切换语言：", "Язык: ", "Langue : ", "Sprache: ", "Idioma: ", "Idioma: ", "भाषा: "],
+        "latest": ["Already up to date", "已是最新版本", "Установлена последняя версия", "Déjà à jour", "Bereits aktuell", "Ya está actualizado", "Já está atualizado", "पहले से अद्यतित"],
+        "light": ["Light", "浅色", "Светлая", "Clair", "Hell", "Claro", "Claro", "हल्का"],
+        "list_sub": ["Icon + title + trailing", "图标 + 标题 + 尾部", "Иконка + заголовок + хвост", "Icône + titre + fin", "Symbol + Titel + Ende", "Icono + título + cola", "Ícone + título + final", "आइकन + शीर्षक + अंत"],
+        "list_title": ["List item", "列表项", "Элемент списка", "Élément de liste", "Listeneintrag", "Elemento de lista", "Item de lista", "सूची आइटम"],
+        "more": ["More", "更多", "Ещё", "Plus", "Mehr", "Más", "Mais", "और"],
+        "more_title": ["More options", "更多选项", "Ещё варианты", "Plus d’options", "Weitere Optionen", "Más opciones", "Mais opções", "और विकल्प"],
+        "nav1": ["Tab 1", "导航一", "Вкладка 1", "Onglet 1", "Tab 1", "Pestaña 1", "Aba 1", "टैब 1"],
+        "nav2": ["Tab 2", "导航二", "Вкладка 2", "Onglet 2", "Tab 2", "Pestaña 2", "Aba 2", "टैब 2"],
+        "nav3": ["Tab 3", "导航三", "Вкладка 3", "Onglet 3", "Tab 3", "Pestaña 3", "Aba 3", "टैब 3"],
+        "nav4": ["Tab 4", "导航四", "Вкладка 4", "Onglet 4", "Tab 4", "Pestaña 4", "Aba 4", "टैब 4"],
+        "nav5": ["Tab 5", "导航五", "Вкладка 5", "Onglet 5", "Tab 5", "Pestaña 5", "Aba 5", "टैब 5"],
+        "nav6": ["Tab 6", "导航六", "Вкладка 6", "Onglet 6", "Tab 6", "Pestaña 6", "Aba 6", "टैब 6"],
+        "nav7": ["Tab 7", "导航七", "Вкладка 7", "Onglet 7", "Tab 7", "Pestaña 7", "Aba 7", "टैब 7"],
+        "nav8": ["Tab 8", "导航八", "Вкладка 8", "Onglet 8", "Tab 8", "Pestaña 8", "Aba 8", "टैब 8"],
+        "navN": ["Tab %d", "导航 %d", "Вкладка %d", "Onglet %d", "Tab %d", "Pestaña %d", "Aba %d", "टैब %d"],
+        "off": ["Off", "关", "Выкл", "Désactivé", "Aus", "Desactivado", "Desativado", "बंद"],
+        "ok": ["OK", "确认", "ОК", "OK", "OK", "OK", "OK", "ठीक है"],
+        "on": ["On", "开", "Вкл", "Activé", "An", "Activado", "Ativado", "चालू"],
+        "opacity_now": ["Opacity: ", "当前透明度：", "Прозрачность: ", "Opacité : ", "Deckkraft: ", "Opacidad: ", "Opacidade: ", "अपारदर्शिता: "],
+        "opacity_preview": ["Opacity preview", "透明度预览", "Предпросмотр", "Aperçu de l’opacité", "Vorschau", "Vista previa", "Pré-visualização", "पूर्वावलोकन"],
+        "open_dialog": ["Open dialog", "打开对话框", "Открыть диалог", "Ouvrir la boîte", "Dialog öffnen", "Abrir diálogo", "Abrir diálogo", "डायलॉग खोलें"],
+        "open_second": ["Open full-screen page", "打开全屏二级界面", "Открыть полноэкранную страницу", "Ouvrir la page plein écran", "Vollbildseite öffnen", "Abrir página a pantalla completa", "Abrir página em tela cheia", "पूर्ण-स्क्रीन पेज खोलें"],
+        "open_sheet": ["Open bottom sheet", "打开底部弹层", "Открыть нижнюю панель", "Ouvrir la feuille", "Bottom-Sheet öffnen", "Abrir hoja inferior", "Abrir folha inferior", "बॉटम शीट खोलें"],
+        "opt10": ["Option 10: Color picker", "选项十：颜色选择器", "Опция 10: выбор цвета", "Option 10 : sélecteur de couleur", "Option 10: Farbauswahl", "Opción 10: selector de color", "Opção 10: seletor de cor", "विकल्प 10: रंग चयनकर्ता"],
+        "opt4": ["Option 4: 5-choice dialog", "选项四：五选项弹窗", "Опция 4: диалог с 5 вариантами", "Option 4 : dialogue à 5 choix", "Option 4: Dialog mit 5 Optionen", "Opción 4: diálogo de 5 opciones", "Opção 4: diálogo com 5 opções", "विकल्प 4: 5-विकल्प संवाद"],
+        "opt7": ["Option 7: Radio group", "选项七：互斥单选", "Опция 7: группа радио", "Option 7 : boutons radio", "Option 7: Radiogruppe", "Opción 7: grupo de opciones", "Opção 7: grupo de opções", "विकल्प 7: रेडियो समूह"],
+        "opt8": ["Option 8: Opacity (0-100)", "选项八：透明度滑杆（0-100）", "Опция 8: прозрачность (0–100)", "Option 8 : opacité (0-100)", "Option 8: Deckkraft (0-100)", "Opción 8: opacidad (0-100)", "Opção 8: opacidade (0-100)", "विकल्प 8: अपारदर्शिता (0-100)"],
+        "panel_hint": ["Drag the title or ball to move; tap the ball to collapse", "拖动标题或圆球可移动，点圆球收起", "Тяните заголовок или шарик; нажмите на шарик, чтобы свернуть", "Faites glisser le titre ou la boule ; touchez la boule pour réduire", "Titel oder Kugel ziehen; Kugel antippen zum Einklappen", "Arrastra el título o la bola; toca la bola para plegar", "Arraste o título ou a bola; toque na bola para recolher", "शीर्षक या गेंद खींचें; गेंद दबाकर समेटें"],
+        "panel_title": ["UI test", "界面测试", "Тест UI", "Test UI", "UI-Test", "Prueba de UI", "Teste de UI", "UI परीक्षण"],
+        "position": ["Position", "位置", "Позиция", "Position", "Position", "Posición", "Posição", "स्थान"],
+        "rtl": ["RTL preview", "RTL 预览", "Предпросмотр RTL", "Aperçu RTL", "RTL-Vorschau", "Vista previa RTL", "Prévia RTL", "RTL पूर्वावलोकन"],
+        "search_hint": ["Search", "搜索", "Поиск", "Rechercher", "Suchen", "Buscar", "Pesquisar", "खोजें"],
+        "second_sub": ["Choose one of the three options:", "请从下面三个选项中选择一个：", "Выберите один из трёх вариантов:", "Choisissez l’une des trois options :", "Wähle eine der drei Optionen:", "Elige una de las tres opciones:", "Escolha uma das três opções:", "तीन में से एक विकल्प चुनें:"],
+        "second_title": ["Full-screen Page", "全屏二级界面", "Полноэкранная страница", "Page plein écran", "Vollbildseite", "Página a pantalla completa", "Página em tela cheia", "पूर्ण-स्क्रीन पेज"],
+        "sheet_title": ["Bottom sheet", "底部弹层", "Нижняя панель", "Feuille", "Bottom-Sheet", "Hoja inferior", "Folha inferior", "बॉटम शीट"],
+        "show_all": ["Show all", "全部显示", "Показать все", "Tout afficher", "Alle anzeigen", "Mostrar todo", "Mostrar tudo", "सभी दिखाएँ"],
+        "show_snackbar": ["Show snackbar", "显示提示条", "Показать подсказку", "Afficher un message", "Hinweis anzeigen", "Mostrar aviso", "Mostrar aviso", "सूचना दिखाएँ"],
+        "snackbar_text": ["Saved · hides in 2s", "已保存 · 2 秒后自动消失", "Сохранено · скроется через 2 с", "Enregistré · disparaît en 2 s", "Gespeichert · verschwindet in 2 s", "Guardado · se oculta en 2 s", "Salvo · oculta em 2 s", "सहेजा गया · 2 सेकंड में हटेगा"],
+        "state_disabled": ["Disabled", "禁用", "Отключена", "Désactivée", "Deaktiviert", "Desactivada", "Desativada", "अक्षम"],
+        "state_loading": ["Loading", "加载中", "Загрузка", "Chargement", "Lädt", "Cargando", "Carregando", "लोड हो रहा है"],
+        "state_normal": ["Normal", "普通", "Обычная", "Normal", "Normal", "Normal", "Normal", "सामान्य"],
+        "states": ["States", "状态", "Состояния", "États", "Zustände", "Estados", "Estados", "अवस्थाएँ"],
+        "sw_prefix": ["Switch ", "开关 ", "Переключатель ", "Commutateur ", "Schalter ", "Interruptor ", "Interruptor ", "स्विच "],
+        "tabs": ["Tabs", "导航项数量", "Вкладки", "Onglets", "Tabs", "Pestañas", "Abas", "टैब"],
+        "tabs_short": ["Tabs", "导航项", "Вкладки", "Onglets", "Tabs", "Pestañas", "Abas", "टैब"],
+        "tap_input": ["Tap to enter text", "点击输入文本", "Нажмите, чтобы ввести", "Appuyer pour saisir", "Zum Eingeben tippen", "Toca para escribir", "Toque para inserir", "टेक्स्ट दर्ज करने के लिए टैप करें"],
+        "version": ["Version: ", "当前版本：", "Версия: ", "Version : ", "Version: ", "Versión: ", "Versão: ", "संस्करण: "],
+    ]
+
+    static var index: Int {
+        let stored = UserDefaults.standard.object(forKey: "lang") as? Int ?? -1
+        if stored >= 0 && stored < count { return stored }
+        return detect()
+    }
+
+    static func setIndex(_ v: Int) {
+        let m = ((v % count) + count) % count
+        UserDefaults.standard.set(m, forKey: "lang")
+    }
+
+    private static func detect() -> Int {
+        let code = Locale.preferredLanguages.first?.split(separator: "-").first.map(String.init)?.lowercased() ?? "en"
+        let map = ["zh":1, "ru":2, "fr":3, "de":4, "es":5, "pt":6, "hi":7]
+        return map[code] ?? 0
+    }
+
+    static func t(_ key: String) -> String {
+        guard let arr = table[key], index < arr.count else { return key }
+        return arr[index]
+    }
+
+    static func tf(_ key: String, _ arg: Int) -> String {
+        String(format: t(key), arg)
+    }
+
+    /// 与 Android 版一致：原版未定义 `langname`，缺失 key 原样返回。
+    static var langName: String { t("langname") }
+}
