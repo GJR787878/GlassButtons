@@ -170,12 +170,12 @@ struct DebugStepper: View {
         HStack {
             Text(label).font(.system(size: 12)).foregroundStyle(theme.contentSecondary)
             Spacer()
-            StepButton("−", action: onDec)
+            StepButton(title: "−", action: onDec)
             Text("\(value)").font(.system(size: 13)).foregroundStyle(theme.labelPrimary)
                 .padding(.horizontal, 6)
                 .contentShape(Rectangle())
                 .onTapGesture { onValueClick?() }
-            StepButton("+", action: onInc)
+            StepButton(title: "+", action: onInc)
         }
     }
 }
