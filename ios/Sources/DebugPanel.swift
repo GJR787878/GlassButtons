@@ -184,6 +184,12 @@ private struct StepButton: View {
     @EnvironmentObject var theme: Theme
     let title: String
     let action: () -> Void
+
+    init(title: String, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+
     var body: some View {
         Text(title).font(.system(size: 14)).foregroundStyle(theme.labelPrimary)
             .frame(width: 26, height: 26)

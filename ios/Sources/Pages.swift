@@ -17,7 +17,13 @@ struct PageOne: View {
 
     @State private var showChoice = false
     @State private var showInput = false
-    @State private var on1 = false, on2 = false, on3 = false
+
+    init(tabCount: Binding<Int>, onPush: @escaping () -> Void, onOpenSecond: @escaping () -> Void) {
+        self._tabCount = tabCount
+        self.onPush = onPush
+        self.onOpenSecond = onOpenSecond
+    }
+    @State private var onStates = [false, false, false]
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -32,9 +38,8 @@ struct PageOne: View {
 
                     ForEach(0..<3, id: \.self) { i in
                         Caption(Str.t("sw\(i + 1)"))
-                        let binding = i == 0 ? $on1 : (i == 1 ? $on2 : $on3)
-                        CapsuleRow(text: Str.t(binding.wrappedValue ? "on" : "off"), active: binding.wrappedValue) {
-                            binding.wrappedValue.toggle()
+                        CapsuleRow(text: Str.t(onStates[i] ? "on" : "off"), active: onStates[i]) {
+                            onStates[i].toggle()
                         }
                     }
 
